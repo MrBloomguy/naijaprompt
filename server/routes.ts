@@ -329,8 +329,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Upvotes
   app.post('/api/agents/:id/upvote', isAuthenticated, async (req: any, res) => {
     try {
-      const result = await storage.toggleUpvote(req.user.claims.sub, req.params.id);
-      res.json(result);
+      const hasUpvoted = await storage.hasUserUpvoted(req.user.claims.sub, req.params.id);
+      
+      if (hasUpvoted) {
+        await storage.removeAgentUpvote(req.user.claims.sub, req.params.id);
+      } else {
+        await storage.addAgentUpvote({
+          userId: req.user.claims.sub,
+          agentId: req.params.id
+        });
+      }
+      
+      const count = await storage.getAgentUpvotes(req.params.id);
+      res.json({ upvoted: !hasUpvoted, count: count.count });
     } catch (error) {
       console.error("Error toggling upvote:", error);
       res.status(500).json({ message: "Failed to toggle upvote" });

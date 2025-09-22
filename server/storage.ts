@@ -107,6 +107,18 @@ export interface IStorage {
     totalEarnings: string;
     totalProblemsSolved: number;
   }>;
+
+  // Helper methods
+  getUserTransactions(userId: string): Promise<WalletTransaction[]>;
+  getUserNotifications(userId: string): Promise<Notification[]>;
+  markNotificationAsRead(notificationId: string, userId: string): Promise<void>;
+  createAgentRequest(userId: string, agentId: string, message: string, scheduledAt?: Date, duration?: number): Promise<AgentRequest>;
+  getUserRequests(userId: string): Promise<AgentRequest[]>;
+  updateRequestStatus(requestId: string, status: string): Promise<void>;
+  toggleUpvote(userId: string, agentId: string): Promise<{ upvoted: boolean; count: number }>;
+  getUserUpvoted(userId: string, agentId: string): Promise<boolean>;
+  getChatMessages(userId: string, agentId: string): Promise<any[]>;
+  sendChatMessage(userId: string, agentId: string, message: string): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -682,6 +694,10 @@ export class DatabaseStorage implements IStorage {
     return !!upvote;
   }
 
+  async getUserUpvoted(userId: string, agentId: string): Promise<boolean> {
+    return this.hasUserUpvoted(userId, agentId);
+  }
+
   // Comment methods
   async createAgentComment(comment: InsertAgentComment): Promise<AgentComment> {
     const [newComment] = await db
@@ -769,6 +785,76 @@ export class DatabaseStorage implements IStorage {
       totalEarnings: agentStats[0]?.totalEarnings || "0.00",
       totalProblemsSolved: agentStats[0]?.totalProblemsSolved || 0,
     };
+  }
+
+  async getUserTransactions(userId: string): Promise<WalletTransaction[]> {
+    return this.getWalletTransactions(userId);
+  }
+
+  async getUserNotifications(userId: string): Promise<Notification[]> {
+    return this.getNotifications(userId);
+  }
+
+  async markNotificationAsRead(notificationId: string, userId: string): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ read: true })
+      .where(and(eq(notifications.id, notificationId), eq(notifications.userId, userId)));
+  }
+
+  async createAgentRequest(userId: string, agentId: string, message: string, scheduledAt?: Date, duration?: number): Promise<AgentRequest> {
+    const requestData: InsertAgentRequest = {
+      userId,
+      agentId,
+      message,
+      scheduledAt,
+      duration,
+      status: 'pending'
+    };
+    
+    const [newRequest] = await db
+      .insert(agentRequests)
+      .values(requestData)
+      .returning();
+    return newRequest;
+  }
+
+  async getUserRequests(userId: string): Promise<AgentRequest[]> {
+    return await db
+      .select()
+      .from(agentRequests)
+      .where(eq(agentRequests.userId, userId))
+      .orderBy(desc(agentRequests.createdAt));
+  }
+
+  async updateRequestStatus(requestId: string, status: string): Promise<void> {
+    await db
+      .update(agentRequests)
+      .set({ status })
+      .where(eq(agentRequests.id, requestId));
+  }
+
+  async toggleUpvote(userId: string, agentId: string): Promise<{ upvoted: boolean; count: number }> {
+    const hasUpvoted = await this.hasUserUpvoted(userId, agentId);
+    
+    if (hasUpvoted) {
+      await this.removeAgentUpvote(userId, agentId);
+    } else {
+      await this.addAgentUpvote({ userId, agentId });
+    }
+    
+    const count = await this.getAgentUpvotes(agentId);
+    return { upvoted: !hasUpvoted, count: count.count };
+  }
+
+  async getChatMessages(userId: string, agentId: string): Promise<any[]> {
+    // Mock implementation - would need chat messages table
+    return [];
+  }
+
+  async sendChatMessage(userId: string, agentId: string, message: string): Promise<any> {
+    // Mock implementation - would need chat messages table
+    return { id: Date.now().toString(), userId, agentId, message, createdAt: new Date() };
   }
 }
 
