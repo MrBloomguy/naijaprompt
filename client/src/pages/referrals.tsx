@@ -89,7 +89,7 @@ export default function Referrals() {
             Referral Program
           </h1>
           <p className="text-muted-foreground" data-testid="referrals-description">
-            Refer friends and earn ₦500 for each successful signup. They get ₦1,000 too!
+            Refer friends and earn 500 points for each successful signup. They get 1,000 points too! Points can be converted to Naira real money when the platform is ready to start paying users.
           </p>
         </div>
 
@@ -114,7 +114,7 @@ export default function Referrals() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold" data-testid="total-earned">
-                ₦{totalEarned.toFixed(2)}
+                {totalEarned} pts
               </div>
             </CardContent>
           </Card>
@@ -137,7 +137,7 @@ export default function Referrals() {
           <CardHeader>
             <CardTitle>Your Referral Link</CardTitle>
             <p className="text-sm text-muted-foreground">
-              Share this link with friends to earn ₦500 for each signup
+              Share this link with friends to earn 500 points for each signup
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -200,7 +200,7 @@ export default function Referrals() {
                 </div>
                 <h3 className="font-semibold mb-2">3. You Both Earn</h3>
                 <p className="text-sm text-muted-foreground">
-                  You get ₦500, they get ₦1,000 welcome bonus
+                  You get 500 points, they get 1,000 points welcome bonus
                 </p>
               </div>
             </div>
@@ -234,7 +234,7 @@ export default function Referrals() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-medium text-green-600">+₦{referral.bonus}</p>
+                      <p className="font-medium text-green-600">+{referral.bonus} pts</p>
                       <Badge variant={referral.status === 'paid' ? 'default' : 'secondary'}>
                         {referral.status}
                       </Badge>

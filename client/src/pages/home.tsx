@@ -70,7 +70,9 @@ export default function Home() {
               Welcome back, {user?.firstName || 'Creator'}!
             </h1>
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto" data-testid="hero-description">
-              Continue exploring and using your favorite AI agents. Your balance: ₦{user?.balance || '0.00'}
+              Continue exploring and using your favorite AI agents. Your points: {user?.balance || '0'} pts
+              <br />
+              <small className="text-muted-foreground">Points can be converted to Naira when the platform is ready to start paying users.</small>
             </p>
             <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4 justify-center items-center max-w-lg mx-auto">
               <div className="relative flex-1 w-full">
@@ -245,7 +247,7 @@ export default function Home() {
                 <div className="flex flex-wrap gap-4 mb-6">
                   <div className="flex items-center">
                     <TrendingUp className="text-green-600 mr-2 h-4 w-4" />
-                    <span className="text-sm">Earn ₦100-₦5,000 per hour</span>
+                    <span className="text-sm">Earn 100-5,000 points per hour</span>
                   </div>
                   <div className="flex items-center">
                     <Gift className="text-green-600 mr-2 h-4 w-4" />

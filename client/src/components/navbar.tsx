@@ -159,7 +159,7 @@ export default function Navbar() {
                   className="bg-primary text-primary-foreground hover:bg-primary/90"
                   data-testid="button-login"
                 >
-                  Sign Up - ₦1,000 bonus
+                  Sign Up - 1,000 points bonus
                 </Button>
               )}
 

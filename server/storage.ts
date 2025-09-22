@@ -258,7 +258,7 @@ export class DatabaseStorage implements IStorage {
         .insert(users)
         .values({
           ...user,
-          balance: "1000.00", // Welcome bonus
+          balance: "1000", // Welcome bonus in points
           referralCode,
         })
         .returning();
@@ -482,7 +482,7 @@ export class DatabaseStorage implements IStorage {
       await db.insert(referrals).values({
         referrerId: referrer.id,
         referredUserId: newUserId,
-        bonus: "500.00",
+        bonus: "500",
         status: "paid",
       });
 
