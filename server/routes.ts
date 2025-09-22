@@ -165,9 +165,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/solver-meter', async (req, res) => {
     try {
       const { limit } = req.query;
-      const topAgents = await storage.getTopAgentsByProblemsSolved(
-        limit ? parseInt(limit as string) : 10
-      );
+      const limitNumber = limit && typeof limit === 'string' ? parseInt(limit) : 10;
+      const topAgents = await storage.getTopAgentsByProblemsSolved(limitNumber);
       res.json(topAgents);
     } catch (error) {
       console.error("Error fetching solver meter:", error);
