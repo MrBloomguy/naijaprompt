@@ -47,9 +47,9 @@ export default function Landing() {
             <Button 
               onClick={handleLearnMore}
               className="bg-black text-white hover:bg-gray-800 px-8 py-3 rounded-full font-medium"
-              data-testid="button-learn-more"
+              data-testid="button-marketplace"
             >
-              Learn more
+              Marketplace
             </Button>
           </div>
         </div>
