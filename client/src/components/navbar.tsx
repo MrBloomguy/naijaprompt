@@ -50,7 +50,7 @@ export default function Navbar() {
                   <Badge className="text-xs bg-green-100 text-green-800 border-green-200">NG</Badge>
                 </div>
               </Link>
-              
+
               <div className="hidden md:flex space-x-6">
                 <Link href="/discover">
                   <a className="text-foreground hover:text-primary transition-colors font-medium" data-testid="nav-discover">
@@ -66,6 +66,13 @@ export default function Navbar() {
                   <Link href="/creator-dashboard">
                     <a className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-creator-dashboard">
                       Creator Dashboard
+                    </a>
+                  </Link>
+                )}
+                {isAuthenticated && (
+                  <Link href="/referrals">
+                    <a className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-referrals">
+                      Referrals
                     </a>
                   </Link>
                 )}
@@ -119,6 +126,14 @@ export default function Navbar() {
                           <div className="flex items-center cursor-pointer w-full" data-testid="menu-creator-dashboard">
                             <PlusCircle className="mr-2 h-4 w-4" />
                             <span>Creator Dashboard</span>
+                          </div>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/referrals">
+                          <div className="flex items-center cursor-pointer w-full" data-testid="menu-referrals">
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            <span>Referrals</span>
                           </div>
                         </Link>
                       </DropdownMenuItem>
@@ -192,6 +207,15 @@ export default function Navbar() {
                         data-testid="mobile-nav-creator-dashboard"
                       >
                         Creator Dashboard
+                      </a>
+                    </Link>
+                    <Link href="/referrals">
+                      <a 
+                        className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
+                        onClick={() => setMobileMenuOpen(false)}
+                        data-testid="mobile-nav-referrals"
+                      >
+                        Referrals
                       </a>
                     </Link>
                     <div className="px-3 py-2">

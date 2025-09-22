@@ -7,11 +7,36 @@ import AgentCard from "@/components/agent-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Search, Star, TrendingUp, Gift } from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    // Check for referral code in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const referralCode = urlParams.get('ref');
+
+    if (referralCode && isAuthenticated) {
+      // Process referral if user is authenticated
+      fetch('/api/referrals/process', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ referrerCode: referralCode }),
+      }).catch(error => {
+        console.error('Failed to process referral:', error);
+      });
+
+      // Clean up URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, [isAuthenticated]);
+
+
   const [searchQuery, setSearchQuery] = useState("");
 
   const { data: featuredAgents, isLoading: featuredLoading } = useQuery({
@@ -181,7 +206,7 @@ export default function Home() {
                   'from-orange-400 to-orange-500'
                 ];
                 const medals = ['🥇', '🥈', '🥉'];
-                
+
                 return (
                   <Link key={agent.id} href={`/agent/${agent.id}`}>
                     <Card 

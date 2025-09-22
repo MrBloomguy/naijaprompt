@@ -73,7 +73,7 @@ export class DatabaseStorage implements IStorage {
 
   private async seedMockAgents() {
     if (this.seeded) return;
-    
+
     // Check if agents already exist
     const existingAgents = await db.select().from(agents).limit(1);
     if (existingAgents.length > 0) {
@@ -231,19 +231,39 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
+  async upsertUser(user: UpsertUser): Promise<User> {
+    const [existingUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, user.id));
+
+    if (existingUser) {
+      const [updatedUser] = await db
+        .update(users)
+        .set({
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          profileImageUrl: user.profileImageUrl,
           updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return user;
+        })
+        .where(eq(users.id, user.id))
+        .returning();
+      return updatedUser;
+    } else {
+      // Generate a unique referral code
+      const referralCode = `REF${user.id.slice(-6).toUpperCase()}`;
+
+      const [newUser] = await db
+        .insert(users)
+        .values({
+          ...user,
+          balance: "1000.00", // Welcome bonus
+          referralCode,
+        })
+        .returning();
+      return newUser;
+    }
   }
 
   async createAgent(agent: InsertAgent): Promise<Agent> {
@@ -269,7 +289,7 @@ export class DatabaseStorage implements IStorage {
   } = {}): Promise<Agent[]> {
     // Ensure mock data is seeded
     await this.seedMockAgents();
-    
+
     let query = db.select().from(agents).where(eq(agents.isActive, true));
 
     const conditions = [];
@@ -442,7 +462,7 @@ export class DatabaseStorage implements IStorage {
   async getTopAgentsByProblemsSolved(limit: number = 10): Promise<Agent[]> {
     // Ensure mock data is seeded
     await this.seedMockAgents();
-    
+
     return await db
       .select()
       .from(agents)
