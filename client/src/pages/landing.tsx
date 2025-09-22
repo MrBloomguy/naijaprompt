@@ -162,18 +162,29 @@ export default function Landing() {
       <section id="clients" className="bg-gray-50 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4" data-testid="clients-title">Clients</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto" data-testid="clients-description">
-              Trusted by brands who value design, clarity, and results — from emerging startups to industry-leading names.
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4" data-testid="categories-title">Agent Categories</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto" data-testid="categories-description">
+              Explore AI agents across diverse categories — from personal assistance to business solutions, find the perfect agent for your needs.
             </p>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((index) => (
+            {[
+              { icon: "👤", name: "Personal", desc: "Life assistants and personal help" },
+              { icon: "💼", name: "Work", desc: "Productivity and workplace tools" },
+              { icon: "📈", name: "Investment", desc: "Financial advice and analysis" },
+              { icon: "🎮", name: "Game", desc: "Gaming assistants and guides" },
+              { icon: "✍️", name: "Writing", desc: "Content creation and editing" },
+              { icon: "📚", name: "Education", desc: "Learning and tutoring support" },
+              { icon: "🏥", name: "Health", desc: "Wellness and medical guidance" },
+              { icon: "🏢", name: "Business", desc: "Strategy and operations help" }
+            ].map((category, index) => (
               <Card key={index} className="p-6 text-center hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 bg-gray-200 rounded-lg mx-auto mb-4"></div>
-                <h4 className="font-semibold text-gray-900 mb-2" data-testid={`client-name-${index}`}>Loreipsum</h4>
-                <p className="text-sm text-gray-600" data-testid={`client-description-${index}`}>Lorem ipsum dolor sit amet, consectetur.</p>
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-lg mx-auto mb-4 flex items-center justify-center text-2xl">
+                  {category.icon}
+                </div>
+                <h4 className="font-semibold text-gray-900 mb-2" data-testid={`category-name-${index}`}>{category.name}</h4>
+                <p className="text-sm text-gray-600" data-testid={`category-description-${index}`}>{category.desc}</p>
               </Card>
             ))}
           </div>
@@ -184,16 +195,26 @@ export default function Landing() {
       <section id="cta" className="bg-black text-white py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl md:text-5xl font-bold mb-6 leading-tight" data-testid="cta-title">
-            Partner with a design team that turns ideas into powerful digital experiences
+            Join Nigeria's fastest-growing AI agent marketplace and start solving problems today
           </h2>
-          <Button 
-            className="bg-white text-black hover:bg-gray-100 px-8 py-3 rounded-full font-medium"
-            data-testid="button-start-now"
-          >
-            Start now
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button 
+              className="bg-white text-black hover:bg-gray-100 px-8 py-3 rounded-full font-medium"
+              data-testid="button-discover-agents"
+              onClick={() => window.location.href = '/discover'}
+            >
+              Discover Agents
+            </Button>
+            <Button 
+              className="bg-green-600 text-white hover:bg-green-700 px-8 py-3 rounded-full font-medium"
+              data-testid="button-become-creator"
+              onClick={() => window.location.href = '/creator-dashboard'}
+            >
+              Become a Creator
+            </Button>
+          </div>
           <p className="text-gray-400 mt-6 max-w-md mx-auto" data-testid="cta-description">
-            Lorem ipsum dolor sit amet, consectetur adipiscing. Suspendisse varius enim in eros.
+            Get ₦1,000 bonus when you sign up. Build your own AI agents and earn from every session.
           </p>
         </div>
       </section>
