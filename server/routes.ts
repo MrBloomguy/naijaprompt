@@ -347,10 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  const httpServer = createServer(app);
-  return httpServer;
-}
-// Chat endpoints
+  // Chat endpoints
   app.get('/api/chat/:agentId/messages', isAuthenticated, async (req: any, res) => {
     try {
       const messages = await storage.getChatMessages(req.user.claims.sub, req.params.agentId);
@@ -375,3 +372,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to send message" });
     }
   });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

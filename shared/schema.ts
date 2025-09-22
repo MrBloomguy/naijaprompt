@@ -289,6 +289,27 @@ export const insertAgentSessionSchema = createInsertSchema(agentSessions).omit({
   createdAt: true,
 });
 
+export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAgentRequestSchema = createInsertSchema(agentRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAgentUpvoteSchema = createInsertSchema(agentUpvotes).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -299,12 +320,12 @@ export type AgentReview = typeof agentReviews.$inferSelect;
 export type AgentSession = typeof agentSessions.$inferSelect;
 export type Referral = typeof referrals.$inferSelect;
 export type WalletTransaction = typeof walletTransactions.$inferSelect;
-export type InsertWalletTransaction = z.infer<typeof createInsertSchema(walletTransactions).omit({ id: true, createdAt: true })>;
+export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSchema>;
 export type Notification = typeof notifications.$inferSelect;
-export type InsertNotification = z.infer<typeof createInsertSchema(notifications).omit({ id: true, createdAt: true })>;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type AgentRequest = typeof agentRequests.$inferSelect;
-export type InsertAgentRequest = z.infer<typeof createInsertSchema(agentRequests).omit({ id: true, createdAt: true, updatedAt: true })>;
+export type InsertAgentRequest = z.infer<typeof insertAgentRequestSchema>;
 export type AgentUpvote = typeof agentUpvotes.$inferSelect;
-export type InsertAgentUpvote = z.infer<typeof createInsertSchema(agentUpvotes).omit({ id: true, createdAt: true })>;
+export type InsertAgentUpvote = z.infer<typeof insertAgentUpvoteSchema>;
 export type InsertAgentReview = z.infer<typeof insertAgentReviewSchema>;
 export type InsertAgentSession = z.infer<typeof insertAgentSessionSchema>;
