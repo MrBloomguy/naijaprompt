@@ -47,10 +47,10 @@ const agentSchema = z.object({
   category: z.string().min(1, "Category is required"),
   pricePerHour: z.string().optional(),
   pricePerSession: z.string().optional(),
-  coverImageUrl: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
+  coverImageUrl: z.string().optional(),
   agentLink: z.string().url("Please enter a valid agent URL").optional().or(z.literal("")),
-  screenshot1Url: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
-  screenshot2Url: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
+  screenshot1Url: z.string().optional(),
+  screenshot2Url: z.string().optional(),
   isPremium: z.boolean().default(false),
 });
 
@@ -363,13 +363,35 @@ export default function CreatorDashboard() {
                       name="coverImageUrl"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-sm font-medium">Cover Image URL</FormLabel>
+                          <FormLabel className="text-sm font-medium">Cover Image</FormLabel>
                           <FormControl>
-                            <Input 
-                              placeholder="https://example.com/agent-cover.jpg" 
-                              {...field}
-                              data-testid="input-cover-image"
-                            />
+                            <div className="space-y-2">
+                              <Input 
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    const reader = new FileReader();
+                                    reader.onloadend = () => {
+                                      field.onChange(reader.result as string);
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }
+                                }}
+                                data-testid="input-cover-image"
+                                className="file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
+                              />
+                              {field.value && (
+                                <div className="mt-2">
+                                  <img 
+                                    src={field.value} 
+                                    alt="Cover preview" 
+                                    className="w-32 h-20 object-cover rounded-md border"
+                                  />
+                                </div>
+                              )}
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -405,11 +427,33 @@ export default function CreatorDashboard() {
                         render={({ field }) => (
                           <FormItem>
                             <FormControl>
-                              <Input 
-                                placeholder="Screenshot 1 URL" 
-                                {...field}
-                                data-testid="input-screenshot1"
-                              />
+                              <div className="space-y-2">
+                                <Input 
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      const reader = new FileReader();
+                                      reader.onloadend = () => {
+                                        field.onChange(reader.result as string);
+                                      };
+                                      reader.readAsDataURL(file);
+                                    }
+                                  }}
+                                  data-testid="input-screenshot1"
+                                  className="file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
+                                />
+                                {field.value && (
+                                  <div className="mt-2">
+                                    <img 
+                                      src={field.value} 
+                                      alt="Screenshot 1 preview" 
+                                      className="w-32 h-20 object-cover rounded-md border"
+                                    />
+                                  </div>
+                                )}
+                              </div>
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -422,11 +466,33 @@ export default function CreatorDashboard() {
                         render={({ field }) => (
                           <FormItem>
                             <FormControl>
-                              <Input 
-                                placeholder="Screenshot 2 URL" 
-                                {...field}
-                                data-testid="input-screenshot2"
-                              />
+                              <div className="space-y-2">
+                                <Input 
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      const reader = new FileReader();
+                                      reader.onloadend = () => {
+                                        field.onChange(reader.result as string);
+                                      };
+                                      reader.readAsDataURL(file);
+                                    }
+                                  }}
+                                  data-testid="input-screenshot2"
+                                  className="file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
+                                />
+                                {field.value && (
+                                  <div className="mt-2">
+                                    <img 
+                                      src={field.value} 
+                                      alt="Screenshot 2 preview" 
+                                      className="w-32 h-20 object-cover rounded-md border"
+                                    />
+                                  </div>
+                                )}
+                              </div>
                             </FormControl>
                             <FormMessage />
                           </FormItem>
