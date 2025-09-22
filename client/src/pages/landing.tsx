@@ -1,323 +1,210 @@
-import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { useQuery } from "@tanstack/react-query";
-import { Search, Star, Users, TrendingUp, Gift, Bot, Zap } from "lucide-react";
 
 export default function Landing() {
-  const [, setLocation] = useLocation();
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const { data: featuredAgents } = useQuery({
-    queryKey: ["/api/agents", { featured: true, limit: 2 }],
-    retry: false,
-  });
-
-  const { data: recentAgents } = useQuery({
-    queryKey: ["/api/agents", { limit: 4, sortBy: "newest" }],
-    retry: false,
-  });
-
-  const { data: topAgents } = useQuery({
-    queryKey: ["/api/solver-meter", { limit: 3 }],
-    retry: false,
-  });
-
-  const handleSearch = () => {
-    if (searchQuery.trim()) {
-      setLocation(`/discover?search=${encodeURIComponent(searchQuery)}`);
-    }
+  const handleLearnMore = () => {
+    const element = document.getElementById('services');
+    element?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-white text-gray-900">
       {/* Navigation */}
-      <nav className="bg-card border-b border-border sticky top-0 z-50">
+      <nav className="bg-white sticky top-0 z-50 border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-8">
-              <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                  <Bot className="text-primary-foreground text-sm" />
-                </div>
-                <span className="text-xl font-bold text-foreground" data-testid="logo-text">AgentHub</span>
-                <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">NG</span>
-              </div>
-              <div className="hidden md:flex space-x-6">
-                <a href="#discover" className="text-foreground hover:text-primary transition-colors" data-testid="nav-discover">Discover</a>
-                <a href="#solver-meter" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-solver-meter">Solver Meter</a>
-                <a href="#creators" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-creators">For Creators</a>
-              </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-6 h-6 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-sm" data-testid="logo-icon"></div>
+              <span className="text-lg font-bold text-gray-900" data-testid="logo-text">Noura</span>
             </div>
-            <div className="flex items-center space-x-4">
-              <Button 
-                onClick={() => window.location.href = "/api/login"}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
-                data-testid="button-signup"
+            <div className="hidden md:flex items-center space-x-8">
+              <a href="#hero" className="text-gray-900 hover:text-gray-600 transition-colors font-medium" data-testid="nav-home">Home</a>
+              <a href="#services" className="text-gray-600 hover:text-gray-900 transition-colors" data-testid="nav-about">About</a>
+              <a href="#clients" className="text-gray-600 hover:text-gray-900 transition-colors" data-testid="nav-work">Work</a>
+              <a href="#cta" className="text-gray-600 hover:text-gray-900 transition-colors" data-testid="nav-blog">Blog</a>
+              <a 
+                href="#footer"
+                className="border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors"
+                data-testid="button-contact"
               >
-                Sign Up - 1,000 points bonus
-              </Button>
+                Contact
+              </a>
             </div>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary/5 to-orange-500/5 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6" data-testid="hero-title">
-              Discover AI Agents
+      {/* Hero Section with Floating Elements */}
+      <section id="hero" className="relative bg-white py-20 md:py-32 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center">
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold text-gray-900 mb-6 leading-tight" data-testid="hero-title">
+              Designs that<br />resonate
             </h1>
-            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto" data-testid="hero-description">
-              Explore, find, and access your favorite AI agents. Built for Nigeria, priced in Naira.
+            <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-lg mx-auto" data-testid="hero-description">
+              A design team, ready to serve — always.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center max-w-lg mx-auto">
-              <div className="relative flex-1 w-full">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                <Input
-                  type="text"
-                  placeholder="Search AI agents..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                  className="pl-10"
-                  data-testid="input-search"
-                />
-              </div>
-              <Button onClick={handleSearch} className="bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-search">
-                Search
-              </Button>
+            <Button 
+              onClick={handleLearnMore}
+              className="bg-black text-white hover:bg-gray-800 px-8 py-3 rounded-full font-medium"
+              data-testid="button-learn-more"
+            >
+              Learn more
+            </Button>
+          </div>
+        </div>
+        
+        {/* Floating Design Elements */}
+        <div className="absolute inset-0 pointer-events-none">
+          {/* Top left portrait */}
+          <div className="absolute top-20 left-12 w-16 h-20 md:w-20 md:h-24 rounded-xl overflow-hidden shadow-lg rotate-12 hover:rotate-6 transition-transform duration-300">
+            <div className="w-full h-full bg-gradient-to-br from-gray-300 to-gray-500 flex items-center justify-center">
+              <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
+          </div>
+          
+          {/* Top right card */}
+          <div className="absolute top-16 right-16 w-20 h-16 md:w-24 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300">
+            <div className="w-full h-full bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center">
+              <div className="w-6 h-8 bg-white rounded-sm"></div>
+            </div>
+          </div>
+          
+          {/* Middle left design */}
+          <div className="absolute top-1/2 left-8 w-[4.5rem] h-[4.5rem] md:w-[5.5rem] md:h-[5.5rem] rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300">
+            <div className="w-full h-full bg-gradient-to-br from-green-600 to-green-700 flex items-center justify-center">
+              <div className="w-8 h-10 bg-white rounded-sm opacity-90"></div>
+            </div>
+          </div>
+          
+          {/* Middle right people */}
+          <div className="absolute top-1/2 right-12 w-16 h-20 md:w-20 md:h-24 rounded-xl overflow-hidden shadow-lg rotate-8 hover:rotate-3 transition-transform duration-300">
+            <div className="w-full h-full bg-gradient-to-br from-blue-200 to-blue-300 flex items-center justify-center">
+              <div className="flex space-x-1">
+                <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
+                <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Bottom left presentation */}
+          <div className="absolute bottom-24 left-16 w-20 h-16 md:w-24 md:h-[4.5rem] rounded-xl overflow-hidden shadow-lg rotate-6 hover:rotate-12 transition-transform duration-300">
+            <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+              <div className="w-8 h-6 bg-gray-400 rounded-sm"></div>
+            </div>
+          </div>
+          
+          {/* Bottom center motion */}
+          <div className="absolute bottom-20 left-1/2 -translate-x-1/2 translate-x-8 w-16 h-16 md:w-[4.5rem] md:h-[4.5rem] rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300">
+            <div className="w-full h-full bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center">
+              <div className="w-6 h-6 bg-white rounded-full opacity-80"></div>
+            </div>
+          </div>
+          
+          {/* Bottom right colorful */}
+          <div className="absolute bottom-16 right-20 w-16 h-16 md:w-[4.5rem] md:h-[4.5rem] rounded-xl overflow-hidden shadow-lg rotate-[15deg] hover:rotate-8 transition-transform duration-300">
+            <div className="w-full h-full bg-gradient-to-br from-purple-500 via-pink-500 to-red-500"></div>
+          </div>
+        </div>
+        
+        {/* Canada location indicator */}
+        <div className="absolute bottom-8 left-8 flex items-center space-x-2 text-gray-500">
+          <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
+          <span className="text-sm font-medium" data-testid="location-canada">Canada</span>
+        </div>
+      </section>
+
+      {/* Services Section */}
+      <section id="services" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-8 leading-tight" data-testid="services-title">
+            At Noura, we design brands, websites, and apps with clarity and purpose — clean visuals, smart strategy, and thoughtful detail that move people and ideas forward.
+          </h2>
+        </div>
+        
+        <div className="grid md:grid-cols-3 gap-8">
+          <div className="text-center">
+            <div className="w-full h-64 bg-gradient-to-br from-amber-100 to-amber-200 rounded-2xl mb-6 flex items-center justify-center">
+              <div className="w-20 h-24 bg-amber-600 rounded-lg flex items-center justify-center">
+                <div className="w-12 h-16 bg-white rounded opacity-90"></div>
+              </div>
+            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-branding-title">Branding</h3>
+            <p className="text-gray-600" data-testid="service-branding-description">Brands that resonate</p>
+          </div>
+          
+          <div className="text-center">
+            <div className="w-full h-64 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl mb-6 flex items-center justify-center">
+              <div className="w-16 h-12 bg-gray-600 rounded-lg flex items-center justify-center">
+                <div className="w-10 h-6 bg-white rounded-sm opacity-80"></div>
+              </div>
+            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-websites-title">Websites</h3>
+            <p className="text-gray-600" data-testid="service-websites-description">Designed to convert</p>
+          </div>
+          
+          <div className="text-center">
+            <div className="w-full h-64 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl mb-6 flex items-center justify-center">
+              <div className="w-12 h-16 bg-green-600 rounded-lg flex items-center justify-center">
+                <div className="w-6 h-10 bg-white rounded-sm opacity-90"></div>
+              </div>
+            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-apps-title">Apps</h3>
+            <p className="text-gray-600" data-testid="service-apps-description">Every tap, considered</p>
           </div>
         </div>
       </section>
 
-      {/* Featured Agents */}
-      {featuredAgents && featuredAgents.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex items-center mb-6">
-            <Star className="text-primary mr-2" />
-            <h2 className="text-2xl font-bold text-foreground" data-testid="featured-title">Featured</h2>
+      {/* Clients Section */}
+      <section id="clients" className="bg-gray-50 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4" data-testid="clients-title">Clients</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto" data-testid="clients-description">
+              Trusted by brands who value design, clarity, and results — from emerging startups to industry-leading names.
+            </p>
           </div>
-          <div className="grid md:grid-cols-2 gap-6">
-            {featuredAgents.map((agent: any, index: number) => (
-              <Card 
-                key={agent.id} 
-                className={`p-6 text-white relative overflow-hidden cursor-pointer ${
-                  index === 0 ? 'bg-gradient-to-r from-blue-500 to-blue-600' : 'bg-gradient-to-r from-green-500 to-green-600'
-                }`}
-                onClick={() => window.location.href = "/api/login"}
-                data-testid={`card-featured-${agent.id}`}
-              >
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex-1">
-                    <div className="flex items-center mb-2">
-                      <span className="bg-white bg-opacity-20 text-xs px-2 py-1 rounded-full">Featured</span>
-                    </div>
-                    <h3 className="text-xl font-bold mb-2" data-testid={`text-agent-title-${agent.id}`}>{agent.title}</h3>
-                    <p className="text-blue-100 text-sm mb-4" data-testid={`text-agent-description-${agent.id}`}>{agent.description}</p>
-                    <Button 
-                      variant="secondary" 
-                      className="bg-white text-blue-600 hover:bg-blue-50"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        window.location.href = "/api/login";
-                      }}
-                      data-testid={`button-try-${agent.id}`}
-                    >
-                      TRY IT NOW
-                    </Button>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center space-x-4">
-                    <span data-testid={`text-problems-solved-${agent.id}`}>{agent.problemsSolved} problems solved</span>
-                    <span data-testid={`text-price-${agent.id}`}>₦{agent.pricePerHour}/hr</span>
-                  </div>
-                </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((index) => (
+              <Card key={index} className="p-6 text-center hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 bg-gray-200 rounded-lg mx-auto mb-4"></div>
+                <h4 className="font-semibold text-gray-900 mb-2" data-testid={`client-name-${index}`}>Loreipsum</h4>
+                <p className="text-sm text-gray-600" data-testid={`client-description-${index}`}>Lorem ipsum dolor sit amet, consectetur.</p>
               </Card>
             ))}
           </div>
-        </section>
-      )}
-
-      {/* Recent Agents */}
-      {recentAgents && recentAgents.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-foreground" data-testid="recent-title">Recent</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {recentAgents.map((agent: any) => (
-              <Card 
-                key={agent.id} 
-                className="p-4 hover:shadow-lg transition-shadow cursor-pointer"
-                onClick={() => window.location.href = "/api/login"}
-                data-testid={`card-agent-${agent.id}`}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">New</span>
-                </div>
-                <h3 className="font-semibold text-foreground mb-2" data-testid={`text-agent-title-${agent.id}`}>{agent.title}</h3>
-                <p className="text-sm text-muted-foreground mb-3 line-clamp-2" data-testid={`text-agent-description-${agent.id}`}>
-                  {agent.description}
-                </p>
-                <div className="flex items-center justify-between text-sm text-muted-foreground mb-3">
-                  <span className="font-medium text-foreground" data-testid={`text-price-${agent.id}`}>
-                    ₦{agent.pricePerHour || agent.pricePerSession}/hr
-                  </span>
-                </div>
-                <Button 
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90" 
-                  size="sm"
-                  data-testid={`button-try-${agent.id}`}
-                >
-                  TRY IT NOW
-                </Button>
-              </Card>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Solver Meter Preview */}
-      {topAgents && topAgents.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="bg-gradient-to-r from-blue-600 to-primary rounded-xl p-8 text-white mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-3xl font-bold mb-2" data-testid="solver-meter-title">🏆 Solver Meter</h2>
-                <p className="text-blue-100">Top problem-solving AI agents this week</p>
-              </div>
-              <Button 
-                variant="secondary"
-                className="bg-white text-blue-600 hover:bg-blue-50"
-                onClick={() => window.location.href = "/api/login"}
-                data-testid="button-view-leaderboard"
-              >
-                View Full Leaderboard
-              </Button>
-            </div>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {topAgents.slice(0, 3).map((agent: any, index: number) => {
-              const colors = [
-                'from-yellow-400 to-yellow-500',
-                'from-gray-400 to-gray-500', 
-                'from-orange-400 to-orange-500'
-              ];
-              const medals = ['🥇', '🥈', '🥉'];
-              
-              return (
-                <Card 
-                  key={agent.id} 
-                  className={`bg-gradient-to-br ${colors[index]} text-white p-6 relative overflow-hidden cursor-pointer`}
-                  onClick={() => window.location.href = "/api/login"}
-                  data-testid={`card-top-agent-${agent.id}`}
-                >
-                  <div className="absolute top-2 right-2 bg-white bg-opacity-20 rounded-full w-12 h-12 flex items-center justify-center">
-                    <span className="text-2xl">{medals[index]}</span>
-                  </div>
-                  <div className="mb-4">
-                    <h3 className="font-bold" data-testid={`text-top-agent-title-${agent.id}`}>{agent.title}</h3>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold mb-1" data-testid={`text-problems-solved-${agent.id}`}>
-                      {agent.weeklyProblemsSolved}
-                    </div>
-                    <div className="text-sm opacity-80">Problems Solved</div>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Creator CTA */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <Card className="p-8">
-          <div className="flex flex-col md:flex-row items-center justify-between">
-            <div className="md:w-2/3 mb-6 md:mb-0">
-              <h2 className="text-2xl font-bold text-foreground mb-4" data-testid="creator-cta-title">Become a Creator</h2>
-              <p className="text-muted-foreground mb-4" data-testid="creator-cta-description">
-                Build and monetize your AI agents for the Nigerian market. Earn in Naira and reach thousands of users.
-              </p>
-              <div className="flex flex-wrap gap-4 mb-6">
-                <div className="flex items-center">
-                  <TrendingUp className="text-green-600 mr-2 h-4 w-4" />
-                  <span className="text-sm">Earn ₦100-₦5,000 per hour</span>
-                </div>
-                <div className="flex items-center">
-                  <Zap className="text-green-600 mr-2 h-4 w-4" />
-                  <span className="text-sm">Nigerian payment integration</span>
-                </div>
-                <div className="flex items-center">
-                  <Users className="text-green-600 mr-2 h-4 w-4" />
-                  <span className="text-sm">24/7 creator support</span>
-                </div>
-              </div>
-              <Button 
-                onClick={() => window.location.href = "/api/login"}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
-                data-testid="button-start-creating"
-              >
-                Start Creating
-              </Button>
-            </div>
-          </div>
-        </Card>
+        </div>
       </section>
 
+      {/* CTA Section */}
+      <section id="cta" className="bg-black text-white py-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl md:text-5xl font-bold mb-6 leading-tight" data-testid="cta-title">
+            Partner with a design team that turns ideas into powerful digital experiences
+          </h2>
+          <Button 
+            className="bg-white text-black hover:bg-gray-100 px-8 py-3 rounded-full font-medium"
+            data-testid="button-start-now"
+          >
+            Start now
+          </Button>
+          <p className="text-gray-400 mt-6 max-w-md mx-auto" data-testid="cta-description">
+            Lorem ipsum dolor sit amet, consectetur adipiscing. Suspendisse varius enim in eros.
+          </p>
+        </div>
+      </section>
+
+
       {/* Footer */}
-      <footer className="bg-card border-t border-border mt-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex items-center space-x-2 mb-4">
-                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                  <Bot className="text-primary-foreground text-sm" />
-                </div>
-                <span className="text-xl font-bold text-foreground">AgentHub</span>
-                <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">NG</span>
-              </div>
-              <p className="text-muted-foreground text-sm mb-4">
-                Nigeria's premier AI agent marketplace. Discover, hire, and monetize AI solutions built for Africa.
-              </p>
+      <footer id="footer" className="bg-white border-t border-gray-100 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row justify-between items-center">
+            <div className="flex items-center space-x-2 mb-4 md:mb-0">
+              <div className="w-6 h-6 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-sm"></div>
+              <span className="text-lg font-bold text-gray-900" data-testid="footer-logo-text">Noura</span>
             </div>
-            <div>
-              <h3 className="font-semibold text-foreground mb-4">Platform</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary">Discover Agents</a></li>
-                <li><a href="#" className="hover:text-primary">Solver Meter</a></li>
-                <li><a href="#" className="hover:text-primary">Creator Program</a></li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-semibold text-foreground mb-4">Support</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary">Help Center</a></li>
-                <li><a href="#" className="hover:text-primary">Contact Us</a></li>
-                <li><a href="#" className="hover:text-primary">Community</a></li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-semibold text-foreground mb-4">Legal</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary">Terms of Service</a></li>
-                <li><a href="#" className="hover:text-primary">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-primary">Cookie Policy</a></li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-border mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-            <p className="text-sm text-muted-foreground">© 2024 AgentHub Nigeria. All rights reserved.</p>
-            <div className="flex items-center space-x-4 mt-4 md:mt-0">
-              <span className="text-sm text-muted-foreground">Powered by Nigerian innovation</span>
-            </div>
+            <p className="text-sm text-gray-500" data-testid="footer-copyright">©2025</p>
           </div>
         </div>
       </footer>
