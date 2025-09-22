@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
@@ -46,6 +47,11 @@ const agentSchema = z.object({
   category: z.string().min(1, "Category is required"),
   pricePerHour: z.string().optional(),
   pricePerSession: z.string().optional(),
+  coverImageUrl: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
+  agentLink: z.string().url("Please enter a valid agent URL").optional().or(z.literal("")),
+  screenshot1Url: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
+  screenshot2Url: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
+  isPremium: z.boolean().default(false),
 });
 
 type AgentFormData = z.infer<typeof agentSchema>;
@@ -89,6 +95,11 @@ export default function CreatorDashboard() {
       category: "",
       pricePerHour: "",
       pricePerSession: "",
+      coverImageUrl: "",
+      agentLink: "",
+      screenshot1Url: "",
+      screenshot2Url: "",
+      isPremium: false,
     },
   });
 
@@ -98,6 +109,9 @@ export default function CreatorDashboard() {
         ...data,
         pricePerHour: data.pricePerHour ? parseFloat(data.pricePerHour) : undefined,
         pricePerSession: data.pricePerSession ? parseFloat(data.pricePerSession) : undefined,
+        imageUrl: data.coverImageUrl || undefined,
+        agentUrl: data.agentLink || undefined,
+        screenshots: [data.screenshot1Url, data.screenshot2Url].filter(Boolean),
       };
       await apiRequest("POST", "/api/agents", payload);
     },
@@ -226,6 +240,11 @@ export default function CreatorDashboard() {
       category: agent.category,
       pricePerHour: agent.pricePerHour?.toString() || "",
       pricePerSession: agent.pricePerSession?.toString() || "",
+      coverImageUrl: agent.imageUrl || "",
+      agentLink: agent.agentUrl || "",
+      screenshot1Url: agent.screenshots?.[0] || "",
+      screenshot2Url: agent.screenshots?.[1] || "",
+      isPremium: agent.isPremium || false,
     });
     setIsCreateModalOpen(true);
   };
@@ -329,6 +348,105 @@ export default function CreatorDashboard() {
                           </SelectContent>
                         </Select>
                         <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="coverImageUrl"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Cover Image URL</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="https://example.com/agent-cover.jpg" 
+                            {...field}
+                            data-testid="input-cover-image"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="agentLink"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Agent Link (Website/App)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="https://your-agent-website.com" 
+                            {...field}
+                            data-testid="input-agent-link"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="space-y-4">
+                    <FormLabel>Agent Screenshots (Website/Mobile)</FormLabel>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="screenshot1Url"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Screenshot 1 URL</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="https://example.com/screenshot1.jpg" 
+                                {...field}
+                                data-testid="input-screenshot1"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="screenshot2Url"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Screenshot 2 URL</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="https://example.com/screenshot2.jpg" 
+                                {...field}
+                                data-testid="input-screenshot2"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="isPremium"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">Premium Agent</FormLabel>
+                          <div className="text-sm text-muted-foreground">
+                            Mark this agent as premium for enhanced features
+                          </div>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            data-testid="switch-premium"
+                          />
+                        </FormControl>
                       </FormItem>
                     )}
                   />

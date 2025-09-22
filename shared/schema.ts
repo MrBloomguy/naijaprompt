@@ -50,6 +50,9 @@ export const agents = pgTable("agents", {
   pricePerHour: decimal("price_per_hour", { precision: 10, scale: 2 }),
   pricePerSession: decimal("price_per_session", { precision: 10, scale: 2 }),
   imageUrl: varchar("image_url"),
+  agentUrl: varchar("agent_url"), // Link to agent website/app
+  screenshots: jsonb("screenshots"), // Array of screenshot URLs
+  isPremium: boolean("is_premium").default(false),
   isActive: boolean("is_active").default(true),
   isFeatured: boolean("is_featured").default(false),
   creatorId: varchar("creator_id").references(() => users.id).notNull(),
