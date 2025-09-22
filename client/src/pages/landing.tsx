@@ -1,8 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { 
-  SiOpenai, 
-  SiGoogle, 
   SiMeta,
   SiAnthropic,
   SiNvidia,
@@ -118,9 +116,9 @@ export default function Landing() {
 
         {/* Floating AI Platform Logos */}
         <div className="absolute inset-0 pointer-events-none">
-          {/* Top left - OpenAI/ChatGPT */}
+          {/* Top left - Custom Agent 1 */}
           <Link href="/agent/1" className="absolute top-20 left-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-12 hover:rotate-6 transition-transform duration-300 bg-white flex items-center justify-center cursor-pointer pointer-events-auto">
-            <SiOpenai className="w-8 h-8 md:w-10 md:h-10 text-black" />
+            <img src="/883e71c9-d80f-451f-9f8d-49816f8943b4.jpg" alt="Agent Logo 1" className="w-full h-full object-cover rounded-xl" />
           </Link>
 
           {/* Top right - Perplexity AI */}
@@ -128,9 +126,9 @@ export default function Landing() {
             <SiPerplexity className="w-8 h-8 md:w-10 md:h-10 text-purple-600" />
           </Link>
 
-          {/* Middle left - Google Gemini */}
+          {/* Middle left - Custom Agent 2 */}
           <Link href="/agent/3" className="absolute top-1/2 left-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-white flex items-center justify-center cursor-pointer pointer-events-auto">
-            <SiGoogle className="w-8 h-8 md:w-10 md:h-10 text-blue-500" />
+            <img src="/bbcfde59-1ea6-4c17-85c0-0a0b71bf513b.jpg" alt="Agent Logo 2" className="w-full h-full object-cover rounded-xl" />
           </Link>
 
           {/* Middle right - Business Agent */}
