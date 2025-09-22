@@ -1,5 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { 
+  SiOpenai, 
+  SiMicrosoft, 
+  SiGoogle, 
+  SiMeta,
+  SiAnthropic,
+  SiNvidia
+} from "react-icons/si";
 
 export default function Landing() {
   const handleLearnMore = () => {
@@ -57,56 +65,36 @@ export default function Landing() {
           </div>
         </div>
         
-        {/* Floating Design Elements */}
+        {/* Floating AI Platform Logos */}
         <div className="absolute inset-0 pointer-events-none">
-          {/* Top left portrait */}
-          <div className="absolute top-20 left-12 w-16 h-20 md:w-20 md:h-24 rounded-xl overflow-hidden shadow-lg rotate-12 hover:rotate-6 transition-transform duration-300">
-            <div className="w-full h-full bg-gradient-to-br from-gray-300 to-gray-500 flex items-center justify-center">
-              <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
-            </div>
+          {/* Top left - OpenAI/ChatGPT */}
+          <div className="absolute top-20 left-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-12 hover:rotate-6 transition-transform duration-300 bg-white flex items-center justify-center">
+            <SiOpenai className="w-8 h-8 md:w-10 md:h-10 text-black" />
           </div>
           
-          {/* Top right card */}
-          <div className="absolute top-16 right-16 w-20 h-16 md:w-24 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300">
-            <div className="w-full h-full bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center">
-              <div className="w-6 h-8 bg-white rounded-sm"></div>
-            </div>
+          {/* Top right - Microsoft Copilot */}
+          <div className="absolute top-16 right-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300 bg-white flex items-center justify-center">
+            <SiMicrosoft className="w-8 h-8 md:w-10 md:h-10 text-blue-600" />
           </div>
           
-          {/* Middle left design */}
-          <div className="absolute top-1/2 left-8 w-[4.5rem] h-[4.5rem] md:w-[5.5rem] md:h-[5.5rem] rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300">
-            <div className="w-full h-full bg-gradient-to-br from-green-600 to-green-700 flex items-center justify-center">
-              <div className="w-8 h-10 bg-white rounded-sm opacity-90"></div>
-            </div>
+          {/* Middle left - Google Gemini */}
+          <div className="absolute top-1/2 left-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-white flex items-center justify-center">
+            <SiGoogle className="w-8 h-8 md:w-10 md:h-10 text-blue-500" />
           </div>
           
-          {/* Middle right people */}
-          <div className="absolute top-1/2 right-12 w-16 h-20 md:w-20 md:h-24 rounded-xl overflow-hidden shadow-lg rotate-8 hover:rotate-3 transition-transform duration-300">
-            <div className="w-full h-full bg-gradient-to-br from-blue-200 to-blue-300 flex items-center justify-center">
-              <div className="flex space-x-1">
-                <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
-                <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
-              </div>
-            </div>
+          {/* Middle right - Meta AI */}
+          <div className="absolute top-1/2 right-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-8 hover:rotate-3 transition-transform duration-300 bg-white flex items-center justify-center">
+            <SiMeta className="w-8 h-8 md:w-10 md:h-10 text-blue-600" />
           </div>
           
-          {/* Bottom left presentation */}
-          <div className="absolute bottom-24 left-16 w-20 h-16 md:w-24 md:h-[4.5rem] rounded-xl overflow-hidden shadow-lg rotate-6 hover:rotate-12 transition-transform duration-300">
-            <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-              <div className="w-8 h-6 bg-gray-400 rounded-sm"></div>
-            </div>
+          {/* Bottom left - Anthropic Claude */}
+          <div className="absolute bottom-24 left-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-6 hover:rotate-12 transition-transform duration-300 bg-white flex items-center justify-center">
+            <SiAnthropic className="w-8 h-8 md:w-10 md:h-10 text-orange-600" />
           </div>
           
-          {/* Bottom center motion */}
-          <div className="absolute bottom-20 left-1/2 -translate-x-1/2 translate-x-8 w-16 h-16 md:w-[4.5rem] md:h-[4.5rem] rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300">
-            <div className="w-full h-full bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center">
-              <div className="w-6 h-6 bg-white rounded-full opacity-80"></div>
-            </div>
-          </div>
-          
-          {/* Bottom right colorful */}
-          <div className="absolute bottom-16 right-20 w-16 h-16 md:w-[4.5rem] md:h-[4.5rem] rounded-xl overflow-hidden shadow-lg rotate-[15deg] hover:rotate-8 transition-transform duration-300">
-            <div className="w-full h-full bg-gradient-to-br from-purple-500 via-pink-500 to-red-500"></div>
+          {/* Bottom center - NVIDIA */}
+          <div className="absolute bottom-20 left-1/2 -translate-x-1/2 translate-x-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300 bg-white flex items-center justify-center">
+            <SiNvidia className="w-8 h-8 md:w-10 md:h-10 text-green-600" />
           </div>
         </div>
         
