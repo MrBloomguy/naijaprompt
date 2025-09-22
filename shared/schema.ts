@@ -9,6 +9,7 @@ import {
   text,
   timestamp,
   varchar,
+  unique,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -297,5 +298,13 @@ export type AgentInteraction = typeof agentInteractions.$inferSelect;
 export type AgentReview = typeof agentReviews.$inferSelect;
 export type AgentSession = typeof agentSessions.$inferSelect;
 export type Referral = typeof referrals.$inferSelect;
+export type WalletTransaction = typeof walletTransactions.$inferSelect;
+export type InsertWalletTransaction = z.infer<typeof createInsertSchema(walletTransactions).omit({ id: true, createdAt: true })>;
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof createInsertSchema(notifications).omit({ id: true, createdAt: true })>;
+export type AgentRequest = typeof agentRequests.$inferSelect;
+export type InsertAgentRequest = z.infer<typeof createInsertSchema(agentRequests).omit({ id: true, createdAt: true, updatedAt: true })>;
+export type AgentUpvote = typeof agentUpvotes.$inferSelect;
+export type InsertAgentUpvote = z.infer<typeof createInsertSchema(agentUpvotes).omit({ id: true, createdAt: true })>;
 export type InsertAgentReview = z.infer<typeof insertAgentReviewSchema>;
 export type InsertAgentSession = z.infer<typeof insertAgentSessionSchema>;

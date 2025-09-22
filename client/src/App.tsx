@@ -15,6 +15,7 @@ import Checkout from "@/pages/checkout";
 import Referrals from "@/pages/referrals";
 import WalletPage from "@/pages/wallet";
 import NotificationsPage from "@/pages/notifications";
+import Chat from "@/pages/chat";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -34,6 +35,7 @@ function Router() {
           <Route path="/referrals" component={Referrals} />
           <Route path="/wallet" component={WalletPage} />
           <Route path="/notifications" component={NotificationsPage} />
+          <Route path="/chat/:agentId" component={Chat} />
         </>
       )}
       <Route component={NotFound} />

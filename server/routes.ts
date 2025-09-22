@@ -350,3 +350,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
   return httpServer;
 }
+// Chat endpoints
+  app.get('/api/chat/:agentId/messages', isAuthenticated, async (req: any, res) => {
+    try {
+      const messages = await storage.getChatMessages(req.user.claims.sub, req.params.agentId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+      res.status(500).json({ message: "Failed to fetch messages" });
+    }
+  });
+
+  app.post('/api/chat/:agentId/send', isAuthenticated, async (req: any, res) => {
+    try {
+      const { message } = req.body;
+      const newMessage = await storage.sendChatMessage(
+        req.user.claims.sub,
+        req.params.agentId,
+        message
+      );
+      res.json(newMessage);
+    } catch (error) {
+      console.error("Error sending message:", error);
+      res.status(500).json({ message: "Failed to send message" });
+    }
+  });

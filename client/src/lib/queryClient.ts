@@ -66,7 +66,15 @@ export const queryClient = new QueryClient({
           }
         }
 
-        return await apiRequest('GET', url);
+        const res = await fetch(url, {
+          credentials: "include",
+        });
+        
+        if (!res.ok) {
+          throw new Error(`${res.status}: ${res.statusText}`);
+        }
+        
+        return await res.json();
       },
       retry: (failureCount, error) => {
         if (error instanceof UnauthorizedError) {
