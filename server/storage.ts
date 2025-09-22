@@ -23,7 +23,7 @@ export interface IStorage {
   // User operations (required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
-  
+
   // Agent operations
   createAgent(agent: InsertAgent): Promise<Agent>;
   getAgent(id: string): Promise<Agent | undefined>;
@@ -37,28 +37,28 @@ export interface IStorage {
   }): Promise<Agent[]>;
   updateAgent(id: string, updates: Partial<InsertAgent>): Promise<Agent>;
   deleteAgent(id: string): Promise<void>;
-  
+
   // Agent interactions
   toggleAgentInteraction(userId: string, agentId: string, type: 'like' | 'bookmark' | 'follow'): Promise<void>;
   getAgentInteractions(agentId: string): Promise<{ likes: number; bookmarks: number; follows: number }>;
   getUserAgentInteraction(userId: string, agentId: string, type: string): Promise<AgentInteraction | undefined>;
-  
+
   // Reviews
   createAgentReview(review: InsertAgentReview): Promise<AgentReview>;
   getAgentReviews(agentId: string): Promise<AgentReview[]>;
   getAgentRating(agentId: string): Promise<{ rating: number; count: number }>;
-  
+
   // Sessions
   createAgentSession(session: InsertAgentSession): Promise<AgentSession>;
   updateAgentSession(id: string, updates: Partial<InsertAgentSession>): Promise<AgentSession>;
-  
+
   // Solver Meter
   getTopAgentsByProblemsSolved(limit?: number): Promise<Agent[]>;
-  
+
   // Referrals
   processReferral(referrerCode: string, newUserId: string): Promise<void>;
   getUserReferrals(userId: string): Promise<Referral[]>;
-  
+
   // Creator dashboard
   getCreatorAgents(creatorId: string): Promise<Agent[]>;
   getCreatorStats(creatorId: string): Promise<{
@@ -113,15 +113,15 @@ export class DatabaseStorage implements IStorage {
     let query = db.select().from(agents).where(eq(agents.isActive, true));
 
     const conditions = [];
-    
+
     if (filters.category) {
       conditions.push(eq(agents.category, filters.category));
     }
-    
+
     if (filters.featured) {
       conditions.push(eq(agents.isFeatured, true));
     }
-    
+
     if (filters.search) {
       conditions.push(
         or(
@@ -153,7 +153,7 @@ export class DatabaseStorage implements IStorage {
     if (filters.limit) {
       query = query.limit(filters.limit);
     }
-    
+
     if (filters.offset) {
       query = query.offset(filters.offset);
     }
