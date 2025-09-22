@@ -453,7 +453,7 @@ export default function AgentDetail() {
                       data-testid="button-upvote"
                     >
                       <ThumbsUp className={`h-4 w-4 mr-2 ${userUpvoted ? 'fill-current' : ''}`} />
-                      {upvotes?.count || 0}
+                      {typeof upvotes?.count === 'number' ? upvotes.count : (upvotes?.count?.count || 0)}
                     </Button>
                     <Button
                       variant="outline"
