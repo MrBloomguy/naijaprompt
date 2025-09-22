@@ -8,8 +8,12 @@ import {
   SiNvidia,
   SiPerplexity
 } from "react-icons/si";
+import { useState } from "react";
+import SignInModal from "@/components/sign-in-modal";
 
 export default function Landing() {
+  const [signInModalOpen, setSignInModalOpen] = useState(false);
+  
   const handleLearnMore = () => {
     const element = document.getElementById('services');
     element?.scrollIntoView({ behavior: 'smooth' });
@@ -47,13 +51,13 @@ export default function Landing() {
               >
                 Marketplace
               </a>
-              <a 
-                href="/api/login"
+              <button 
+                onClick={() => setSignInModalOpen(true)}
                 className="border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors"
                 data-testid="nav-signin"
               >
                 Sign In
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -246,6 +250,11 @@ export default function Landing() {
           </div>
         </div>
       </footer>
+      
+      <SignInModal 
+        open={signInModalOpen} 
+        onOpenChange={setSignInModalOpen} 
+      />
     </div>
   );
 }

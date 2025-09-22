@@ -330,7 +330,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/agents/:id/upvote', isAuthenticated, async (req: any, res) => {
     try {
       const hasUpvoted = await storage.hasUserUpvoted(req.user.claims.sub, req.params.id);
-      
+
       if (hasUpvoted) {
         await storage.removeAgentUpvote(req.user.claims.sub, req.params.id);
       } else {
@@ -339,7 +339,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           agentId: req.params.id
         });
       }
-      
+
       const count = await storage.getAgentUpvotes(req.params.id);
       res.json({ upvoted: !hasUpvoted, count: count.count });
     } catch (error) {
@@ -415,10 +415,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Chat endpoints
+  // User profile endpoints
+  app.get('/api/user/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const stats = {
+        activeSessions: 0,
+        totalSpent: '0.00',
+        agentsUsed: 0,
+        messagesSent: 0
+      };
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching user stats:", error);
+      res.status(500).json({ message: "Failed to fetch user stats" });
+    }
+  });
+
+  app.get('/api/user/recent-activity', isAuthenticated, async (req: any, res) => {
+    try {
+      const activities = [];
+      res.json(activities);
+    } catch (error) {
+      console.error("Error fetching recent activity:", error);
+      res.status(500).json({ message: "Failed to fetch recent activity" });
+    }
+  });
+
+  // Chat
   app.get('/api/chat/:agentId/messages', isAuthenticated, async (req: any, res) => {
     try {
-      const messages = await storage.getChatMessages(req.user.claims.sub, req.params.agentId);
+      const messages = await storage.getChatMessages(
+        req.user.claims.sub,
+        req.params.agentId
+      );
       res.json(messages);
     } catch (error) {
       console.error("Error fetching messages:", error);

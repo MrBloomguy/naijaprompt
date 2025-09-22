@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Home from "@/pages/home";
+import Profile from "@/pages/profile";
 import Discover from "@/pages/discover";
 import AgentDetail from "@/pages/agent-detail";
 import SolverMeter from "@/pages/solver-meter";
@@ -26,7 +27,9 @@ function Router() {
         <Route path="/" component={Landing} />
       ) : (
         <>
-          <Route path="/" component={Home} />
+          <Route path="/" component={Profile} />
+          <Route path="/home" component={Home} />
+          <Route path="/profile" component={Profile} />
           <Route path="/discover" component={Discover} />
           <Route path="/agent/:id" component={AgentDetail} />
           <Route path="/solver-meter" component={SolverMeter} />

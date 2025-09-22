@@ -23,10 +23,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState } from "react";
+import SignInModal from "@/components/sign-in-modal";
 
 export default function Navbar() {
   const { user, isAuthenticated } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [signInModalOpen, setSignInModalOpen] = useState(false);
 
   return (
     <>
@@ -49,21 +51,20 @@ export default function Navbar() {
 
             {/* Center Navigation Links */}
             <div className="hidden md:flex space-x-8 absolute left-1/2 transform -translate-x-1/2">
-              <Link href="/" className="text-foreground hover:text-primary transition-colors font-medium" data-testid="nav-home">
-                Home
+              <Link href={isAuthenticated ? "/" : "/home"} className="text-foreground hover:text-primary transition-colors font-medium" data-testid="nav-home">
+                {isAuthenticated ? "Dashboard" : "Home"}
               </Link>
-              <Link href="/about" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-about">
-                About
+              <Link href="/discover" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-discover">
+                Discover
               </Link>
-              <Link href="/work" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-work">
-                Work
+              <Link href="/solver-meter" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-solver-meter">
+                Solver Meter
               </Link>
-              <Link href="/blog" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-blog">
-                Blog
-              </Link>
-              <Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-contact">
-                Contact
-              </Link>
+              {isAuthenticated && (
+                <Link href="/creator-dashboard" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-create">
+                  Create
+                </Link>
+              )}
             </div>
 
             {/* Right Side Actions */}
@@ -124,9 +125,13 @@ export default function Navbar() {
                           </div>
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <User className="mr-2 h-4 w-4" />
-                        <span data-testid="menu-profile">Profile</span>
+                      <DropdownMenuItem asChild>
+                        <Link href="/profile">
+                          <div className="flex items-center cursor-pointer w-full" data-testid="menu-profile">
+                            <User className="mr-2 h-4 w-4" />
+                            <span>Profile</span>
+                          </div>
+                        </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem>
                         <Settings className="mr-2 h-4 w-4" />
@@ -142,7 +147,7 @@ export default function Navbar() {
                 </>
               ) : (
                 <Button 
-                  onClick={() => window.location.href = "/api/login"}
+                  onClick={() => setSignInModalOpen(true)}
                   className="bg-primary text-primary-foreground hover:bg-primary/90"
                   data-testid="button-signin"
                 >
@@ -227,6 +232,11 @@ export default function Navbar() {
           )}
         </div>
       </nav>
+      
+      <SignInModal 
+        open={signInModalOpen} 
+        onOpenChange={setSignInModalOpen} 
+      />
     </>
   );
 }
