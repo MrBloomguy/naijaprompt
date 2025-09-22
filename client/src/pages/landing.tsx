@@ -24,8 +24,8 @@ export default function Landing() {
               <a href="#cta" className="text-gray-600 hover:text-gray-900 transition-colors" data-testid="nav-blog">Blog</a>
               <a 
                 href="#footer"
-                className="border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors"
-                data-testid="button-contact"
+                className="text-gray-600 hover:text-gray-900 transition-colors"
+                data-testid="nav-contact"
               >
                 Contact
               </a>
