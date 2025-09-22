@@ -24,6 +24,10 @@ function Router() {
 
   return (
     <Switch>
+      {/* Routes available to everyone */}
+      <Route path="/discover" component={Discover} />
+      <Route path="/agent/:id" component={AgentDetail} />
+      
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
@@ -31,8 +35,6 @@ function Router() {
           <Route path="/" component={Profile} />
           <Route path="/home" component={Home} />
           <Route path="/profile" component={Profile} />
-          <Route path="/discover" component={Discover} />
-          <Route path="/agent/:id" component={AgentDetail} />
           <Route path="/solver-meter" component={SolverMeter} />
           <Route path="/creator" component={CreatorDashboard} />
           <Route path="/creator-dashboard" component={CreatorDashboard} />
