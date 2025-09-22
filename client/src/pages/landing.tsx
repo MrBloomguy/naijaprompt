@@ -10,7 +10,7 @@ import {
 } from "react-icons/si";
 import { useState, useEffect } from "react";
 import SignInModal from "@/components/sign-in-modal";
-import Link from "next/link";
+import { Link } from "wouter";
 
 export default function Landing() {
   const [signInModalOpen, setSignInModalOpen] = useState(false);
