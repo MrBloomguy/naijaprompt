@@ -34,8 +34,8 @@ export default function Navbar() {
       <nav className="bg-card border-b border-border sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            {/* Logo and Navigation Links */}
-            <div className="flex items-center space-x-8">
+            {/* Logo */}
+            <div className="flex items-center">
               <Link href="/">
                 <div className="flex items-center space-x-2 cursor-pointer">
                   <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
@@ -45,25 +45,25 @@ export default function Navbar() {
                   <Badge className="text-xs bg-green-100 text-green-800 border-green-200">NG</Badge>
                 </div>
               </Link>
+            </div>
 
-              <div className="hidden md:flex space-x-6">
-                <Link href="/discover" className="text-foreground hover:text-primary transition-colors font-medium" data-testid="nav-discover">
-                  Discover
-                </Link>
-                <Link href="/solver-meter" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-solver-meter">
-                  Solver Meter
-                </Link>
-                {isAuthenticated && (
-                  <Link href="/creator-dashboard" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-creator-dashboard">
-                    Creator Dashboard
-                  </Link>
-                )}
-                {isAuthenticated && (
-                  <Link href="/referrals" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-referrals">
-                    Referrals
-                  </Link>
-                )}
-              </div>
+            {/* Center Navigation Links */}
+            <div className="hidden md:flex space-x-8 absolute left-1/2 transform -translate-x-1/2">
+              <Link href="/" className="text-foreground hover:text-primary transition-colors font-medium" data-testid="nav-home">
+                Home
+              </Link>
+              <Link href="/about" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-about">
+                About
+              </Link>
+              <Link href="/work" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-work">
+                Work
+              </Link>
+              <Link href="/blog" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-blog">
+                Blog
+              </Link>
+              <Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-contact">
+                Contact
+              </Link>
             </div>
 
             {/* Right Side Actions */}
@@ -144,9 +144,9 @@ export default function Navbar() {
                 <Button 
                   onClick={() => window.location.href = "/api/login"}
                   className="bg-primary text-primary-foreground hover:bg-primary/90"
-                  data-testid="button-login"
+                  data-testid="button-signin"
                 >
-                  Sign Up - 1,000 points bonus
+                  Sign In
                 </Button>
               )}
 
@@ -167,53 +167,60 @@ export default function Navbar() {
           {mobileMenuOpen && (
             <div className="md:hidden border-t border-border bg-card" data-testid="mobile-menu">
               <div className="px-2 pt-2 pb-3 space-y-1">
-                <Link href="/discover">
+                <Link href="/">
                   <a 
                     className="block px-3 py-2 text-base font-medium text-foreground hover:text-primary hover:bg-muted rounded-md"
                     onClick={() => setMobileMenuOpen(false)}
-                    data-testid="mobile-nav-discover"
+                    data-testid="mobile-nav-home"
                   >
-                    Discover
+                    Home
                   </a>
                 </Link>
-                <Link href="/solver-meter">
+                <Link href="/about">
                   <a 
                     className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
                     onClick={() => setMobileMenuOpen(false)}
-                    data-testid="mobile-nav-solver-meter"
+                    data-testid="mobile-nav-about"
                   >
-                    Solver Meter
+                    About
+                  </a>
+                </Link>
+                <Link href="/work">
+                  <a 
+                    className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
+                    onClick={() => setMobileMenuOpen(false)}
+                    data-testid="mobile-nav-work"
+                  >
+                    Work
+                  </a>
+                </Link>
+                <Link href="/blog">
+                  <a 
+                    className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
+                    onClick={() => setMobileMenuOpen(false)}
+                    data-testid="mobile-nav-blog"
+                  >
+                    Blog
+                  </a>
+                </Link>
+                <Link href="/contact">
+                  <a 
+                    className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
+                    onClick={() => setMobileMenuOpen(false)}
+                    data-testid="mobile-nav-contact"
+                  >
+                    Contact
                   </a>
                 </Link>
                 {isAuthenticated && (
-                  <>
-                    <Link href="/creator-dashboard">
-                      <a 
-                        className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
-                        onClick={() => setMobileMenuOpen(false)}
-                        data-testid="mobile-nav-creator-dashboard"
-                      >
-                        Creator Dashboard
-                      </a>
-                    </Link>
-                    <Link href="/referrals">
-                      <a 
-                        className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
-                        onClick={() => setMobileMenuOpen(false)}
-                        data-testid="mobile-nav-referrals"
-                      >
-                        Referrals
-                      </a>
-                    </Link>
-                    <div className="px-3 py-2">
-                      <div className="flex items-center space-x-2 bg-muted px-3 py-2 rounded-lg">
-                        <Wallet className="h-4 w-4 text-green-600" />
-                        <span className="text-sm font-medium text-foreground" data-testid="mobile-user-balance">
-                          ₦{user?.balance || '0.00'}
-                        </span>
-                      </div>
+                  <div className="px-3 py-2">
+                    <div className="flex items-center space-x-2 bg-muted px-3 py-2 rounded-lg">
+                      <Wallet className="h-4 w-4 text-green-600" />
+                      <span className="text-sm font-medium text-foreground" data-testid="mobile-user-balance">
+                        ₦{user?.balance || '0.00'}
+                      </span>
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
             </div>
