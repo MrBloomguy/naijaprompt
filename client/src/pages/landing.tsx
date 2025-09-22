@@ -33,11 +33,6 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Top Banner */}
-      <div className="bg-gradient-to-r from-primary to-orange-500 text-primary-foreground py-3 px-4 text-center text-sm font-medium">
-        <span data-testid="banner-text">🎉 ₦1,000 bonus for new users | Refer friends and earn ₦500 per signup!</span>
-      </div>
-
       {/* Navigation */}
       <nav className="bg-card border-b border-border sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
