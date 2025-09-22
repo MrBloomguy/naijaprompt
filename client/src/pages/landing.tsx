@@ -76,14 +76,14 @@ export default function Landing() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button 
                 onClick={handleLearnMore}
-                className="bg-black text-white hover:bg-gray-800 px-8 py-3 rounded-full font-medium"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-3 rounded-full font-medium"
                 data-testid="button-marketplace"
               >
                 Marketplace
               </Button>
               <Button 
                 onClick={() => window.location.href = '/creator-dashboard'}
-                className="bg-white text-black border border-black hover:bg-gray-50 px-8 py-3 rounded-full font-medium"
+                className="bg-white text-primary border border-primary hover:bg-primary/5 px-8 py-3 rounded-full font-medium"
                 data-testid="button-list-agent"
               >
                 List an Agent
