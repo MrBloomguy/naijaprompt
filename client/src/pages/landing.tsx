@@ -40,6 +40,20 @@ export default function Landing() {
               >
                 Contact
               </a>
+              <a 
+                href="/discover"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-md transition-colors font-medium"
+                data-testid="nav-marketplace"
+              >
+                Marketplace
+              </a>
+              <a 
+                href="/api/login"
+                className="border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-md transition-colors"
+                data-testid="nav-signin"
+              >
+                Sign In
+              </a>
             </div>
           </div>
         </div>
