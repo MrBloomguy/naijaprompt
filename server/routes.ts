@@ -3,9 +3,16 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema } from "@shared/schema";
+import { upload, processImage, getFileUrl } from "./upload";
+import { sendNotificationToUser } from "./websocket";
+import { analyticsService } from "./analytics";
+import path from "path";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Serve static files from uploads directory
+  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+  
   // Auth middleware
   await setupAuth(app);
 
@@ -441,6 +448,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // File upload endpoints
+  app.post('/api/upload/avatar', isAuthenticated, upload.single('avatar'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const processedPath = await processImage(req.file.path, { width: 200, height: 200 });
+      const filename = path.basename(processedPath);
+      const fileUrl = getFileUrl(filename);
+
+      // Update user profile with new avatar
+      await db
+        .update(users)
+        .set({ profileImageUrl: fileUrl })
+        .where(eq(users.id, req.user.claims.sub));
+
+      res.json({ url: fileUrl });
+    } catch (error) {
+      console.error("Error uploading avatar:", error);
+      res.status(500).json({ message: "Failed to upload avatar" });
+    }
+  });
+
+  app.post('/api/upload/agent-image', isAuthenticated, upload.single('image'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const processedPath = await processImage(req.file.path, { width: 400, height: 300 });
+      const filename = path.basename(processedPath);
+      const fileUrl = getFileUrl(filename);
+
+      res.json({ url: fileUrl });
+    } catch (error) {
+      console.error("Error uploading agent image:", error);
+      res.status(500).json({ message: "Failed to upload agent image" });
+    }
+  });
+
   // Chat
   app.get('/api/chat/:agentId/messages', isAuthenticated, async (req: any, res) => {
     try {
@@ -467,6 +515,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error sending message:", error);
       res.status(500).json({ message: "Failed to send message" });
+    }
+  });
+
+  // Analytics endpoints
+  app.get('/api/analytics/overview', isAuthenticated, async (req: any, res) => {
+    try {
+      const analytics = await analyticsService.getFullAnalytics();
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching analytics:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
+  app.get('/api/analytics/user-metrics', isAuthenticated, async (req: any, res) => {
+    try {
+      const metrics = await analyticsService.getUserMetrics();
+      res.json(metrics);
+    } catch (error) {
+      console.error("Error fetching user metrics:", error);
+      res.status(500).json({ message: "Failed to fetch user metrics" });
+    }
+  });
+
+  app.get('/api/analytics/agent-metrics', isAuthenticated, async (req: any, res) => {
+    try {
+      const metrics = await analyticsService.getAgentMetrics();
+      res.json(metrics);
+    } catch (error) {
+      console.error("Error fetching agent metrics:", error);
+      res.status(500).json({ message: "Failed to fetch agent metrics" });
     }
   });
 

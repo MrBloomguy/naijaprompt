@@ -28,12 +28,23 @@ const sortOptions = [
   { value: "problems_solved", label: "Most Problems Solved" },
 ];
 
+const priceRanges = [
+  { value: "free", label: "Free", min: 0, max: 0 },
+  { value: "budget", label: "₦500 - ₦2,000", min: 500, max: 2000 },
+  { value: "standard", label: "₦2,000 - ₦5,000", min: 2000, max: 5000 },
+  { value: "premium", label: "₦5,000+", min: 5000, max: 999999 },
+];
+
 export default function Discover() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("newest");
   const [showFilters, setShowFilters] = useState(false);
+  const [priceRange, setPriceRange] = useState<string>("");
+  const [minRating, setMinRating] = useState<number>(0);
+  const [isPremium, setIsPremium] = useState<boolean | null>(null);
+  const [responseTime, setResponseTime] = useState<number>(0);
 
   // Get search params from URL
   useEffect(() => {
@@ -52,6 +63,10 @@ export default function Discover() {
       search: searchQuery || undefined,
       category: selectedCategory || undefined,
       sortBy,
+      priceRange: priceRange || undefined,
+      minRating: minRating > 0 ? minRating : undefined,
+      isPremium: isPremium !== null ? isPremium : undefined,
+      responseTime: responseTime > 0 ? responseTime : undefined,
       limit: 20
     }],
   });

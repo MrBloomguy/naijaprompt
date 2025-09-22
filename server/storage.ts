@@ -346,6 +346,10 @@ export class DatabaseStorage implements IStorage {
     limit?: number;
     offset?: number;
     sortBy?: 'newest' | 'rating' | 'problems_solved' | 'popular';
+    priceRange?: string;
+    minRating?: number;
+    isPremium?: boolean;
+    responseTime?: number;
   } = {}): Promise<Agent[]> {
     // Ensure mock data is seeded
     await this.seedMockAgents();
@@ -369,6 +373,33 @@ export class DatabaseStorage implements IStorage {
           ilike(agents.description, `%${filters.search}%`)
         )
       );
+    }
+
+    if (filters.priceRange) {
+      const priceRanges = {
+        'free': { min: 0, max: 0 },
+        'budget': { min: 500, max: 2000 },
+        'standard': { min: 2000, max: 5000 },
+        'premium': { min: 5000, max: 999999 },
+      };
+      
+      const range = priceRanges[filters.priceRange as keyof typeof priceRanges];
+      if (range) {
+        conditions.push(
+          or(
+            sql`${agents.pricePerHour}::decimal between ${range.min} and ${range.max}`,
+            sql`${agents.pricePerSession}::decimal between ${range.min} and ${range.max}`
+          )
+        );
+      }
+    }
+
+    if (filters.isPremium !== undefined) {
+      conditions.push(eq(agents.isPremium, filters.isPremium));
+    }
+
+    if (filters.responseTime && filters.responseTime > 0) {
+      conditions.push(sql`${agents.responseTime} <= ${filters.responseTime}`);
     }
 
     if (conditions.length > 0) {
@@ -551,12 +582,12 @@ export class DatabaseStorage implements IStorage {
 
     if (referrer) {
       // Create referral record
-      await db.insert(referrals).values({
+      const [referralRecord] = await db.insert(referrals).values({
         referrerId: referrer.id,
         referredUserId: newUserId,
         bonus: "500",
         status: "paid",
-      });
+      }).returning();
 
       // Add bonus to referrer
       await db
@@ -574,6 +605,42 @@ export class DatabaseStorage implements IStorage {
           referredBy: referrer.id,
         })
         .where(eq(users.id, newUserId));
+
+      // Create wallet transactions for tracking
+      await this.addWalletTransaction({
+        userId: referrer.id,
+        type: "bonus",
+        amount: "500",
+        status: "completed",
+        description: "Referral bonus",
+        reference: `REF-${referralRecord.id}`,
+      });
+
+      await this.addWalletTransaction({
+        userId: newUserId,
+        type: "bonus", 
+        amount: "1000",
+        status: "completed",
+        description: "Welcome bonus",
+        reference: `WELCOME-${newUserId}`,
+      });
+
+      // Send notifications
+      await this.addNotification({
+        userId: referrer.id,
+        type: "referral",
+        title: "Referral Bonus Earned!",
+        message: "You earned ₦500 for referring a new user.",
+        isRead: false,
+      });
+
+      await this.addNotification({
+        userId: newUserId,
+        type: "referral", 
+        title: "Welcome Bonus!",
+        message: "You received ₦1,000 welcome bonus for joining AgentHub.",
+        isRead: false,
+      });
     } else {
       // Just add signup bonus
       await db
@@ -582,6 +649,23 @@ export class DatabaseStorage implements IStorage {
           balance: sql`${users.balance} + 1000`,
         })
         .where(eq(users.id, newUserId));
+
+      await this.addWalletTransaction({
+        userId: newUserId,
+        type: "bonus",
+        amount: "1000", 
+        status: "completed",
+        description: "Welcome bonus",
+        reference: `WELCOME-${newUserId}`,
+      });
+
+      await this.addNotification({
+        userId: newUserId,
+        type: "referral",
+        title: "Welcome Bonus!",
+        message: "You received ₦1,000 welcome bonus for joining AgentHub.",
+        isRead: false,
+      });
     }
   }
 

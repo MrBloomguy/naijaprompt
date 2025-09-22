@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { useEffect } from "react";
+import { io, Socket } from "socket.io-client";
 import { 
   Bell, 
   Check, 
@@ -25,6 +27,31 @@ export default function NotificationsPage() {
     queryKey: ["/api/notifications"],
     enabled: isAuthenticated,
   });
+
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+
+    const socket: Socket = io();
+    
+    socket.emit('authenticate', user.id);
+    
+    socket.on('notification', (notification) => {
+      // Add new notification to cache
+      queryClient.setQueryData(["/api/notifications"], (old: any[]) => 
+        old ? [notification, ...old] : [notification]
+      );
+      
+      // Show toast notification
+      toast({
+        title: notification.title,
+        description: notification.message,
+      });
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [isAuthenticated, user, queryClient, toast]);
 
   const markAsReadMutation = useMutation({
     mutationFn: async (notificationId: string) => {
