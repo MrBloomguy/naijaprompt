@@ -9,6 +9,7 @@ import {
   notifications,
   agentRequests,
   agentUpvotes,
+  agentComments,
   type User,
   type UpsertUser,
   type Agent,
@@ -27,6 +28,8 @@ import {
   type InsertAgentRequest,
   type AgentUpvote,
   type InsertAgentUpvote,
+  type AgentComment,
+  type InsertAgentComment,
 } from "../shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, or, ilike, count, asc } from "drizzle-orm";
@@ -90,6 +93,12 @@ export interface IStorage {
   removeAgentUpvote(userId: string, agentId: string): Promise<void>;
   getAgentUpvotes(agentId: string): Promise<{ count: number }>;
   hasUserUpvoted(userId: string, agentId: string): Promise<boolean>;
+
+  // Comments
+  createAgentComment(comment: InsertAgentComment): Promise<AgentComment>;
+  getAgentComments(agentId: string): Promise<AgentComment[]>;
+  updateAgentComment(commentId: string, userId: string, content: string): Promise<AgentComment>;
+  deleteAgentComment(commentId: string, userId: string): Promise<void>;
 
   // Creator dashboard
   getCreatorAgents(creatorId: string): Promise<Agent[]>;
@@ -671,6 +680,66 @@ export class DatabaseStorage implements IStorage {
       .from(agentUpvotes)
       .where(and(eq(agentUpvotes.userId, userId), eq(agentUpvotes.agentId, agentId)));
     return !!upvote;
+  }
+
+  // Comment methods
+  async createAgentComment(comment: InsertAgentComment): Promise<AgentComment> {
+    const [newComment] = await db
+      .insert(agentComments)
+      .values(comment)
+      .returning();
+    return newComment;
+  }
+
+  async getAgentComments(agentId: string): Promise<AgentComment[]> {
+    return await db
+      .select({
+        id: agentComments.id,
+        userId: agentComments.userId,
+        agentId: agentComments.agentId,
+        content: agentComments.content,
+        parentId: agentComments.parentId,
+        createdAt: agentComments.createdAt,
+        updatedAt: agentComments.updatedAt,
+        user: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+        },
+      })
+      .from(agentComments)
+      .leftJoin(users, eq(agentComments.userId, users.id))
+      .where(eq(agentComments.agentId, agentId))
+      .orderBy(desc(agentComments.createdAt));
+  }
+
+  async updateAgentComment(commentId: string, userId: string, content: string): Promise<AgentComment> {
+    const [updatedComment] = await db
+      .update(agentComments)
+      .set({
+        content,
+        updatedAt: new Date()
+      })
+      .where(
+        and(
+          eq(agentComments.id, commentId),
+          eq(agentComments.userId, userId)
+        )
+      )
+      .returning();
+    return updatedComment;
+  }
+
+  async deleteAgentComment(commentId: string, userId: string): Promise<void> {
+    await db
+      .delete(agentComments)
+      .where(
+        and(
+          eq(agentComments.id, commentId),
+          eq(agentComments.userId, userId)
+        )
+      );
   }
 
   async getCreatorAgents(creatorId: string): Promise<Agent[]> {

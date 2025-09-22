@@ -151,6 +151,17 @@ export const agentUpvotes = pgTable("agent_upvotes", {
   userAgentUnique: unique().on(table.userId, table.agentId),
 }));
 
+// Agent comments
+export const agentComments = pgTable("agent_comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  agentId: varchar("agent_id").references(() => agents.id).notNull(),
+  content: text("content").notNull(),
+  parentId: varchar("parent_id").references(() => agentComments.id), // for nested replies
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   createdAgents: many(agents),
@@ -167,6 +178,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   notifications: many(notifications),
   agentRequests: many(agentRequests),
   upvotes: many(agentUpvotes),
+  comments: many(agentComments),
 }));
 
 export const agentsRelations = relations(agents, ({ one, many }) => ({
@@ -179,6 +191,7 @@ export const agentsRelations = relations(agents, ({ one, many }) => ({
   sessions: many(agentSessions),
   requests: many(agentRequests),
   upvotes: many(agentUpvotes),
+  comments: many(agentComments),
 }));
 
 export const agentInteractionsRelations = relations(agentInteractions, ({ one }) => ({
@@ -236,6 +249,25 @@ export const agentUpvotesRelations = relations(agentUpvotes, ({ one }) => ({
   agent: one(agents, {
     fields: [agentUpvotes.agentId],
     references: [agents.id],
+  }),
+}));
+
+export const agentCommentsRelations = relations(agentComments, ({ one, many }) => ({
+  user: one(users, {
+    fields: [agentComments.userId],
+    references: [users.id],
+  }),
+  agent: one(agents, {
+    fields: [agentComments.agentId],
+    references: [agents.id],
+  }),
+  parent: one(agentComments, {
+    fields: [agentComments.parentId],
+    references: [agentComments.id],
+    relationName: "parentComment",
+  }),
+  replies: many(agentComments, {
+    relationName: "parentComment",
   }),
 }));
 
@@ -310,6 +342,12 @@ export const insertAgentUpvoteSchema = createInsertSchema(agentUpvotes).omit({
   createdAt: true,
 });
 
+export const insertAgentCommentSchema = createInsertSchema(agentComments).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -327,5 +365,7 @@ export type AgentRequest = typeof agentRequests.$inferSelect;
 export type InsertAgentRequest = z.infer<typeof insertAgentRequestSchema>;
 export type AgentUpvote = typeof agentUpvotes.$inferSelect;
 export type InsertAgentUpvote = z.infer<typeof insertAgentUpvoteSchema>;
+export type AgentComment = typeof agentComments.$inferSelect;
+export type InsertAgentComment = z.infer<typeof insertAgentCommentSchema>;
 export type InsertAgentReview = z.infer<typeof insertAgentReviewSchema>;
 export type InsertAgentSession = z.infer<typeof insertAgentSessionSchema>;

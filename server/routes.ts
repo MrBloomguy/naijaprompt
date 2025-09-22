@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertAgentSchema, insertAgentReviewSchema } from "@shared/schema";
+import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -73,7 +73,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!agent || agent.creatorId !== req.user.claims.sub) {
         return res.status(403).json({ message: "Unauthorized" });
       }
-      
+
       const updates = insertAgentSchema.partial().parse(req.body);
       const updatedAgent = await storage.updateAgent(req.params.id, updates);
       res.json(updatedAgent);
@@ -89,7 +89,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!agent || agent.creatorId !== req.user.claims.sub) {
         return res.status(403).json({ message: "Unauthorized" });
       }
-      
+
       await storage.deleteAgent(req.params.id);
       res.status(204).send();
     } catch (error) {
@@ -105,7 +105,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!['like', 'bookmark', 'follow'].includes(type)) {
         return res.status(400).json({ message: "Invalid interaction type" });
       }
-      
+
       await storage.toggleAgentInteraction(req.user.claims.sub, req.params.id, type);
       const interactions = await storage.getAgentInteractions(req.params.id);
       res.json(interactions);
@@ -226,7 +226,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!q) {
         return res.status(400).json({ message: "Search query required" });
       }
-      
+
       const agents = await storage.getAgents({
         search: q as string,
         limit: 20,
@@ -344,6 +344,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching upvotes:", error);
       res.status(500).json({ message: "Failed to fetch upvotes" });
+    }
+  });
+
+  app.get('/api/agents/:id/upvoted', isAuthenticated, async (req: any, res) => {
+    try {
+      const upvoted = await storage.getUserUpvoted(req.user.claims.sub, req.params.id);
+      res.json({ upvoted });
+    } catch (error) {
+      console.error("Error checking upvote status:", error);
+      res.status(500).json({ message: "Failed to check upvote status" });
+    }
+  });
+
+  // Comments
+  app.post('/api/agents/:id/comments', isAuthenticated, async (req: any, res) => {
+    try {
+      const commentData = insertAgentCommentSchema.parse({
+        ...req.body,
+        userId: req.user.claims.sub,
+        agentId: req.params.id,
+      });
+      const comment = await storage.createAgentComment(commentData);
+      res.status(201).json(comment);
+    } catch (error) {
+      console.error("Error creating comment:", error);
+      res.status(500).json({ message: "Failed to create comment" });
+    }
+  });
+
+  app.get('/api/agents/:id/comments', async (req, res) => {
+    try {
+      const comments = await storage.getAgentComments(req.params.id);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments" });
+    }
+  });
+
+  app.put('/api/comments/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { content } = req.body;
+      const comment = await storage.updateAgentComment(req.params.id, req.user.claims.sub, content);
+      res.json(comment);
+    } catch (error) {
+      console.error("Error updating comment:", error);
+      res.status(500).json({ message: "Failed to update comment" });
+    }
+  });
+
+  app.delete('/api/comments/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.deleteAgentComment(req.params.id, req.user.claims.sub);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting comment:", error);
+      res.status(500).json({ message: "Failed to delete comment" });
     }
   });
 

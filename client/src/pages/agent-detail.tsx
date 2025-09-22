@@ -37,6 +37,9 @@ export default function AgentDetail() {
   const [reviewText, setReviewText] = useState("");
   const [reviewRating, setReviewRating] = useState("5");
   const [requestMessage, setRequestMessage] = useState("");
+  const [commentText, setCommentText] = useState("");
+  const [editingComment, setEditingComment] = useState<string | null>(null);
+  const [editCommentText, setEditCommentText] = useState("");
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -88,6 +91,11 @@ export default function AgentDetail() {
       return data.upvoted;
     },
     enabled: !!id && isAuthenticated,
+  });
+
+  const { data: comments, refetch: refetchComments } = useQuery({
+    queryKey: ["/api/agents", id, "comments"],
+    enabled: !!id,
   });
 
   const interactionMutation = useMutation({
@@ -247,6 +255,96 @@ export default function AgentDetail() {
     requestMutation.mutate(requestMessage);
   };
 
+  const commentMutation = useMutation({
+    mutationFn: async (content: string) => {
+      const response = await fetch(`/api/agents/${id}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ content }),
+      });
+
+      if (!response.ok) throw new Error("Failed to create comment");
+      return response.json();
+    },
+    onSuccess: () => {
+      setCommentText("");
+      toast({
+        title: "Comment Posted",
+        description: "Your comment has been posted!",
+      });
+      refetchComments();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to post comment",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const editCommentMutation = useMutation({
+    mutationFn: async ({ commentId, content }: { commentId: string; content: string }) => {
+      const response = await fetch(`/api/comments/${commentId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ content }),
+      });
+
+      if (!response.ok) throw new Error("Failed to update comment");
+      return response.json();
+    },
+    onSuccess: () => {
+      setEditingComment(null);
+      setEditCommentText("");
+      toast({
+        title: "Comment Updated",
+        description: "Your comment has been updated!",
+      });
+      refetchComments();
+    },
+  });
+
+  const deleteCommentMutation = useMutation({
+    mutationFn: async (commentId: string) => {
+      const response = await fetch(`/api/comments/${commentId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (!response.ok) throw new Error("Failed to delete comment");
+    },
+    onSuccess: () => {
+      toast({
+        title: "Comment Deleted",
+        description: "Your comment has been deleted",
+      });
+      refetchComments();
+    },
+  });
+
+  const handleComment = () => {
+    if (!commentText.trim()) {
+      toast({
+        title: "Comment Required",
+        description: "Please enter a comment",
+        variant: "destructive",
+      });
+      return;
+    }
+    commentMutation.mutate(commentText);
+  };
+
+  const handleEditComment = (commentId: string) => {
+    editCommentMutation.mutate({ commentId, content: editCommentText });
+  };
+
+  const handleDeleteComment = (commentId: string) => {
+    deleteCommentMutation.mutate(commentId);
+  };
+
   if (agentLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -360,6 +458,8 @@ export default function AgentDetail() {
                     <Button
                       variant="outline"
                       size="sm"
+                      onClick={() => interactionMutation.mutate('bookmark')}
+                      disabled={interactionMutation.isPending}
                       data-testid="button-bookmark"
                     >
                       <Bookmark className="h-4 w-4 mr-2" />
@@ -368,6 +468,7 @@ export default function AgentDetail() {
                     <Button
                       variant="outline"
                       size="sm"
+                      onClick={handleShare}
                       data-testid="button-share"
                     >
                       <Share2 className="h-4 w-4 mr-2" />
@@ -529,6 +630,133 @@ export default function AgentDetail() {
                     <div className="text-center py-8" data-testid="no-reviews">
                       <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
                       <p className="text-muted-foreground">No reviews yet. Be the first to review this agent!</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Comments Section */}
+            <Card className="mt-8">
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <MessageSquare className="h-5 w-5" />
+                  <span data-testid="comments-title">Comments ({comments?.length || 0})</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Add Comment */}
+                {isAuthenticated && (
+                  <div className="space-y-4">
+                    <h4 className="font-semibold text-foreground">Add a comment</h4>
+                    <div className="space-y-2">
+                      <Textarea
+                        placeholder="Write your comment..."
+                        value={commentText}
+                        onChange={(e) => setCommentText(e.target.value)}
+                        data-testid="textarea-comment"
+                      />
+                      <Button
+                        onClick={handleComment}
+                        disabled={commentMutation.isPending}
+                        data-testid="button-submit-comment"
+                      >
+                        {commentMutation.isPending ? "Posting..." : "Post Comment"}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                <Separator />
+
+                {/* Comments List */}
+                <div className="space-y-4">
+                  {comments && comments.length > 0 ? (
+                    comments.map((comment: any) => (
+                      <div key={comment.id} className="space-y-2 border-l-2 border-muted pl-4" data-testid={`comment-${comment.id}`}>
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={comment.user?.profileImageUrl} />
+                              <AvatarFallback>{comment.user?.firstName?.[0] || 'U'}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <div className="flex items-center space-x-2">
+                                <span className="font-medium text-sm" data-testid={`comment-author-${comment.id}`}>
+                                  {comment.user?.firstName || 'User'}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  {new Date(comment.createdAt).toLocaleDateString()} 
+                                  {comment.updatedAt !== comment.createdAt && " (edited)"}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          {/* Comment Actions */}
+                          {user?.id === comment.userId && (
+                            <div className="flex items-center space-x-2">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setEditingComment(comment.id);
+                                  setEditCommentText(comment.content);
+                                }}
+                                data-testid={`button-edit-comment-${comment.id}`}
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDeleteComment(comment.id)}
+                                data-testid={`button-delete-comment-${comment.id}`}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Comment Content */}
+                        {editingComment === comment.id ? (
+                          <div className="space-y-2 ml-10">
+                            <Textarea
+                              value={editCommentText}
+                              onChange={(e) => setEditCommentText(e.target.value)}
+                              data-testid={`textarea-edit-comment-${comment.id}`}
+                            />
+                            <div className="flex space-x-2">
+                              <Button
+                                size="sm"
+                                onClick={() => handleEditComment(comment.id)}
+                                disabled={editCommentMutation.isPending}
+                              >
+                                Save
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setEditingComment(null);
+                                  setEditCommentText("");
+                                }}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground ml-10" data-testid={`comment-content-${comment.id}`}>
+                            {comment.content}
+                          </p>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-8" data-testid="no-comments">
+                      <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                      <p className="text-muted-foreground">No comments yet. Be the first to comment!</p>
                     </div>
                   )}
                 </div>
