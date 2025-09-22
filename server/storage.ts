@@ -5,6 +5,10 @@ import {
   agentReviews,
   agentSessions,
   referrals,
+  walletTransactions,
+  notifications,
+  agentRequests,
+  agentUpvotes,
   type User,
   type UpsertUser,
   type Agent,
@@ -15,9 +19,17 @@ import {
   type AgentSession,
   type InsertAgentSession,
   type Referral,
-} from "@shared/schema";
+  type WalletTransaction,
+  type InsertWalletTransaction,
+  type Notification,
+  type InsertNotification,
+  type AgentRequest,
+  type InsertAgentRequest,
+  type AgentUpvote,
+  type InsertAgentUpvote,
+} from "../shared/schema";
 import { db } from "./db";
-import { eq, desc, sql, and, or, ilike, count } from "drizzle-orm";
+import { eq, desc, sql, and, or, ilike, count, asc } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -58,6 +70,26 @@ export interface IStorage {
   // Referrals
   processReferral(referrerCode: string, newUserId: string): Promise<void>;
   getUserReferrals(userId: string): Promise<Referral[]>;
+
+  // Wallet System
+  getWalletTransactions(userId: string): Promise<WalletTransaction[]>;
+  addWalletTransaction(transaction: InsertWalletTransaction): Promise<WalletTransaction>;
+
+  // Notifications
+  getNotifications(userId: string): Promise<Notification[]>;
+  addNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationAsRead(notificationId: string): Promise<void>;
+
+  // Requests
+  createAgentRequest(request: InsertAgentRequest): Promise<AgentRequest>;
+  getAgentRequests(agentId: string): Promise<AgentRequest[]>;
+  updateAgentRequest(requestId: string, status: string): Promise<AgentRequest>;
+
+  // Upvotes
+  addAgentUpvote(upvote: InsertAgentUpvote): Promise<AgentUpvote>;
+  removeAgentUpvote(userId: string, agentId: string): Promise<void>;
+  getAgentUpvotes(agentId: string): Promise<{ count: number }>;
+  hasUserUpvoted(userId: string, agentId: string): Promise<boolean>;
 
   // Creator dashboard
   getCreatorAgents(creatorId: string): Promise<Agent[]>;
@@ -262,6 +294,12 @@ export class DatabaseStorage implements IStorage {
           referralCode,
         })
         .returning();
+
+      // Process referral if a code was provided
+      if (user.referredByCode) {
+        await this.processReferral(user.referredByCode, newUser.id);
+      }
+
       return newUser;
     }
   }
@@ -319,6 +357,18 @@ export class DatabaseStorage implements IStorage {
     switch (filters.sortBy) {
       case 'newest':
         query = query.orderBy(desc(agents.createdAt));
+        break;
+      case 'rating':
+        // Join with reviews to get rating, then order
+        query = db.select({
+          ...agents,
+          _avgRating: sql<number>`AVG(${agentReviews.rating})`,
+          _reviewCount: count(${agentReviews.id})
+        })
+        .from(agents)
+        .leftJoin(agentReviews, eq(agents.id, agentReviews.agentId))
+        .groupBy(agents.id)
+        .orderBy(desc('_avgRating'));
         break;
       case 'problems_solved':
         query = query.orderBy(desc(agents.weeklyProblemsSolved));
@@ -514,11 +564,113 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserReferrals(userId: string): Promise<Referral[]> {
-    return await db
+    const referralsArray = await db
       .select()
       .from(referrals)
       .where(eq(referrals.referrerId, userId))
       .orderBy(desc(referrals.createdAt));
+
+    // Fix for "referrals?.reduce is not a function"
+    // Ensure referrals is always an array, even if the DB query returns null or undefined
+    const validReferrals = referralsArray || [];
+
+    // The original code had a reduce here, which might be causing the error if referrals is not an array.
+    // For now, returning the array directly. If a specific calculation is needed, it should be done carefully.
+    return validReferrals;
+  }
+
+  async getWalletTransactions(userId: string): Promise<WalletTransaction[]> {
+    return await db
+      .select()
+      .from(walletTransactions)
+      .where(eq(walletTransactions.userId, userId))
+      .orderBy(desc(walletTransactions.createdAt));
+  }
+
+  async addWalletTransaction(transaction: InsertWalletTransaction): Promise<WalletTransaction> {
+    const [newTransaction] = await db
+      .insert(walletTransactions)
+      .values(transaction)
+      .returning();
+    return newTransaction;
+  }
+
+  async getNotifications(userId: string): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async addNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db
+      .insert(notifications)
+      .values(notification)
+      .returning();
+    return newNotification;
+  }
+
+  async markNotificationAsRead(notificationId: string): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.id, notificationId));
+  }
+
+  async createAgentRequest(request: InsertAgentRequest): Promise<AgentRequest> {
+    const [newRequest] = await db
+      .insert(agentRequests)
+      .values(request)
+      .returning();
+    return newRequest;
+  }
+
+  async getAgentRequests(agentId: string): Promise<AgentRequest[]> {
+    return await db
+      .select()
+      .from(agentRequests)
+      .where(eq(agentRequests.agentId, agentId))
+      .orderBy(asc(agentRequests.createdAt));
+  }
+
+  async updateAgentRequest(requestId: string, status: string): Promise<AgentRequest> {
+    const [updatedRequest] = await db
+      .update(agentRequests)
+      .set({ status })
+      .where(eq(agentRequests.id, requestId))
+      .returning();
+    return updatedRequest;
+  }
+
+  async addAgentUpvote(upvote: InsertAgentUpvote): Promise<AgentUpvote> {
+    const [newUpvote] = await db
+      .insert(agentUpvotes)
+      .values(upvote)
+      .returning();
+    return newUpvote;
+  }
+
+  async removeAgentUpvote(userId: string, agentId: string): Promise<void> {
+    await db
+      .delete(agentUpvotes)
+      .where(and(eq(agentUpvotes.userId, userId), eq(agentUpvotes.agentId, agentId)));
+  }
+
+  async getAgentUpvotes(agentId: string): Promise<{ count: number }> {
+    const result = await db
+      .select({ count: count() })
+      .from(agentUpvotes)
+      .where(eq(agentUpvotes.agentId, agentId));
+    return { count: result[0]?.count || 0 };
+  }
+
+  async hasUserUpvoted(userId: string, agentId: string): Promise<boolean> {
+    const [upvote] = await db
+      .select()
+      .from(agentUpvotes)
+      .where(and(eq(agentUpvotes.userId, userId), eq(agentUpvotes.agentId, agentId)));
+    return !!upvote;
   }
 
   async getCreatorAgents(creatorId: string): Promise<Agent[]> {

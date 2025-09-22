@@ -238,6 +238,115 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Wallet endpoints
+  app.get('/api/wallet/transactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const transactions = await storage.getUserTransactions(req.user.claims.sub);
+      res.json(transactions);
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+      res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
+  app.post('/api/wallet/deposit', isAuthenticated, async (req: any, res) => {
+    try {
+      const { amount, reference } = req.body;
+      await storage.addWalletTransaction(
+        req.user.claims.sub,
+        "deposit",
+        amount,
+        "Wallet deposit",
+        reference
+      );
+      res.json({ message: "Deposit successful" });
+    } catch (error) {
+      console.error("Error processing deposit:", error);
+      res.status(500).json({ message: "Failed to process deposit" });
+    }
+  });
+
+  // Notifications
+  app.get('/api/notifications', isAuthenticated, async (req: any, res) => {
+    try {
+      const notifications = await storage.getUserNotifications(req.user.claims.sub);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  app.put('/api/notifications/:id/read', isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.markNotificationAsRead(req.params.id, req.user.claims.sub);
+      res.json({ message: "Notification marked as read" });
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  // Agent requests
+  app.post('/api/agents/:id/request', isAuthenticated, async (req: any, res) => {
+    try {
+      const { message, scheduledAt, duration } = req.body;
+      const request = await storage.createAgentRequest(
+        req.user.claims.sub,
+        req.params.id,
+        message,
+        scheduledAt ? new Date(scheduledAt) : undefined,
+        duration
+      );
+      res.json(request);
+    } catch (error) {
+      console.error("Error creating agent request:", error);
+      res.status(500).json({ message: "Failed to create agent request" });
+    }
+  });
+
+  app.get('/api/requests', isAuthenticated, async (req: any, res) => {
+    try {
+      const requests = await storage.getUserRequests(req.user.claims.sub);
+      res.json(requests);
+    } catch (error) {
+      console.error("Error fetching requests:", error);
+      res.status(500).json({ message: "Failed to fetch requests" });
+    }
+  });
+
+  app.put('/api/requests/:id/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const { status } = req.body;
+      await storage.updateRequestStatus(req.params.id, status);
+      res.json({ message: "Request status updated" });
+    } catch (error) {
+      console.error("Error updating request status:", error);
+      res.status(500).json({ message: "Failed to update request status" });
+    }
+  });
+
+  // Upvotes
+  app.post('/api/agents/:id/upvote', isAuthenticated, async (req: any, res) => {
+    try {
+      const result = await storage.toggleUpvote(req.user.claims.sub, req.params.id);
+      res.json(result);
+    } catch (error) {
+      console.error("Error toggling upvote:", error);
+      res.status(500).json({ message: "Failed to toggle upvote" });
+    }
+  });
+
+  app.get('/api/agents/:id/upvotes', async (req, res) => {
+    try {
+      const count = await storage.getAgentUpvotes(req.params.id);
+      res.json({ count });
+    } catch (error) {
+      console.error("Error fetching upvotes:", error);
+      res.status(500).json({ message: "Failed to fetch upvotes" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

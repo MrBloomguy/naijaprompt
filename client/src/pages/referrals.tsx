@@ -75,8 +75,8 @@ export default function Referrals() {
     }
   };
 
-  const totalEarned = referrals?.reduce((sum: number, ref: any) => 
-    sum + parseFloat(ref.bonus || "0"), 0) || 0;
+  const totalEarned = Array.isArray(referrals) ? referrals.reduce((sum: number, ref: any) => 
+    sum + parseFloat(ref.bonus || "0"), 0) : 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -102,7 +102,7 @@ export default function Referrals() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold" data-testid="total-referrals">
-                {referralsLoading ? "-" : referrals?.length || 0}
+                {referralsLoading ? "-" : Array.isArray(referrals) ? referrals.length : 0}
               </div>
             </CardContent>
           </Card>
@@ -219,7 +219,7 @@ export default function Referrals() {
                   <div key={i} className="h-16 bg-muted animate-pulse rounded-lg" />
                 ))}
               </div>
-            ) : referrals && referrals.length > 0 ? (
+            ) : Array.isArray(referrals) && referrals.length > 0 ? (
               <div className="space-y-4">
                 {referrals.map((referral: any) => (
                   <div 

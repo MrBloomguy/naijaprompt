@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
 import {
   Heart,
   Bookmark,
@@ -24,7 +25,8 @@ import {
   Clock,
   DollarSign,
   MessageSquare,
-  Play
+  Play,
+  Send
 } from "lucide-react";
 
 export default function AgentDetail() {
@@ -34,6 +36,7 @@ export default function AgentDetail() {
   const queryClient = useQueryClient();
   const [reviewText, setReviewText] = useState("");
   const [reviewRating, setReviewRating] = useState("5");
+  const [requestMessage, setRequestMessage] = useState("");
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -69,6 +72,24 @@ export default function AgentDetail() {
     enabled: !!id,
   });
 
+  const { data: upvotes } = useQuery({
+    queryKey: [`/api/agents/${id}/upvotes`],
+    enabled: !!id,
+  });
+
+  const { data: userUpvoted, refetch: refetchUpvoted } = useQuery({
+    queryKey: [`/api/agents/${id}/upvoted`],
+    queryFn: async () => {
+      const response = await fetch(`/api/agents/${id}/upvoted`, {
+        credentials: 'include',
+      });
+      if (!response.ok) return false;
+      const data = await response.json();
+      return data.upvoted;
+    },
+    enabled: !!id && isAuthenticated,
+  });
+
   const interactionMutation = useMutation({
     mutationFn: async (type: 'like' | 'bookmark' | 'follow') => {
       await apiRequest("POST", `/api/agents/${id}/interact`, { type });
@@ -97,34 +118,74 @@ export default function AgentDetail() {
   });
 
   const reviewMutation = useMutation({
-    mutationFn: async (reviewData: { rating: number; review: string }) => {
-      await apiRequest("POST", `/api/agents/${id}/reviews`, reviewData);
+    mutationFn: async ({ rating, review }: { rating: number; review: string }) => {
+      const response = await fetch(`/api/agents/${id}/reviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ rating, review }),
+      });
+
+      if (!response.ok) throw new Error("Failed to submit review");
+      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/agents", id, "reviews"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/agents", id, "rating"] });
       setReviewText("");
       setReviewRating("5");
       toast({
-        title: "Success",
-        description: "Review submitted successfully",
+        title: "Review Submitted",
+        description: "Thank you for your feedback!",
       });
+      queryClient.invalidateQueries({ queryKey: ["/api/agents", id, "reviews"] });
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
       toast({
         title: "Error",
         description: "Failed to submit review",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const upvoteMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`/api/agents/${id}/upvote`, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) throw new Error("Failed to toggle upvote");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/agents/${id}/upvotes`] });
+      refetchUpvoted();
+    },
+  });
+
+  const requestMutation = useMutation({
+    mutationFn: async (message: string) => {
+      const response = await fetch(`/api/agents/${id}/request`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ message }),
+      });
+
+      if (!response.ok) throw new Error("Failed to submit request");
+      return response.json();
+    },
+    onSuccess: () => {
+      setRequestMessage("");
+      toast({
+        title: "Request Sent",
+        description: "Your request has been sent to the agent creator!",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to send request",
         variant: "destructive",
       });
     },
@@ -151,18 +212,39 @@ export default function AgentDetail() {
   };
 
   const submitReview = () => {
-    if (!reviewText.trim()) {
+    if (!reviewRating || !reviewText.trim()) {
       toast({
-        title: "Error",
-        description: "Please enter a review",
+        title: "Invalid Review",
+        description: "Please provide both a rating and review text",
         variant: "destructive",
       });
       return;
     }
-    reviewMutation.mutate({
-      rating: parseInt(reviewRating),
-      review: reviewText.trim(),
-    });
+    reviewMutation.mutate({ rating: parseInt(reviewRating), review: reviewText });
+  };
+
+  const handleUpvote = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to upvote agents",
+        variant: "destructive",
+      });
+      return;
+    }
+    upvoteMutation.mutate();
+  };
+
+  const handleRequest = () => {
+    if (!requestMessage.trim()) {
+      toast({
+        title: "Message Required",
+        description: "Please enter a message for your request",
+        variant: "destructive",
+      });
+      return;
+    }
+    requestMutation.mutate(requestMessage);
   };
 
   if (agentLoading) {
@@ -266,30 +348,30 @@ export default function AgentDetail() {
                   {/* Action Buttons */}
                   <div className="flex items-center space-x-2">
                     <Button
-                      variant="outline"
+                      variant={userUpvoted ? "default" : "outline"}
                       size="sm"
-                      onClick={() => interactionMutation.mutate('like')}
-                      disabled={interactionMutation.isPending}
-                      data-testid="button-like"
+                      onClick={handleUpvote}
+                      disabled={upvoteMutation.isPending}
+                      data-testid="button-upvote"
                     >
-                      <Heart className="h-4 w-4" />
+                      <ThumbsUp className={`h-4 w-4 mr-2 ${userUpvoted ? 'fill-current' : ''}`} />
+                      {upvotes?.count || 0}
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => interactionMutation.mutate('bookmark')}
-                      disabled={interactionMutation.isPending}
                       data-testid="button-bookmark"
                     >
-                      <Bookmark className="h-4 w-4" />
+                      <Bookmark className="h-4 w-4 mr-2" />
+                      Save
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={handleShare}
                       data-testid="button-share"
                     >
-                      <Share2 className="h-4 w-4" />
+                      <Share2 className="h-4 w-4 mr-2" />
+                      Share
                     </Button>
                   </div>
                 </div>
@@ -335,8 +417,40 @@ export default function AgentDetail() {
               </CardContent>
             </Card>
 
+            {/* Request Agent Section */}
+            {isAuthenticated && (
+              <Card className="mt-8">
+                <CardHeader>
+                  <CardTitle>Request This Agent</CardTitle>
+                  <p className="text-sm text-muted-foreground">
+                    Send a request to work with this agent
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label htmlFor="request-message">Message</Label>
+                    <Textarea
+                      id="request-message"
+                      placeholder="Describe what you need help with..."
+                      value={requestMessage}
+                      onChange={(e) => setRequestMessage(e.target.value)}
+                      className="mt-1"
+                    />
+                  </div>
+                  <Button
+                    onClick={handleRequest}
+                    disabled={requestMutation.isPending}
+                    className="w-full"
+                  >
+                    <Send className="h-4 w-4 mr-2" />
+                    {requestMutation.isPending ? "Sending..." : "Send Request"}
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Reviews Section */}
-            <Card>
+            <Card className="mt-8">
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
                   <MessageSquare className="h-5 w-5" />

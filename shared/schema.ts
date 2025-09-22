@@ -101,6 +101,55 @@ export const referrals = pgTable("referrals", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Wallet transactions
+export const walletTransactions = pgTable("wallet_transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  type: varchar("type").notNull(), // deposit, withdrawal, payment, refund, bonus
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  status: varchar("status").default("completed"), // pending, completed, failed
+  description: text("description"),
+  reference: varchar("reference"), // transaction reference
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Notifications
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  type: varchar("type").notNull(), // review, payment, system, referral
+  title: varchar("title").notNull(),
+  message: text("message"),
+  isRead: boolean("is_read").default(false),
+  relatedId: varchar("related_id"), // related resource ID
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Agent requests/bookings
+export const agentRequests = pgTable("agent_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  agentId: varchar("agent_id").references(() => agents.id).notNull(),
+  message: text("message"),
+  status: varchar("status").default("pending"), // pending, accepted, rejected, completed
+  scheduledAt: timestamp("scheduled_at"),
+  duration: integer("duration_minutes"),
+  cost: decimal("cost", { precision: 10, scale: 2 }),
+  paymentStatus: varchar("payment_status").default("pending"), // pending, paid, refunded
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Agent upvotes
+export const agentUpvotes = pgTable("agent_upvotes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  agentId: varchar("agent_id").references(() => agents.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  userAgentUnique: unique().on(table.userId, table.agentId),
+}));
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   createdAgents: many(agents),
@@ -113,6 +162,10 @@ export const usersRelations = relations(users, ({ many, one }) => ({
     fields: [users.referredBy],
     references: [users.id],
   }),
+  walletTransactions: many(walletTransactions),
+  notifications: many(notifications),
+  agentRequests: many(agentRequests),
+  upvotes: many(agentUpvotes),
 }));
 
 export const agentsRelations = relations(agents, ({ one, many }) => ({
@@ -123,6 +176,8 @@ export const agentsRelations = relations(agents, ({ one, many }) => ({
   interactions: many(agentInteractions),
   reviews: many(agentReviews),
   sessions: many(agentSessions),
+  requests: many(agentRequests),
+  upvotes: many(agentUpvotes),
 }));
 
 export const agentInteractionsRelations = relations(agentInteractions, ({ one }) => ({
@@ -144,6 +199,42 @@ export const agentReviewsRelations = relations(agentReviews, ({ one }) => ({
   agent: one(agents, {
     fields: [agentReviews.agentId],
     references: [agents.id],
+  }),
+}));
+
+export const walletTransactionsRelations = relations(walletTransactions, ({ one }) => ({
+  user: one(users, {
+    fields: [walletTransactions.userId],
+    references: [users.id],
+  }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
+  }),
+}));
+
+export const agentRequestsRelations = relations(agentRequests, ({ one }) => ({
+  user: one(users, {
+    fields: [agentRequests.userId],
+    references: [users.id],
+  }),
+  agent: one(agents, {
+    fields: [agentRequests.agentId],
+    references: [agents.id],
+  }),
+}));
+
+export const agentUpvotesRelations = relations(agentUpvotes, ({ one }) => ({
+  user: one(users, {
+    fields: [agentUpvotes.userId],
+    references: [users.id],
+  }),
+  agent: one(agents, {
+    fields: [agentUpvotes.agentId],
+    references: [users.id],
   }),
 }));
 

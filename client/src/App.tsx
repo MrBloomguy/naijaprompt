@@ -13,6 +13,8 @@ import SolverMeter from "@/pages/solver-meter";
 import CreatorDashboard from "@/pages/creator-dashboard";
 import Checkout from "@/pages/checkout";
 import Referrals from "@/pages/referrals";
+import WalletPage from "@/pages/wallet";
+import NotificationsPage from "@/pages/notifications";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -27,9 +29,11 @@ function Router() {
           <Route path="/discover" component={Discover} />
           <Route path="/agent/:id" component={AgentDetail} />
           <Route path="/solver-meter" component={SolverMeter} />
-          <Route path="/creator-dashboard" component={CreatorDashboard} />
+          <Route path="/creator" component={CreatorDashboard} />
           <Route path="/checkout/:agentId" component={Checkout} />
           <Route path="/referrals" component={Referrals} />
+          <Route path="/wallet" component={WalletPage} />
+          <Route path="/notifications" component={NotificationsPage} />
         </>
       )}
       <Route component={NotFound} />
