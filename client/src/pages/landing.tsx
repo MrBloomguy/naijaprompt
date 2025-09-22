@@ -95,7 +95,7 @@ export default function Landing() {
               AI agents that<br /><span className="text-primary">{displayedText}<span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}>|</span></span>
             </h1>
             <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-lg mx-auto" data-testid="hero-description">
-              Nigeria's premier AI agent marketplace. Discover, hire, and monetize AI solutions built for Africa.
+              Nigeria's premier AI agent marketplace. Discover, buy, sell, hire, and monetize AI solutions built for African busineses.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button 
