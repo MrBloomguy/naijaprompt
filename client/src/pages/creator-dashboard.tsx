@@ -286,38 +286,67 @@ export default function CreatorDashboard() {
                 Create Agent
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle data-testid="modal-title">
                   {editingAgent ? 'Edit Agent' : 'Create New Agent'}
                 </DialogTitle>
               </DialogHeader>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Agent Title</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., Nigerian Business Advisor" {...field} data-testid="input-title" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  {/* Basic Info Row */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="title"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium">Agent Title</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g., Nigerian Business Advisor" {...field} data-testid="input-title" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
+                    <FormField
+                      control={form.control}
+                      name="category"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium">Category</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-category">
+                                <SelectValue placeholder="Select a category" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {categories.map((category) => (
+                                <SelectItem key={category} value={category} data-testid={`option-category-${category}`}>
+                                  {category}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  {/* Description */}
                   <FormField
                     control={form.control}
                     name="description"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Description</FormLabel>
+                        <FormLabel className="text-sm font-medium">Description</FormLabel>
                         <FormControl>
                           <Textarea 
                             placeholder="Describe what your agent does and how it helps users..."
-                            rows={4}
+                            rows={3}
                             {...field}
                             data-testid="textarea-description"
                           />
@@ -327,79 +356,57 @@ export default function CreatorDashboard() {
                     )}
                   />
 
-                  <FormField
-                    control={form.control}
-                    name="category"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Category</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                  {/* Media URLs Row */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="coverImageUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium">Cover Image URL</FormLabel>
                           <FormControl>
-                            <SelectTrigger data-testid="select-category">
-                              <SelectValue placeholder="Select a category" />
-                            </SelectTrigger>
+                            <Input 
+                              placeholder="https://example.com/agent-cover.jpg" 
+                              {...field}
+                              data-testid="input-cover-image"
+                            />
                           </FormControl>
-                          <SelectContent>
-                            {categories.map((category) => (
-                              <SelectItem key={category} value={category} data-testid={`option-category-${category}`}>
-                                {category}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                  <FormField
-                    control={form.control}
-                    name="coverImageUrl"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Cover Image URL</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="https://example.com/agent-cover.jpg" 
-                            {...field}
-                            data-testid="input-cover-image"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                    <FormField
+                      control={form.control}
+                      name="agentLink"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium">Agent Link (Website/App)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="https://your-agent-website.com" 
+                              {...field}
+                              data-testid="input-agent-link"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-                  <FormField
-                    control={form.control}
-                    name="agentLink"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Agent Link (Website/App)</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="https://your-agent-website.com" 
-                            {...field}
-                            data-testid="input-agent-link"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="space-y-4">
-                    <FormLabel>Agent Screenshots (Website/Mobile)</FormLabel>
+                  {/* Screenshots Row */}
+                  <div className="space-y-2">
+                    <FormLabel className="text-sm font-medium">Agent Screenshots (Website/Mobile)</FormLabel>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <FormField
                         control={form.control}
                         name="screenshot1Url"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Screenshot 1 URL</FormLabel>
                             <FormControl>
                               <Input 
-                                placeholder="https://example.com/screenshot1.jpg" 
+                                placeholder="Screenshot 1 URL" 
                                 {...field}
                                 data-testid="input-screenshot1"
                               />
@@ -414,10 +421,9 @@ export default function CreatorDashboard() {
                         name="screenshot2Url"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Screenshot 2 URL</FormLabel>
                             <FormControl>
                               <Input 
-                                placeholder="https://example.com/screenshot2.jpg" 
+                                placeholder="Screenshot 2 URL" 
                                 {...field}
                                 data-testid="input-screenshot2"
                               />
@@ -429,35 +435,14 @@ export default function CreatorDashboard() {
                     </div>
                   </div>
 
-                  <FormField
-                    control={form.control}
-                    name="isPremium"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-base">Premium Agent</FormLabel>
-                          <div className="text-sm text-muted-foreground">
-                            Mark this agent as premium for enhanced features
-                          </div>
-                        </div>
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            data-testid="switch-premium"
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="grid grid-cols-2 gap-4">
+                  {/* Pricing and Premium Row */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                     <FormField
                       control={form.control}
                       name="pricePerHour"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Price per Hour (₦)</FormLabel>
+                          <FormLabel className="text-sm font-medium">Price per Hour (₦)</FormLabel>
                           <FormControl>
                             <Input 
                               type="number" 
@@ -476,7 +461,7 @@ export default function CreatorDashboard() {
                       name="pricePerSession"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Price per Session (₦)</FormLabel>
+                          <FormLabel className="text-sm font-medium">Price per Session (₦)</FormLabel>
                           <FormControl>
                             <Input 
                               type="number" 
@@ -489,9 +474,32 @@ export default function CreatorDashboard() {
                         </FormItem>
                       )}
                     />
+
+                    <FormField
+                      control={form.control}
+                      name="isPremium"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 space-y-0">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-sm font-medium">Premium</FormLabel>
+                            <div className="text-xs text-muted-foreground">
+                              Enhanced features
+                            </div>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              data-testid="switch-premium"
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
                   </div>
 
-                  <div className="flex justify-end space-x-4">
+                  {/* Actions */}
+                  <div className="flex justify-end space-x-3 pt-4 border-t">
                     <Button 
                       type="button" 
                       variant="outline" 
