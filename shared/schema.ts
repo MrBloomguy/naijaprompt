@@ -235,7 +235,7 @@ export const agentUpvotesRelations = relations(agentUpvotes, ({ one }) => ({
   }),
   agent: one(agents, {
     fields: [agentUpvotes.agentId],
-    references: [users.id],
+    references: [agents.id],
   }),
 }));
 
