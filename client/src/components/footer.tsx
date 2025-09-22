@@ -10,9 +10,7 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <div className="flex items-center space-x-2 mb-4">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <Bot className="text-primary-foreground text-sm" />
-              </div>
+              <img src="/logo.svg" alt="AgentHub" className="w-8 h-8" />
               <span className="text-xl font-bold text-foreground">AgentHub</span>
               <Badge className="text-xs bg-green-100 text-green-800 border-green-200">NG</Badge>
             </div>

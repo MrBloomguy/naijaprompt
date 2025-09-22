@@ -52,9 +52,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <div className="text-primary-foreground text-sm">🤖</div>
-              </div>
+              <img src="/logo.svg" alt="AgentHub" className="w-8 h-8" />
               <span className="text-lg font-bold text-gray-900" data-testid="logo-text">AgentHub</span>
               <div className="text-xs bg-green-100 text-green-800 border border-green-200 rounded px-2 py-1 font-medium">NG</div>
             </div>
@@ -272,9 +270,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="flex items-center space-x-2 mb-4 md:mb-0">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <div className="text-primary-foreground text-sm">🤖</div>
-              </div>
+              <img src="/logo.svg" alt="AgentHub" className="w-8 h-8" />
               <span className="text-lg font-bold text-gray-900" data-testid="footer-logo-text">AgentHub</span>
               <div className="text-xs bg-green-100 text-green-800 border border-green-200 rounded px-2 py-1 font-medium">NG</div>
             </div>
