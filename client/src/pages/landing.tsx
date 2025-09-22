@@ -10,13 +10,14 @@ import {
 } from "react-icons/si";
 import { useState, useEffect } from "react";
 import SignInModal from "@/components/sign-in-modal";
+import Link from "next/link";
 
 export default function Landing() {
   const [signInModalOpen, setSignInModalOpen] = useState(false);
   const [displayedText, setDisplayedText] = useState('');
   const [showCursor, setShowCursor] = useState(true);
   const fullText = 'solve problems';
-  
+
   const handleLearnMore = () => {
     const element = document.getElementById('services');
     element?.scrollIntoView({ behavior: 'smooth' });
@@ -31,7 +32,7 @@ export default function Landing() {
         setTimeout(typeWriter, 100);
       }
     };
-    
+
     const timer = setTimeout(typeWriter, 1000);
     return () => clearTimeout(timer);
   }, []);
@@ -40,7 +41,7 @@ export default function Landing() {
     const cursorInterval = setInterval(() => {
       setShowCursor(prev => !prev);
     }, 500);
-    
+
     return () => clearInterval(cursorInterval);
   }, []);
 
@@ -116,40 +117,46 @@ export default function Landing() {
             </div>
           </div>
         </div>
-        
+
         {/* Floating AI Platform Logos */}
         <div className="absolute inset-0 pointer-events-none">
           {/* Top left - OpenAI/ChatGPT */}
-          <div className="absolute top-20 left-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-12 hover:rotate-6 transition-transform duration-300 bg-white flex items-center justify-center">
+          <Link href="/agent/1" className="absolute top-20 left-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-12 hover:rotate-6 transition-transform duration-300 bg-white flex items-center justify-center cursor-pointer pointer-events-auto">
             <SiOpenai className="w-8 h-8 md:w-10 md:h-10 text-black" />
-          </div>
-          
+          </Link>
+
           {/* Top right - Perplexity AI */}
-          <div className="absolute top-16 right-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300 bg-white flex items-center justify-center">
+          <Link href="/agent/2" className="absolute top-16 right-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300 bg-white flex items-center justify-center cursor-pointer pointer-events-auto">
             <SiPerplexity className="w-8 h-8 md:w-10 md:h-10 text-purple-600" />
-          </div>
-          
+          </Link>
+
           {/* Middle left - Google Gemini */}
-          <div className="absolute top-1/2 left-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-white flex items-center justify-center">
+          <Link href="/agent/3" className="absolute top-1/2 left-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-white flex items-center justify-center cursor-pointer pointer-events-auto">
             <SiGoogle className="w-8 h-8 md:w-10 md:h-10 text-blue-500" />
-          </div>
-          
-          {/* Middle right - Meta AI */}
-          <div className="absolute top-1/2 right-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-8 hover:rotate-3 transition-transform duration-300 bg-white flex items-center justify-center">
-            <SiMeta className="w-8 h-8 md:w-10 md:h-10 text-blue-600" />
-          </div>
-          
-          {/* Bottom left - Anthropic Claude */}
-          <div className="absolute bottom-24 left-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-6 hover:rotate-12 transition-transform duration-300 bg-white flex items-center justify-center">
-            <SiAnthropic className="w-8 h-8 md:w-10 md:h-10 text-orange-600" />
-          </div>
-          
-          {/* Bottom center - NVIDIA */}
-          <div className="absolute bottom-20 left-1/2 -translate-x-1/2 translate-x-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300 bg-white flex items-center justify-center">
-            <SiNvidia className="w-8 h-8 md:w-10 md:h-10 text-green-600" />
-          </div>
+          </Link>
+
+          {/* Middle right - Business Agent */}
+          <Link href="/agent/4" className="absolute top-1/2 right-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-6 hover:rotate-12 transition-transform duration-300 bg-green-500 flex items-center justify-center cursor-pointer pointer-events-auto">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-white rounded-lg flex items-center justify-center">
+              <span className="text-green-500 text-lg">💼</span>
+            </div>
+          </Link>
+
+          {/* Bottom left - Writing Agent */}
+          <Link href="/agent/5" className="absolute bottom-32 left-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-3 hover:-rotate-3 transition-transform duration-300 bg-orange-500 flex items-center justify-center cursor-pointer pointer-events-auto">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-white rounded-lg flex items-center justify-center">
+              <span className="text-orange-500 text-lg">✍️</span>
+            </div>
+          </Link>
+
+          {/* Bottom right - Education Agent */}
+          <Link href="/agent/6" className="absolute bottom-24 right-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-purple-500 flex items-center justify-center cursor-pointer pointer-events-auto">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-white rounded-lg flex items-center justify-center">
+              <span className="text-purple-500 text-lg">📚</span>
+            </div>
+          </Link>
         </div>
-        
+
         {/* Nigeria location indicator */}
         <div className="absolute bottom-8 left-8 flex items-center space-x-2 text-gray-500">
           <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -164,7 +171,7 @@ export default function Landing() {
             Discover powerful AI agents, track top performers, and build your own solutions — all in one marketplace designed for African innovation.
           </h2>
         </div>
-        
+
         <div className="grid md:grid-cols-3 gap-8">
           <div className="text-center">
             <div className="w-full h-64 bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl mb-6 flex items-center justify-center">
@@ -175,7 +182,7 @@ export default function Landing() {
             <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-discover-title">Discover</h3>
             <p className="text-gray-600" data-testid="service-discover-description">Find AI agents for every need</p>
           </div>
-          
+
           <div className="text-center">
             <div className="w-full h-64 bg-gradient-to-br from-amber-100 to-amber-200 rounded-2xl mb-6 flex items-center justify-center">
               <div className="w-20 h-20 bg-amber-600 rounded-xl flex items-center justify-center">
@@ -185,7 +192,7 @@ export default function Landing() {
             <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-solver-title">Solver Meter</h3>
             <p className="text-gray-600" data-testid="service-solver-description">Top problem-solving agents</p>
           </div>
-          
+
           <div className="text-center">
             <div className="w-full h-64 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl mb-6 flex items-center justify-center">
               <div className="w-20 h-20 bg-green-600 rounded-xl flex items-center justify-center">
@@ -207,7 +214,7 @@ export default function Landing() {
               Explore AI agents across diverse categories — from personal assistance to business solutions, find the perfect agent for your needs.
             </p>
           </div>
-          
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {[
               { icon: "👤", name: "Personal", desc: "Life assistants and personal help" },
@@ -275,7 +282,7 @@ export default function Landing() {
           </div>
         </div>
       </footer>
-      
+
       <SignInModal 
         open={signInModalOpen} 
         onOpenChange={setSignInModalOpen} 
