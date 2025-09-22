@@ -8,16 +8,41 @@ import {
   SiNvidia,
   SiPerplexity
 } from "react-icons/si";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SignInModal from "@/components/sign-in-modal";
 
 export default function Landing() {
   const [signInModalOpen, setSignInModalOpen] = useState(false);
+  const [displayedText, setDisplayedText] = useState('');
+  const [showCursor, setShowCursor] = useState(true);
+  const fullText = 'solve problems';
   
   const handleLearnMore = () => {
     const element = document.getElementById('services');
     element?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    let index = 0;
+    const typeWriter = () => {
+      if (index < fullText.length) {
+        setDisplayedText(fullText.slice(0, index + 1));
+        index++;
+        setTimeout(typeWriter, 100);
+      }
+    };
+    
+    const timer = setTimeout(typeWriter, 1000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const cursorInterval = setInterval(() => {
+      setShowCursor(prev => !prev);
+    }, 500);
+    
+    return () => clearInterval(cursorInterval);
+  }, []);
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
@@ -68,7 +93,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center">
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold text-gray-900 mb-6 leading-tight" data-testid="hero-title">
-              AI agents that<br /><span className="text-primary">solve problems</span>
+              AI agents that<br /><span className="text-primary">{displayedText}<span className={`${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}>|</span></span>
             </h1>
             <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-lg mx-auto" data-testid="hero-description">
               Nigeria's premier AI agent marketplace. Discover, hire, and monetize AI solutions built for Africa.
