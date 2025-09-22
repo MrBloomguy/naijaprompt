@@ -91,7 +91,7 @@ export default function Checkout() {
 
   const calculateCost = () => {
     if (!agent) return 0;
-    
+
     if (agent.pricePerSession) {
       return parseFloat(agent.pricePerSession);
     } else if (agent.pricePerHour) {
@@ -104,7 +104,7 @@ export default function Checkout() {
     if (!agent || !user) return;
 
     const cost = calculateCost();
-    
+
     if (paymentMethod === "balance") {
       const userBalance = parseFloat(user.balance || "0");
       if (userBalance < cost) {

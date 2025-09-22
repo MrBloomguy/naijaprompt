@@ -14,14 +14,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { 
-  Heart, 
-  Bookmark, 
-  Share2, 
-  Star, 
-  ThumbsUp, 
-  Users, 
-  Clock, 
+import {
+  Heart,
+  Bookmark,
+  Share2,
+  Star,
+  ThumbsUp,
+  Users,
+  Clock,
   DollarSign,
   MessageSquare,
   Play
@@ -240,7 +240,7 @@ export default function AgentDetail() {
                     <p className="text-muted-foreground text-lg mb-4" data-testid="text-agent-description">
                       {agent.description}
                     </p>
-                    
+
                     {/* Agent Stats */}
                     <div className="flex items-center space-x-6 text-sm">
                       <div className="flex items-center space-x-1">
@@ -262,7 +262,7 @@ export default function AgentDetail() {
                       </div>
                     </div>
                   </div>
-                  
+
                   {/* Action Buttons */}
                   <div className="flex items-center space-x-2">
                     <Button
@@ -322,8 +322,8 @@ export default function AgentDetail() {
                       )}
                     </div>
                   </div>
-                  <Button 
-                    size="lg" 
+                  <Button
+                    size="lg"
                     onClick={handleTryAgent}
                     className="bg-primary text-primary-foreground hover:bg-primary/90"
                     data-testid="button-try-agent"
@@ -367,7 +367,7 @@ export default function AgentDetail() {
                         onChange={(e) => setReviewText(e.target.value)}
                         data-testid="textarea-review"
                       />
-                      <Button 
+                      <Button
                         onClick={submitReview}
                         disabled={reviewMutation.isPending}
                         data-testid="button-submit-review"
