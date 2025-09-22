@@ -4,9 +4,6 @@ import {
   SiOpenai,
   SiGoogle,
   SiMeta,
-  SiAnthropic,
-  SiNvidia,
-  SiPerplexity,
 } from "react-icons/si";
 import { useState, useEffect } from "react";
 import SignInModal from "@/components/sign-in-modal";
@@ -190,12 +187,17 @@ export default function Landing() {
             />
           </Link>
 
-          {/* Top right - Perplexity AI */}
+          {/* Top right - Grittyflint */}
           <Link
             href="/agent/2"
             className="absolute top-16 right-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto"
+            data-testid="link-logo-grittyflint"
           >
-            <SiPerplexity className="w-8 h-8 md:w-10 md:h-10 text-purple-600 dark:text-purple-400" />
+            <img
+              src="/Grittyflint-Logo-Logomark-.-color-2_1757590887427-Bg8S3rD6.png"
+              alt="Grittyflint Logo"
+              className="w-8 h-8 md:w-10 md:h-10 object-contain"
+            />
           </Link>
 
           {/* Middle left - Custom Agent 2 */}
