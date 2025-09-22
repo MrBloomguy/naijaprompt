@@ -35,9 +35,9 @@
   --sidebar-accent-foreground: hsl(18 100% 60%);
   --sidebar-border: hsl(214 32% 91%);
   --sidebar-ring: hsl(18 100% 60%);
-  --font-sans: Inter, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
+  --font-sans: 'Share Tech Mono', monospace;
+  --font-serif: 'Share Tech Mono', monospace;
+  --font-mono: 'Share Tech Mono', monospace;
   --radius: 0.75rem;
   --orange-gradient: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
 }
@@ -79,6 +79,7 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Share Tech Mono', monospace;
   }
 }
 
