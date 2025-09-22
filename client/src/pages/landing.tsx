@@ -14,8 +14,11 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-2">
-              <div className="w-6 h-6 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-sm" data-testid="logo-icon"></div>
-              <span className="text-lg font-bold text-gray-900" data-testid="logo-text">Noura</span>
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                <div className="text-primary-foreground text-sm">🤖</div>
+              </div>
+              <span className="text-lg font-bold text-gray-900" data-testid="logo-text">AgentHub</span>
+              <div className="text-xs bg-green-100 text-green-800 border border-green-200 rounded px-2 py-1 font-medium">NG</div>
             </div>
             <div className="hidden md:flex items-center space-x-8">
               <a href="#hero" className="text-gray-900 hover:text-gray-600 transition-colors font-medium" data-testid="nav-home">Home</a>
@@ -39,10 +42,10 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center">
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold text-gray-900 mb-6 leading-tight" data-testid="hero-title">
-              Designs that<br />resonate
+              AI agents that<br />solve problems
             </h1>
             <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-lg mx-auto" data-testid="hero-description">
-              A design team, ready to serve — always.
+              Nigeria's premier AI agent marketplace. Discover, hire, and monetize AI solutions built for Africa.
             </p>
             <Button 
               onClick={handleLearnMore}
@@ -107,10 +110,10 @@ export default function Landing() {
           </div>
         </div>
         
-        {/* Canada location indicator */}
+        {/* Nigeria location indicator */}
         <div className="absolute bottom-8 left-8 flex items-center space-x-2 text-gray-500">
-          <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
-          <span className="text-sm font-medium" data-testid="location-canada">Canada</span>
+          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+          <span className="text-sm font-medium" data-testid="location-nigeria">Nigeria</span>
         </div>
       </section>
 
@@ -118,39 +121,39 @@ export default function Landing() {
       <section id="services" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-8 leading-tight" data-testid="services-title">
-            At Noura, we design brands, websites, and apps with clarity and purpose — clean visuals, smart strategy, and thoughtful detail that move people and ideas forward.
+            Discover powerful AI agents, track top performers, and build your own solutions — all in one marketplace designed for African innovation.
           </h2>
         </div>
         
         <div className="grid md:grid-cols-3 gap-8">
           <div className="text-center">
-            <div className="w-full h-64 bg-gradient-to-br from-amber-100 to-amber-200 rounded-2xl mb-6 flex items-center justify-center">
-              <div className="w-20 h-24 bg-amber-600 rounded-lg flex items-center justify-center">
-                <div className="w-12 h-16 bg-white rounded opacity-90"></div>
+            <div className="w-full h-64 bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl mb-6 flex items-center justify-center">
+              <div className="w-20 h-20 bg-blue-600 rounded-xl flex items-center justify-center">
+                <div className="text-4xl">🔍</div>
               </div>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-branding-title">Branding</h3>
-            <p className="text-gray-600" data-testid="service-branding-description">Brands that resonate</p>
+            <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-discover-title">Discover</h3>
+            <p className="text-gray-600" data-testid="service-discover-description">Find AI agents for every need</p>
           </div>
           
           <div className="text-center">
-            <div className="w-full h-64 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl mb-6 flex items-center justify-center">
-              <div className="w-16 h-12 bg-gray-600 rounded-lg flex items-center justify-center">
-                <div className="w-10 h-6 bg-white rounded-sm opacity-80"></div>
+            <div className="w-full h-64 bg-gradient-to-br from-amber-100 to-amber-200 rounded-2xl mb-6 flex items-center justify-center">
+              <div className="w-20 h-20 bg-amber-600 rounded-xl flex items-center justify-center">
+                <div className="text-4xl">🏆</div>
               </div>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-websites-title">Websites</h3>
-            <p className="text-gray-600" data-testid="service-websites-description">Designed to convert</p>
+            <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-solver-title">Solver Meter</h3>
+            <p className="text-gray-600" data-testid="service-solver-description">Top problem-solving agents</p>
           </div>
           
           <div className="text-center">
             <div className="w-full h-64 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl mb-6 flex items-center justify-center">
-              <div className="w-12 h-16 bg-green-600 rounded-lg flex items-center justify-center">
-                <div className="w-6 h-10 bg-white rounded-sm opacity-90"></div>
+              <div className="w-20 h-20 bg-green-600 rounded-xl flex items-center justify-center">
+                <div className="text-4xl">🛠️</div>
               </div>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-apps-title">Apps</h3>
-            <p className="text-gray-600" data-testid="service-apps-description">Every tap, considered</p>
+            <h3 className="text-xl font-bold text-gray-900 mb-2" data-testid="service-creator-title">Creator Program</h3>
+            <p className="text-gray-600" data-testid="service-creator-description">Build and monetize AI agents</p>
           </div>
         </div>
       </section>
