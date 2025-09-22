@@ -31,6 +31,7 @@ function Router() {
           <Route path="/agent/:id" component={AgentDetail} />
           <Route path="/solver-meter" component={SolverMeter} />
           <Route path="/creator" component={CreatorDashboard} />
+          <Route path="/creator-dashboard" component={CreatorDashboard} />
           <Route path="/checkout/:agentId" component={Checkout} />
           <Route path="/referrals" component={Referrals} />
           <Route path="/wallet" component={WalletPage} />

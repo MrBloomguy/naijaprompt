@@ -47,28 +47,20 @@ export default function Navbar() {
               </Link>
 
               <div className="hidden md:flex space-x-6">
-                <Link href="/discover">
-                  <a className="text-foreground hover:text-primary transition-colors font-medium" data-testid="nav-discover">
-                    Discover
-                  </a>
+                <Link href="/discover" className="text-foreground hover:text-primary transition-colors font-medium" data-testid="nav-discover">
+                  Discover
                 </Link>
-                <Link href="/solver-meter">
-                  <a className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-solver-meter">
-                    Solver Meter
-                  </a>
+                <Link href="/solver-meter" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-solver-meter">
+                  Solver Meter
                 </Link>
                 {isAuthenticated && (
-                  <Link href="/creator-dashboard">
-                    <a className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-creator-dashboard">
-                      Creator Dashboard
-                    </a>
+                  <Link href="/creator-dashboard" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-creator-dashboard">
+                    Creator Dashboard
                   </Link>
                 )}
                 {isAuthenticated && (
-                  <Link href="/referrals">
-                    <a className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-referrals">
-                      Referrals
-                    </a>
+                  <Link href="/referrals" className="text-muted-foreground hover:text-primary transition-colors" data-testid="nav-referrals">
+                    Referrals
                   </Link>
                 )}
               </div>
