@@ -69,13 +69,22 @@ export default function Landing() {
             <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-lg mx-auto" data-testid="hero-description">
               Nigeria's premier AI agent marketplace. Discover, hire, and monetize AI solutions built for Africa.
             </p>
-            <Button 
-              onClick={handleLearnMore}
-              className="bg-black text-white hover:bg-gray-800 px-8 py-3 rounded-full font-medium"
-              data-testid="button-marketplace"
-            >
-              Marketplace
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button 
+                onClick={handleLearnMore}
+                className="bg-black text-white hover:bg-gray-800 px-8 py-3 rounded-full font-medium"
+                data-testid="button-marketplace"
+              >
+                Marketplace
+              </Button>
+              <Button 
+                onClick={() => window.location.href = '/creator-dashboard'}
+                className="bg-white text-black border border-black hover:bg-gray-50 px-8 py-3 rounded-full font-medium"
+                data-testid="button-list-agent"
+              >
+                List an Agent
+              </Button>
+            </div>
           </div>
         </div>
         
