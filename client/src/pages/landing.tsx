@@ -2,11 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { 
   SiOpenai, 
-  SiMicrosoft, 
   SiGoogle, 
   SiMeta,
   SiAnthropic,
-  SiNvidia
+  SiNvidia,
+  SiPerplexity
 } from "react-icons/si";
 
 export default function Landing() {
@@ -72,9 +72,9 @@ export default function Landing() {
             <SiOpenai className="w-8 h-8 md:w-10 md:h-10 text-black" />
           </div>
           
-          {/* Top right - Microsoft Copilot */}
+          {/* Top right - Perplexity AI */}
           <div className="absolute top-16 right-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300 bg-white flex items-center justify-center">
-            <SiMicrosoft className="w-8 h-8 md:w-10 md:h-10 text-blue-600" />
+            <SiPerplexity className="w-8 h-8 md:w-10 md:h-10 text-purple-600" />
           </div>
           
           {/* Middle left - Google Gemini */}
