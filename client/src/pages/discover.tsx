@@ -1,0 +1,289 @@
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
+import AgentCard from "@/components/agent-card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Search, Filter } from "lucide-react";
+
+const categories = [
+  { value: "Personal", label: "Personal", icon: "👤" },
+  { value: "Work", label: "Work", icon: "💼" },
+  { value: "Investment", label: "Investment", icon: "📈" },
+  { value: "Game", label: "Game", icon: "🎮" },
+  { value: "Writing", label: "Writing", icon: "✍️" },
+  { value: "Education", label: "Education", icon: "📚" },
+  { value: "Health", label: "Health", icon: "🏥" },
+  { value: "Business", label: "Business", icon: "🏢" },
+];
+
+const sortOptions = [
+  { value: "newest", label: "Newest" },
+  { value: "popular", label: "Most Popular" },
+  { value: "rating", label: "Highest Rated" },
+  { value: "problems_solved", label: "Most Problems Solved" },
+];
+
+export default function Discover() {
+  const [, setLocation] = useLocation();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [sortBy, setSortBy] = useState<string>("newest");
+  const [showFilters, setShowFilters] = useState(false);
+
+  // Get search params from URL
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const search = params.get('search');
+    const category = params.get('category');
+    const sort = params.get('sort');
+    
+    if (search) setSearchQuery(search);
+    if (category) setSelectedCategory(category);
+    if (sort) setSortBy(sort);
+  }, []);
+
+  const { data: agents, isLoading, refetch } = useQuery({
+    queryKey: ["/api/agents", { 
+      search: searchQuery || undefined,
+      category: selectedCategory || undefined,
+      sortBy,
+      limit: 20
+    }],
+  });
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateFilters();
+  };
+
+  const updateFilters = () => {
+    const params = new URLSearchParams();
+    if (searchQuery) params.set('search', searchQuery);
+    if (selectedCategory) params.set('category', selectedCategory);
+    if (sortBy !== 'newest') params.set('sort', sortBy);
+    
+    const newUrl = `/discover${params.toString() ? '?' + params.toString() : ''}`;
+    setLocation(newUrl);
+    refetch();
+  };
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("");
+    setSortBy("newest");
+    setLocation('/discover');
+    refetch();
+  };
+
+  const hasActiveFilters = searchQuery || selectedCategory || sortBy !== 'newest';
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-foreground mb-4" data-testid="discover-title">
+            Discover AI Agents
+          </h1>
+          <p className="text-muted-foreground mb-6" data-testid="discover-description">
+            Explore our collection of AI agents built for Nigerian users. Find the perfect assistant for your needs.
+          </p>
+
+          {/* Search Bar */}
+          <form onSubmit={handleSearch} className="flex gap-4 mb-6">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+              <Input
+                type="text"
+                placeholder="Search agents by name, description, or category..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+                data-testid="input-search"
+              />
+            </div>
+            <Button type="submit" data-testid="button-search">
+              Search
+            </Button>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setShowFilters(!showFilters)}
+              data-testid="button-toggle-filters"
+            >
+              <Filter className="h-4 w-4 mr-2" />
+              Filters
+            </Button>
+          </form>
+
+          {/* Filters */}
+          {showFilters && (
+            <div className="bg-card border border-border rounded-lg p-6 mb-6" data-testid="filters-panel">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">Category</label>
+                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                    <SelectTrigger data-testid="select-category">
+                      <SelectValue placeholder="All categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="" data-testid="option-all-categories">All categories</SelectItem>
+                      {categories.map((category) => (
+                        <SelectItem key={category.value} value={category.value} data-testid={`option-category-${category.value}`}>
+                          {category.icon} {category.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">Sort by</label>
+                  <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger data-testid="select-sort">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {sortOptions.map((option) => (
+                        <SelectItem key={option.value} value={option.value} data-testid={`option-sort-${option.value}`}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-end">
+                  <Button 
+                    type="button" 
+                    onClick={updateFilters}
+                    className="w-full"
+                    data-testid="button-apply-filters"
+                  >
+                    Apply Filters
+                  </Button>
+                </div>
+              </div>
+
+              {hasActiveFilters && (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">Active filters:</span>
+                  {searchQuery && (
+                    <Badge variant="secondary" data-testid="badge-search-filter">
+                      Search: {searchQuery}
+                    </Badge>
+                  )}
+                  {selectedCategory && (
+                    <Badge variant="secondary" data-testid="badge-category-filter">
+                      Category: {categories.find(c => c.value === selectedCategory)?.label}
+                    </Badge>
+                  )}
+                  {sortBy !== 'newest' && (
+                    <Badge variant="secondary" data-testid="badge-sort-filter">
+                      Sort: {sortOptions.find(o => o.value === sortBy)?.label}
+                    </Badge>
+                  )}
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={clearFilters}
+                    data-testid="button-clear-filters"
+                  >
+                    Clear all
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Category Pills */}
+          <div className="flex flex-wrap gap-3 mb-6">
+            <Button
+              variant={selectedCategory === "" ? "default" : "outline"}
+              size="sm"
+              onClick={() => {
+                setSelectedCategory("");
+                updateFilters();
+              }}
+              data-testid="button-category-all"
+            >
+              All Agents
+            </Button>
+            {categories.map((category) => (
+              <Button
+                key={category.value}
+                variant={selectedCategory === category.value ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setSelectedCategory(category.value);
+                  updateFilters();
+                }}
+                data-testid={`button-category-${category.value}`}
+              >
+                {category.icon} {category.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {/* Results */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-2">
+              <h2 className="text-xl font-semibold text-foreground" data-testid="results-title">
+                {searchQuery ? `Search results for "${searchQuery}"` : 'All Agents'}
+              </h2>
+              {agents && (
+                <Badge variant="outline" data-testid="results-count">
+                  {agents.length} agents
+                </Badge>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Agents Grid */}
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <div key={i} className="h-80 bg-muted animate-pulse rounded-xl" data-testid={`skeleton-agent-${i}`} />
+            ))}
+          </div>
+        ) : agents && agents.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {agents.map((agent: any) => (
+              <AgentCard key={agent.id} agent={agent} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16" data-testid="no-results">
+            <div className="max-w-md mx-auto">
+              <div className="text-6xl mb-4">🤖</div>
+              <h3 className="text-xl font-semibold text-foreground mb-2">No agents found</h3>
+              <p className="text-muted-foreground mb-6">
+                {hasActiveFilters 
+                  ? "Try adjusting your search or filters to find what you're looking for."
+                  : "There are no agents available at the moment."
+                }
+              </p>
+              {hasActiveFilters && (
+                <Button onClick={clearFilters} data-testid="button-clear-search">
+                  Clear search and filters
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

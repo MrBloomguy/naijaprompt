@@ -1,0 +1,210 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  decimal,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  varchar,
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Session storage table for Replit Auth
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// Users table for Replit Auth
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
+  referralCode: varchar("referral_code").unique(),
+  referredBy: varchar("referred_by").references(() => users.id),
+  isCreator: boolean("is_creator").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// AI Agents table
+export const agents = pgTable("agents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  description: text("description").notNull(),
+  category: varchar("category").notNull(), // Personal, Work, Investment, Game, Writing, etc.
+  pricePerHour: decimal("price_per_hour", { precision: 10, scale: 2 }),
+  pricePerSession: decimal("price_per_session", { precision: 10, scale: 2 }),
+  imageUrl: varchar("image_url"),
+  isActive: boolean("is_active").default(true),
+  isFeatured: boolean("is_featured").default(false),
+  creatorId: varchar("creator_id").references(() => users.id).notNull(),
+  totalEarnings: decimal("total_earnings", { precision: 12, scale: 2 }).default("0.00"),
+  problemsSolved: integer("problems_solved").default(0),
+  weeklyProblemsSolved: integer("weekly_problems_solved").default(0),
+  responseTime: integer("response_time_minutes").default(2),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Agent interactions (likes, bookmarks, follows)
+export const agentInteractions = pgTable("agent_interactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  agentId: varchar("agent_id").references(() => agents.id).notNull(),
+  type: varchar("type").notNull(), // 'like', 'bookmark', 'follow'
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Agent reviews and ratings
+export const agentReviews = pgTable("agent_reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  agentId: varchar("agent_id").references(() => agents.id).notNull(),
+  rating: integer("rating").notNull(), // 1-5 stars
+  review: text("review"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Agent usage sessions
+export const agentSessions = pgTable("agent_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  agentId: varchar("agent_id").references(() => agents.id).notNull(),
+  duration: integer("duration_minutes"),
+  cost: decimal("cost", { precision: 10, scale: 2 }),
+  problemSolved: boolean("problem_solved").default(false),
+  paymentStatus: varchar("payment_status").default("pending"), // pending, paid, failed
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Referrals table
+export const referrals = pgTable("referrals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  referrerId: varchar("referrer_id").references(() => users.id).notNull(),
+  referredUserId: varchar("referred_user_id").references(() => users.id).notNull(),
+  bonus: decimal("bonus", { precision: 10, scale: 2 }).default("500.00"),
+  status: varchar("status").default("pending"), // pending, paid
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Relations
+export const usersRelations = relations(users, ({ many, one }) => ({
+  createdAgents: many(agents),
+  interactions: many(agentInteractions),
+  reviews: many(agentReviews),
+  sessions: many(agentSessions),
+  referralsGiven: many(referrals, { relationName: "referrer" }),
+  referralsReceived: many(referrals, { relationName: "referred" }),
+  referredByUser: one(users, {
+    fields: [users.referredBy],
+    references: [users.id],
+  }),
+}));
+
+export const agentsRelations = relations(agents, ({ one, many }) => ({
+  creator: one(users, {
+    fields: [agents.creatorId],
+    references: [users.id],
+  }),
+  interactions: many(agentInteractions),
+  reviews: many(agentReviews),
+  sessions: many(agentSessions),
+}));
+
+export const agentInteractionsRelations = relations(agentInteractions, ({ one }) => ({
+  user: one(users, {
+    fields: [agentInteractions.userId],
+    references: [users.id],
+  }),
+  agent: one(agents, {
+    fields: [agentInteractions.agentId],
+    references: [agents.id],
+  }),
+}));
+
+export const agentReviewsRelations = relations(agentReviews, ({ one }) => ({
+  user: one(users, {
+    fields: [agentReviews.userId],
+    references: [users.id],
+  }),
+  agent: one(agents, {
+    fields: [agentReviews.agentId],
+    references: [agents.id],
+  }),
+}));
+
+export const agentSessionsRelations = relations(agentSessions, ({ one }) => ({
+  user: one(users, {
+    fields: [agentSessions.userId],
+    references: [users.id],
+  }),
+  agent: one(agents, {
+    fields: [agentSessions.agentId],
+    references: [agents.id],
+  }),
+}));
+
+export const referralsRelations = relations(referrals, ({ one }) => ({
+  referrer: one(users, {
+    fields: [referrals.referrerId],
+    references: [users.id],
+    relationName: "referrer",
+  }),
+  referredUser: one(users, {
+    fields: [referrals.referredUserId],
+    references: [users.id],
+    relationName: "referred",
+  }),
+}));
+
+// Insert schemas
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAgentSchema = createInsertSchema(agents).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  totalEarnings: true,
+  problemsSolved: true,
+  weeklyProblemsSolved: true,
+});
+
+export const insertAgentReviewSchema = createInsertSchema(agentReviews).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAgentSessionSchema = createInsertSchema(agentSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types
+export type UpsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
+export type InsertAgent = z.infer<typeof insertAgentSchema>;
+export type Agent = typeof agents.$inferSelect;
+export type AgentInteraction = typeof agentInteractions.$inferSelect;
+export type AgentReview = typeof agentReviews.$inferSelect;
+export type AgentSession = typeof agentSessions.$inferSelect;
+export type Referral = typeof referrals.$inferSelect;
+export type InsertAgentReview = z.infer<typeof insertAgentReviewSchema>;
+export type InsertAgentSession = z.infer<typeof insertAgentSessionSchema>;

@@ -1,0 +1,244 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { insertAgentSchema, insertAgentReviewSchema } from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Agent routes
+  app.get('/api/agents', async (req, res) => {
+    try {
+      const { category, featured, search, limit, offset, sortBy } = req.query;
+      const agents = await storage.getAgents({
+        category: category as string,
+        featured: featured === 'true',
+        search: search as string,
+        limit: limit ? parseInt(limit as string) : undefined,
+        offset: offset ? parseInt(offset as string) : undefined,
+        sortBy: sortBy as 'newest' | 'rating' | 'problems_solved' | 'popular',
+      });
+      res.json(agents);
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+      res.status(500).json({ message: "Failed to fetch agents" });
+    }
+  });
+
+  app.get('/api/agents/:id', async (req, res) => {
+    try {
+      const agent = await storage.getAgent(req.params.id);
+      if (!agent) {
+        return res.status(404).json({ message: "Agent not found" });
+      }
+      res.json(agent);
+    } catch (error) {
+      console.error("Error fetching agent:", error);
+      res.status(500).json({ message: "Failed to fetch agent" });
+    }
+  });
+
+  app.post('/api/agents', isAuthenticated, async (req: any, res) => {
+    try {
+      const validatedData = insertAgentSchema.parse({
+        ...req.body,
+        creatorId: req.user.claims.sub,
+      });
+      const agent = await storage.createAgent(validatedData);
+      res.status(201).json(agent);
+    } catch (error) {
+      console.error("Error creating agent:", error);
+      res.status(500).json({ message: "Failed to create agent" });
+    }
+  });
+
+  app.put('/api/agents/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const agent = await storage.getAgent(req.params.id);
+      if (!agent || agent.creatorId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const updates = insertAgentSchema.partial().parse(req.body);
+      const updatedAgent = await storage.updateAgent(req.params.id, updates);
+      res.json(updatedAgent);
+    } catch (error) {
+      console.error("Error updating agent:", error);
+      res.status(500).json({ message: "Failed to update agent" });
+    }
+  });
+
+  app.delete('/api/agents/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const agent = await storage.getAgent(req.params.id);
+      if (!agent || agent.creatorId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      await storage.deleteAgent(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting agent:", error);
+      res.status(500).json({ message: "Failed to delete agent" });
+    }
+  });
+
+  // Agent interactions
+  app.post('/api/agents/:id/interact', isAuthenticated, async (req: any, res) => {
+    try {
+      const { type } = req.body;
+      if (!['like', 'bookmark', 'follow'].includes(type)) {
+        return res.status(400).json({ message: "Invalid interaction type" });
+      }
+      
+      await storage.toggleAgentInteraction(req.user.claims.sub, req.params.id, type);
+      const interactions = await storage.getAgentInteractions(req.params.id);
+      res.json(interactions);
+    } catch (error) {
+      console.error("Error toggling interaction:", error);
+      res.status(500).json({ message: "Failed to toggle interaction" });
+    }
+  });
+
+  app.get('/api/agents/:id/interactions', async (req, res) => {
+    try {
+      const interactions = await storage.getAgentInteractions(req.params.id);
+      res.json(interactions);
+    } catch (error) {
+      console.error("Error fetching interactions:", error);
+      res.status(500).json({ message: "Failed to fetch interactions" });
+    }
+  });
+
+  // Reviews
+  app.post('/api/agents/:id/reviews', isAuthenticated, async (req: any, res) => {
+    try {
+      const reviewData = insertAgentReviewSchema.parse({
+        ...req.body,
+        userId: req.user.claims.sub,
+        agentId: req.params.id,
+      });
+      const review = await storage.createAgentReview(reviewData);
+      res.status(201).json(review);
+    } catch (error) {
+      console.error("Error creating review:", error);
+      res.status(500).json({ message: "Failed to create review" });
+    }
+  });
+
+  app.get('/api/agents/:id/reviews', async (req, res) => {
+    try {
+      const reviews = await storage.getAgentReviews(req.params.id);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      res.status(500).json({ message: "Failed to fetch reviews" });
+    }
+  });
+
+  app.get('/api/agents/:id/rating', async (req, res) => {
+    try {
+      const rating = await storage.getAgentRating(req.params.id);
+      res.json(rating);
+    } catch (error) {
+      console.error("Error fetching rating:", error);
+      res.status(500).json({ message: "Failed to fetch rating" });
+    }
+  });
+
+  // Solver Meter
+  app.get('/api/solver-meter', async (req, res) => {
+    try {
+      const { limit } = req.query;
+      const topAgents = await storage.getTopAgentsByProblemsSolved(
+        limit ? parseInt(limit as string) : 10
+      );
+      res.json(topAgents);
+    } catch (error) {
+      console.error("Error fetching solver meter:", error);
+      res.status(500).json({ message: "Failed to fetch solver meter data" });
+    }
+  });
+
+  // Creator dashboard
+  app.get('/api/creator/agents', isAuthenticated, async (req: any, res) => {
+    try {
+      const agents = await storage.getCreatorAgents(req.user.claims.sub);
+      res.json(agents);
+    } catch (error) {
+      console.error("Error fetching creator agents:", error);
+      res.status(500).json({ message: "Failed to fetch creator agents" });
+    }
+  });
+
+  app.get('/api/creator/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const stats = await storage.getCreatorStats(req.user.claims.sub);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching creator stats:", error);
+      res.status(500).json({ message: "Failed to fetch creator stats" });
+    }
+  });
+
+  // Referral processing
+  app.post('/api/referrals/process', isAuthenticated, async (req: any, res) => {
+    try {
+      const { referrerCode } = req.body;
+      if (referrerCode) {
+        await storage.processReferral(referrerCode, req.user.claims.sub);
+      }
+      res.json({ message: "Referral processed successfully" });
+    } catch (error) {
+      console.error("Error processing referral:", error);
+      res.status(500).json({ message: "Failed to process referral" });
+    }
+  });
+
+  app.get('/api/referrals', isAuthenticated, async (req: any, res) => {
+    try {
+      const referrals = await storage.getUserReferrals(req.user.claims.sub);
+      res.json(referrals);
+    } catch (error) {
+      console.error("Error fetching referrals:", error);
+      res.status(500).json({ message: "Failed to fetch referrals" });
+    }
+  });
+
+  // Search endpoint
+  app.get('/api/search', async (req, res) => {
+    try {
+      const { q } = req.query;
+      if (!q) {
+        return res.status(400).json({ message: "Search query required" });
+      }
+      
+      const agents = await storage.getAgents({
+        search: q as string,
+        limit: 20,
+      });
+      res.json(agents);
+    } catch (error) {
+      console.error("Error searching:", error);
+      res.status(500).json({ message: "Failed to search" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
