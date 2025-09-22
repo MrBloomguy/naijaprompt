@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { 
+  SiOpenai,
+  SiGoogle,
   SiMeta,
   SiAnthropic,
   SiNvidia,
@@ -50,8 +52,8 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-2">
-              <img src="/logo.svg" alt="AgentHub" className="w-8 h-8" />
-              <span className="text-lg font-bold text-gray-900" data-testid="logo-text">AgentHub</span>
+              <img src="/logo.svg" alt="NaijaPrompt" className="w-8 h-8" />
+              <span className="text-lg font-bold text-gray-900" data-testid="logo-text">NaijaPrompt</span>
               <div className="text-xs bg-green-100 text-green-800 border border-green-200 rounded px-2 py-1 font-medium">NG</div>
             </div>
             <div className="hidden md:flex items-center space-x-8">
@@ -131,25 +133,19 @@ export default function Landing() {
             <img src="/bbcfde59-1ea6-4c17-85c0-0a0b71bf513b.jpg" alt="Agent Logo 2" className="w-full h-full object-cover rounded-xl" />
           </Link>
 
-          {/* Middle right - Business Agent */}
-          <Link href="/agent/4" className="absolute top-1/2 right-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-6 hover:rotate-12 transition-transform duration-300 bg-green-500 flex items-center justify-center cursor-pointer pointer-events-auto">
-            <div className="w-8 h-8 md:w-10 md:h-10 bg-white rounded-lg flex items-center justify-center">
-              <span className="text-green-500 text-lg">💼</span>
-            </div>
+          {/* Middle right - ChatGPT */}
+          <Link href="/agent/4" className="absolute top-1/2 right-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-6 hover:rotate-12 transition-transform duration-300 bg-white flex items-center justify-center cursor-pointer pointer-events-auto">
+            <SiOpenai className="w-8 h-8 md:w-10 md:h-10 text-black" />
           </Link>
 
-          {/* Bottom left - Writing Agent */}
-          <Link href="/agent/5" className="absolute bottom-32 left-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-3 hover:-rotate-3 transition-transform duration-300 bg-orange-500 flex items-center justify-center cursor-pointer pointer-events-auto">
-            <div className="w-8 h-8 md:w-10 md:h-10 bg-white rounded-lg flex items-center justify-center">
-              <span className="text-orange-500 text-lg">✍️</span>
-            </div>
+          {/* Bottom left - Gemini */}
+          <Link href="/agent/5" className="absolute bottom-32 left-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-3 hover:-rotate-3 transition-transform duration-300 bg-white flex items-center justify-center cursor-pointer pointer-events-auto">
+            <SiGoogle className="w-8 h-8 md:w-10 md:h-10 text-blue-500" />
           </Link>
 
-          {/* Bottom right - Education Agent */}
-          <Link href="/agent/6" className="absolute bottom-24 right-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-purple-500 flex items-center justify-center cursor-pointer pointer-events-auto">
-            <div className="w-8 h-8 md:w-10 md:h-10 bg-white rounded-lg flex items-center justify-center">
-              <span className="text-purple-500 text-lg">📚</span>
-            </div>
+          {/* Bottom right - Meta AI */}
+          <Link href="/agent/6" className="absolute bottom-24 right-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-white flex items-center justify-center cursor-pointer pointer-events-auto">
+            <SiMeta className="w-8 h-8 md:w-10 md:h-10 text-blue-600" />
           </Link>
         </div>
 
@@ -268,8 +264,8 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="flex items-center space-x-2 mb-4 md:mb-0">
-              <img src="/logo.svg" alt="AgentHub" className="w-8 h-8" />
-              <span className="text-lg font-bold text-gray-900" data-testid="footer-logo-text">AgentHub</span>
+              <img src="/logo.svg" alt="NaijaPrompt" className="w-8 h-8" />
+              <span className="text-lg font-bold text-gray-900" data-testid="footer-logo-text">NaijaPrompt</span>
               <div className="text-xs bg-green-100 text-green-800 border border-green-200 rounded px-2 py-1 font-medium">NG</div>
             </div>
             <p className="text-sm text-gray-500" data-testid="footer-copyright">©2025</p>
