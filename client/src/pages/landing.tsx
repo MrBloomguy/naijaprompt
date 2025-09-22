@@ -68,7 +68,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center">
             <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold text-gray-900 mb-6 leading-tight" data-testid="hero-title">
-              AI agents that<br />solve problems
+              AI agents that<br /><span className="text-primary">solve problems</span>
             </h1>
             <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-lg mx-auto" data-testid="hero-description">
               Nigeria's premier AI agent marketplace. Discover, hire, and monetize AI solutions built for Africa.
