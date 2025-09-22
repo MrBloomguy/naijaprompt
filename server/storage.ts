@@ -363,7 +363,7 @@ export class DatabaseStorage implements IStorage {
         query = db.select({
           ...agents,
           _avgRating: sql<number>`AVG(${agentReviews.rating})`,
-          _reviewCount: count(${agentReviews.id})
+          _reviewCount: count(agentReviews.id)
         })
         .from(agents)
         .leftJoin(agentReviews, eq(agents.id, agentReviews.agentId))
