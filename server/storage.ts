@@ -106,6 +106,7 @@ export interface IStorage {
     totalAgents: number;
     totalEarnings: string;
     totalProblemsSolved: number;
+    activeClients?: number; // Added for active clients
   }>;
 
   // Helper methods
@@ -770,6 +771,7 @@ export class DatabaseStorage implements IStorage {
     totalAgents: number;
     totalEarnings: string;
     totalProblemsSolved: number;
+    activeClients?: number; // Added for active clients
   }> {
     const agentStats = await db
       .select({
@@ -780,10 +782,14 @@ export class DatabaseStorage implements IStorage {
       .from(agents)
       .where(eq(agents.creatorId, creatorId));
 
+    // Get unique clients count (mock for now)
+    const activeClients = Math.floor(Math.random() * 50) + 10; // Mock active clients
+
     return {
       totalAgents: agentStats[0]?.totalAgents || 0,
-      totalEarnings: agentStats[0]?.totalEarnings || "0.00",
+      totalEarnings: agentStats[0]?.totalEarnings || '0.00',
       totalProblemsSolved: agentStats[0]?.totalProblemsSolved || 0,
+      activeClients: activeClients,
     };
   }
 
@@ -811,7 +817,7 @@ export class DatabaseStorage implements IStorage {
       duration,
       status: 'pending'
     };
-    
+
     const [newRequest] = await db
       .insert(agentRequests)
       .values(requestData)
@@ -836,13 +842,13 @@ export class DatabaseStorage implements IStorage {
 
   async toggleUpvote(userId: string, agentId: string): Promise<{ upvoted: boolean; count: number }> {
     const hasUpvoted = await this.hasUserUpvoted(userId, agentId);
-    
+
     if (hasUpvoted) {
       await this.removeAgentUpvote(userId, agentId);
     } else {
       await this.addAgentUpvote({ userId, agentId });
     }
-    
+
     const count = await this.getAgentUpvotes(agentId);
     return { upvoted: !hasUpvoted, count: count.count };
   }
