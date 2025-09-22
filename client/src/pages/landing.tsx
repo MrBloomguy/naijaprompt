@@ -129,7 +129,7 @@ export default function Landing() {
               className="text-5xl md:text-7xl lg:text-8xl font-bold text-gray-900 mb-6 leading-tight"
               data-testid="hero-title"
             >
-              AI A  gents that
+              AI Agents that
               <br />
               <span className="text-primary">
                 {displayedText}
