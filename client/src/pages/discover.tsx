@@ -289,7 +289,7 @@ export default function Discover() {
                   </label>
                   <label className="flex items-center space-x-2">
                     <input type="checkbox" className="rounded" />
-                    <span className="text-sm">Fast response (< 1 hour)</span>
+                    <span className="text-sm">Fast response (&lt; 1 hour)</span>
                   </label>
                   <label className="flex items-center space-x-2">
                     <input type="checkbox" className="rounded" />
