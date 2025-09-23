@@ -184,12 +184,12 @@ export default function HelpCenter() {
 
         {/* FAQ Section */}
         <div className="mb-12">
-          <h2 className="text-2xl font-bold text-foreground mb-8 text-center">
+          <h2 className="text-2xl font-bold text-foreground mb-8 text-center" id="faq">
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {faqData.map((category, categoryIndex) => (
-              <Card key={categoryIndex}>
+              <Card key={categoryIndex} id={categoryIndex === 0 ? 'find-agents' : categoryIndex === 1 ? 'payments' : categoryIndex === 2 ? 'creator-guide' : 'profile'}>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
                     <div className="p-2 bg-primary/10 rounded-lg text-primary">
@@ -206,7 +206,8 @@ export default function HelpCenter() {
                         value={`${categoryIndex}-${questionIndex}`}
                         className="border border-border rounded-lg px-4"
                       >
-                        <AccordionTrigger className="text-sm font-medium hover:no-underline">
+                        <AccordionTrigger className="text-sm font-medium hover:no-underline" 
+                          id={faq.question.includes('wallet') ? 'wallet' : faq.question.includes('payment methods') ? 'payments' : faq.question.includes('withdrawals') ? 'withdrawals' : faq.question.includes('creator') ? 'creator-guide' : faq.question.includes('earn') ? 'pricing' : faq.question.includes('successful') ? 'performance' : undefined}>
                           {faq.question}
                         </AccordionTrigger>
                         <AccordionContent className="text-sm text-muted-foreground">
