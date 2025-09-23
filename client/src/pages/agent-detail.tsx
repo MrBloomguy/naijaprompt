@@ -430,7 +430,7 @@ export default function AgentDetail() {
                       </div>
                       <div className="flex items-center space-x-1">
                         <Star className="h-4 w-4 text-yellow-500" />
-                        <span data-testid="text-rating">{rating?.rating.toFixed(1) || '0.0'}</span>
+                        <span data-testid="text-rating">{rating?.rating ? rating.rating.toFixed(1) : '0.0'}</span>
                         <span className="text-muted-foreground">({rating?.count || 0})</span>
                       </div>
                       <div className="flex items-center space-x-1">
