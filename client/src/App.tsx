@@ -45,6 +45,7 @@ function Router() {
           <Route path="/notifications" component={NotificationsPage} />
           <Route path="/chat/:agentId" component={Chat} />
           <Route path="/analytics" component={lazy(() => import("@/pages/analytics"))} />
+          <Route path="/leaderboard" component={lazy(() => import("@/pages/leaderboard"))} />
         </>
       )}
       <Route component={NotFound} />

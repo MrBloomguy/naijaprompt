@@ -96,10 +96,63 @@ export default function NotificationsPage() {
           </p>
         </div>
 
+        {/* Notification Preferences */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Settings className="h-5 w-5" />
+              Notification Preferences
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <h4 className="font-medium">Email Notifications</h4>
+                <div className="space-y-3">
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" defaultChecked className="rounded" />
+                    <span className="text-sm">New agent requests</span>
+                  </label>
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" defaultChecked className="rounded" />
+                    <span className="text-sm">Payment confirmations</span>
+                  </label>
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" className="rounded" />
+                    <span className="text-sm">Marketing updates</span>
+                  </label>
+                </div>
+              </div>
+              <div className="space-y-4">
+                <h4 className="font-medium">Push Notifications</h4>
+                <div className="space-y-3">
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" defaultChecked className="rounded" />
+                    <span className="text-sm">Instant messages</span>
+                  </label>
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" defaultChecked className="rounded" />
+                    <span className="text-sm">New reviews</span>
+                  </label>
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" className="rounded" />
+                    <span className="text-sm">Daily summaries</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <Button className="mt-4">Save Preferences</Button>
+          </CardContent>
+        </Card>
+
         {/* Notifications */}
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Recent Notifications</CardTitle>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm">Mark All Read</Button>
+              <Button variant="outline" size="sm">Clear All</Button>
+            </div>
           </CardHeader>
           <CardContent>
             {isLoading ? (

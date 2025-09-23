@@ -529,6 +529,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Leaderboards endpoints
+  app.get('/api/leaderboards', async (req, res) => {
+    try {
+      const leaderboards = {
+        topAgents: await storage.getTopAgentsByProblemsSolved(25),
+        topCreators: await storage.getTopCreators(25),
+        achievements: await storage.getAchievements()
+      };
+      res.json(leaderboards);
+    } catch (error) {
+      console.error("Error fetching leaderboards:", error);
+      res.status(500).json({ message: "Failed to fetch leaderboards" });
+    }
+  });
+
+  // Competitions endpoints
+  app.get('/api/competitions', async (req, res) => {
+    try {
+      const competitions = {
+        active: await storage.getActiveCompetitions(),
+        past: await storage.getPastCompetitions()
+      };
+      res.json(competitions);
+    } catch (error) {
+      console.error("Error fetching competitions:", error);
+      res.status(500).json({ message: "Failed to fetch competitions" });
+    }
+  });
+
+  // Enhanced search with real-time suggestions
+  app.get('/api/search/suggestions', async (req, res) => {
+    try {
+      const { q } = req.query;
+      if (!q) {
+        return res.json([]);
+      }
+
+      const suggestions = await storage.getSearchSuggestions(q as string);
+      res.json(suggestions);
+    } catch (error) {
+      console.error("Error fetching search suggestions:", error);
+      res.status(500).json({ message: "Failed to fetch suggestions" });
+    }
+  });
+
   app.get('/api/analytics/user-metrics', isAuthenticated, async (req: any, res) => {
     try {
       const metrics = await analyticsService.getUserMetrics();

@@ -26,7 +26,8 @@ import {
   DollarSign,
   MessageSquare,
   Play,
-  Send
+  Send,
+  Flag
 } from "lucide-react";
 
 export default function AgentDetail() {
@@ -551,88 +552,112 @@ export default function AgentDetail() {
             )}
 
             {/* Reviews Section */}
-            <Card className="mt-8">
+            <Card>
               <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <MessageSquare className="h-5 w-5" />
-                  <span data-testid="reviews-title">Reviews ({reviews?.length || 0})</span>
+                <CardTitle className="flex items-center justify-between">
+                  Reviews & Ratings
+                  <Badge variant="outline">
+                    {reviews?.length || 0} reviews
+                  </Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Add Review */}
-                <div className="space-y-4">
-                  <h4 className="font-semibold text-foreground">Share your experience</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <Select value={reviewRating} onValueChange={setReviewRating}>
-                      <SelectTrigger data-testid="select-rating">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="5" data-testid="option-rating-5">⭐⭐⭐⭐⭐ (5 stars)</SelectItem>
-                        <SelectItem value="4" data-testid="option-rating-4">⭐⭐⭐⭐ (4 stars)</SelectItem>
-                        <SelectItem value="3" data-testid="option-rating-3">⭐⭐⭐ (3 stars)</SelectItem>
-                        <SelectItem value="2" data-testid="option-rating-2">⭐⭐ (2 stars)</SelectItem>
-                        <SelectItem value="1" data-testid="option-rating-1">⭐ (1 star)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <div className="md:col-span-3 space-y-2">
-                      <Textarea
-                        placeholder="Write your review..."
-                        value={reviewText}
-                        onChange={(e) => setReviewText(e.target.value)}
-                        data-testid="textarea-review"
-                      />
-                      <Button
-                        onClick={submitReview}
-                        disabled={reviewMutation.isPending}
-                        data-testid="button-submit-review"
-                      >
-                        Submit Review
-                      </Button>
+              <CardContent>
+                {/* Rating Summary */}
+                <div className="mb-6 p-4 bg-muted rounded-lg">
+                  <div className="flex items-center gap-6">
+                    <div className="text-center">
+                      <div className="text-3xl font-bold">{rating?.averageRating?.toFixed(1) || "0.0"}</div>
+                      <div className="flex justify-center mb-1">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`h-4 w-4 ${
+                              i < Math.round(rating?.averageRating || 0) ? "text-yellow-400 fill-current" : "text-gray-300"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <p className="text-sm text-muted-foreground">Overall Rating</p>
+                    </div>
+
+                    <div className="flex-1">
+                      {[5, 4, 3, 2, 1].map((stars) => {
+                        const count = reviews?.filter((r: any) => r.rating === stars).length || 0;
+                        const percentage = reviews?.length ? (count / reviews.length) * 100 : 0;
+                        return (
+                          <div key={stars} className="flex items-center gap-2 mb-1">
+                            <span className="text-sm w-3">{stars}</span>
+                            <Star className="h-3 w-3 text-yellow-400 fill-current" />
+                            <div className="flex-1 bg-gray-200 rounded-full h-2">
+                              <div
+                                className="bg-yellow-400 h-2 rounded-full"
+                                style={{ width: `${percentage}%` }}
+                              />
+                            </div>
+                            <span className="text-sm text-muted-foreground w-8">{count}</span>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
 
-                <Separator />
-
-                {/* Reviews List */}
-                <div className="space-y-4">
-                  {reviews && reviews.length > 0 ? (
-                    reviews.map((review: any) => (
-                      <div key={review.id} className="space-y-2" data-testid={`review-${review.id}`}>
-                        <div className="flex items-center space-x-2">
-                          <Avatar className="h-8 w-8">
-                            <AvatarImage src={review.user?.profileImageUrl} />
-                            <AvatarFallback>{review.user?.firstName?.[0] || 'U'}</AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1">
-                            <div className="flex items-center space-x-2">
-                              <span className="font-medium text-sm" data-testid={`review-author-${review.id}`}>
-                                {review.user?.firstName || 'User'}
-                              </span>
-                              <div className="flex items-center">
-                                {Array.from({ length: review.rating }).map((_, i) => (
-                                  <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                                ))}
+                {/* Individual Reviews */}
+                {reviews && reviews.length > 0 ? (
+                  <div className="space-y-4">
+                    {reviews.map((review: any) => (
+                      <div key={review.id} className="border border-border rounded-lg p-4">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex items-center space-x-3">
+                            <Avatar className="h-10 w-10">
+                              <AvatarImage src={review.user?.profileImageUrl} />
+                              <AvatarFallback>
+                                {review.user?.displayName?.charAt(0) || "U"}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="font-medium">{review.user?.displayName}</p>
+                              <div className="flex items-center gap-2">
+                                <div className="flex">
+                                  {[...Array(5)].map((_, i) => (
+                                    <Star
+                                      key={i}
+                                      className={`h-3 w-3 ${
+                                        i < review.rating ? "text-yellow-400 fill-current" : "text-gray-300"
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
+                                <span className="text-sm text-muted-foreground">
+                                  {new Date(review.createdAt).toLocaleDateString()}
+                                </span>
                               </div>
-                              <span className="text-xs text-muted-foreground">
-                                {new Date(review.createdAt).toLocaleDateString()}
-                              </span>
                             </div>
-                            <p className="text-sm text-muted-foreground mt-1" data-testid={`review-text-${review.id}`}>
-                              {review.review}
-                            </p>
                           </div>
                         </div>
+                        <p className="text-sm">{review.content}</p>
+
+                        {/* Review Actions */}
+                        <div className="flex items-center gap-2 mt-3">
+                          <Button variant="ghost" size="sm" className="h-8">
+                            <ThumbsUp className="h-3 w-3 mr-1" />
+                            Helpful
+                          </Button>
+                          <Button variant="ghost" size="sm" className="h-8">
+                            <Flag className="h-3 w-3 mr-1" />
+                            Report
+                          </Button>
+                        </div>
                       </div>
-                    ))
-                  ) : (
-                    <div className="text-center py-8" data-testid="no-reviews">
-                      <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                      <p className="text-muted-foreground">No reviews yet. Be the first to review this agent!</p>
-                    </div>
-                  )}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Star className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">No reviews yet</h3>
+                    <p className="text-muted-foreground">Be the first to leave a review!</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -686,7 +711,7 @@ export default function AgentDetail() {
                                   {comment.user?.firstName || 'User'}
                                 </span>
                                 <span className="text-xs text-muted-foreground">
-                                  {new Date(comment.createdAt).toLocaleDateString()} 
+                                  {new Date(comment.createdAt).toLocaleDateString()}
                                   {comment.updatedAt !== comment.createdAt && " (edited)"}
                                 </span>
                               </div>
@@ -717,7 +742,7 @@ export default function AgentDetail() {
                             </div>
                           )}
                         </div>
-                        
+
                         {/* Comment Content */}
                         {editingComment === comment.id ? (
                           <div className="space-y-2 ml-10">

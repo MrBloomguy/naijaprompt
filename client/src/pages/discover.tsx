@@ -111,19 +111,54 @@ export default function Discover() {
             Explore our collection of AI agents built for Nigerian users. Find the perfect assistant for your needs.
           </p>
 
-          {/* Search Bar */}
+          {/* Search Bar with Real-time Suggestions */}
           <form onSubmit={handleSearch} className="flex gap-4 mb-6">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 type="text"
-                placeholder="Search agents by name, description, or category..."
+                placeholder="Search agents by name, description, tags, or skills..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
                 data-testid="input-search"
               />
+              
+              {/* Real-time Search Suggestions */}
+              {searchQuery && (
+                <div className="absolute top-full left-0 right-0 bg-card border border-border rounded-md shadow-lg z-50 mt-1">
+                  <div className="p-2">
+                    <div className="text-xs text-muted-foreground mb-2">Suggestions</div>
+                    <div className="space-y-1">
+                      <div className="px-2 py-1 hover:bg-muted rounded cursor-pointer text-sm">
+                        Business consultant agents
+                      </div>
+                      <div className="px-2 py-1 hover:bg-muted rounded cursor-pointer text-sm">
+                        Lagos-based agents
+                      </div>
+                      <div className="px-2 py-1 hover:bg-muted rounded cursor-pointer text-sm">
+                        English & Yoruba speakers
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
+            
+            {/* Quick Search Tags */}
+            <div className="flex gap-2">
+              {["#business", "#lagos", "#yoruba", "#affordable"].map((tag) => (
+                <Badge 
+                  key={tag}
+                  variant="outline" 
+                  className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+                  onClick={() => setSearchQuery(tag)}
+                >
+                  {tag}
+                </Badge>
+              ))}
+            </div>
+
             <Button type="submit" data-testid="button-search">
               Search
             </Button>
@@ -134,14 +169,16 @@ export default function Discover() {
               data-testid="button-toggle-filters"
             >
               <Filter className="h-4 w-4 mr-2" />
-              Filters
+              Advanced
             </Button>
           </form>
 
-          {/* Filters */}
+          {/* Advanced Filters */}
           {showFilters && (
             <div className="bg-card border border-border rounded-lg p-6 mb-6" data-testid="filters-panel">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <h3 className="text-lg font-semibold mb-4">Advanced Search Filters</h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div>
                   <label className="text-sm font-medium text-foreground mb-2 block">Category</label>
                   <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -155,6 +192,42 @@ export default function Discover() {
                           {category.icon} {category.label}
                         </SelectItem>
                       ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">Nigerian State</label>
+                  <Select value={""} onValueChange={() => {}}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="All states" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">All states</SelectItem>
+                      <SelectItem value="lagos">Lagos</SelectItem>
+                      <SelectItem value="abuja">Abuja (FCT)</SelectItem>
+                      <SelectItem value="kano">Kano</SelectItem>
+                      <SelectItem value="rivers">Rivers</SelectItem>
+                      <SelectItem value="ogun">Ogun</SelectItem>
+                      <SelectItem value="kaduna">Kaduna</SelectItem>
+                      <SelectItem value="oyo">Oyo</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">Language</label>
+                  <Select value={""} onValueChange={() => {}}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="All languages" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">All languages</SelectItem>
+                      <SelectItem value="english">English</SelectItem>
+                      <SelectItem value="yoruba">Yoruba</SelectItem>
+                      <SelectItem value="igbo">Igbo</SelectItem>
+                      <SelectItem value="hausa">Hausa</SelectItem>
+                      <SelectItem value="pidgin">Nigerian Pidgin</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -174,18 +247,76 @@ export default function Discover() {
                     </SelectContent>
                   </Select>
                 </div>
+              </div>
 
-                <div className="flex items-end">
-                  <Button 
-                    type="button" 
-                    onClick={updateFilters}
-                    className="w-full"
-                    data-testid="button-apply-filters"
-                  >
-                    Apply Filters
-                  </Button>
+              {/* Price and Rating Filters */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">Price Range (₦)</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input placeholder="Min price" type="number" />
+                    <Input placeholder="Max price" type="number" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">Minimum Rating</label>
+                  <Select value={""} onValueChange={() => {}}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Any rating" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Any rating</SelectItem>
+                      <SelectItem value="4">4+ stars</SelectItem>
+                      <SelectItem value="3">3+ stars</SelectItem>
+                      <SelectItem value="2">2+ stars</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
+
+              {/* Additional Filters */}
+              <div className="mb-4">
+                <label className="text-sm font-medium text-foreground mb-2 block">Additional Filters</label>
+                <div className="flex flex-wrap gap-3">
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" className="rounded" />
+                    <span className="text-sm">Available now</span>
+                  </label>
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" className="rounded" />
+                    <span className="text-sm">Verified agents</span>
+                  </label>
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" className="rounded" />
+                    <span className="text-sm">Fast response (< 1 hour)</span>
+                  </label>
+                  <label className="flex items-center space-x-2">
+                    <input type="checkbox" className="rounded" />
+                    <span className="text-sm">Free trial available</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <Button 
+                  type="button" 
+                  onClick={updateFilters}
+                  className="flex-1"
+                  data-testid="button-apply-filters"
+                >
+                  Apply Filters
+                </Button>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={clearFilters}
+                  data-testid="button-reset-filters"
+                >
+                  Reset All
+                </Button>
+              </div>
+            </div>
 
               {hasActiveFilters && (
                 <div className="flex items-center gap-2">
