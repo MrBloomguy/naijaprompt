@@ -27,6 +27,7 @@ import TermsOfService from "@/pages/terms-of-service";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import CookiePolicy from "@/pages/cookie-policy";
 import GDPR from "@/pages/gdpr";
+import Settings from "@/pages/settings";
 import { lazy } from "react";
 
 function Router() {
@@ -66,7 +67,7 @@ function Router() {
           <Route path="/checkout/:agentId" component={Checkout} />
           <Route path="/referrals" component={Referrals} />
           <Route path="/wallet" component={WalletPage} />
-          <Route path="/settings" component={lazy(() => import("@/pages/settings"))} />
+          <Route path="/settings" component={Settings} />
           <Route path="/chat/:agentId" component={Chat} />
           <Route path="/analytics" component={lazy(() => import("@/pages/analytics"))} />
           <Route path="/leaderboard" component={lazy(() => import("@/pages/leaderboard"))} />
