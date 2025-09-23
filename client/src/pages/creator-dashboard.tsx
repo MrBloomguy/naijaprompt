@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -107,8 +107,8 @@ export default function CreatorDashboard() {
     mutationFn: async (data: AgentFormData) => {
       const payload = {
         ...data,
-        pricePerHour: data.pricePerHour ? parseFloat(data.pricePerHour) : undefined,
-        pricePerSession: data.pricePerSession ? parseFloat(data.pricePerSession) : undefined,
+        pricePerHour: data.pricePerHour || undefined,
+        pricePerSession: data.pricePerSession || undefined,
         imageUrl: data.coverImageUrl || undefined,
         agentUrl: data.agentLink || undefined,
         screenshots: [data.screenshot1Url, data.screenshot2Url].filter(Boolean),
@@ -149,8 +149,11 @@ export default function CreatorDashboard() {
     mutationFn: async ({ id, data }: { id: string; data: AgentFormData }) => {
       const payload = {
         ...data,
-        pricePerHour: data.pricePerHour ? parseFloat(data.pricePerHour) : undefined,
-        pricePerSession: data.pricePerSession ? parseFloat(data.pricePerSession) : undefined,
+        pricePerHour: data.pricePerHour || undefined,
+        pricePerSession: data.pricePerSession || undefined,
+        imageUrl: data.coverImageUrl || undefined,
+        agentUrl: data.agentLink || undefined,
+        screenshots: [data.screenshot1Url, data.screenshot2Url].filter(Boolean),
       };
       await apiRequest("PUT", `/api/agents/${id}`, payload);
     },
@@ -291,6 +294,12 @@ export default function CreatorDashboard() {
                 <DialogTitle data-testid="modal-title">
                   {editingAgent ? 'Edit Agent' : 'Create New Agent'}
                 </DialogTitle>
+                <DialogDescription>
+                  {editingAgent 
+                    ? 'Update your agent information, pricing, and media content.' 
+                    : 'Fill in the details below to create your AI agent and start earning from the marketplace.'
+                  }
+                </DialogDescription>
               </DialogHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
