@@ -2,11 +2,13 @@ import express, { Request, Response } from 'express';
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema } from "@shared/schema";
+import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema, users } from "@shared/schema";
 import { upload, processImage, getFileUrl } from "./upload";
 import { sendNotificationToUser } from "./websocket";
 import { analyticsService } from "./analytics";
 import { flutterwaveService } from "./flutterwave";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 import path from "path";
 import { z } from "zod";
 

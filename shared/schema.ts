@@ -27,7 +27,7 @@ export const sessions = pgTable(
 );
 
 // Users table for Replit Auth
-export const users = pgTable("users", {
+export const users: any = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
@@ -35,7 +35,7 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
   referralCode: varchar("referral_code").unique(),
-  referredBy: varchar("referred_by").references(() => users.id),
+  referredBy: varchar("referred_by").references((): any => users.id),
   isCreator: boolean("is_creator").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -161,12 +161,12 @@ export const agentUpvotes = pgTable("agent_upvotes", {
 }));
 
 // Agent comments
-export const agentComments = pgTable("agent_comments", {
+export const agentComments: any = pgTable("agent_comments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id).notNull(),
   agentId: varchar("agent_id").references(() => agents.id).notNull(),
   content: text("content").notNull(),
-  parentId: varchar("parent_id").references(() => agentComments.id), // for nested replies
+  parentId: varchar("parent_id").references((): any => agentComments.id), // for nested replies
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
