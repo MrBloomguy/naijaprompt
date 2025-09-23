@@ -70,6 +70,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         creatorId: req.user.claims.sub,
       });
       const agent = await storage.createAgent(validatedData);
+      
+      // Create notification for successful agent creation (non-blocking)
+      try {
+        const notification = await storage.addNotification({
+          userId: req.user.claims.sub,
+          title: "Agent Created Successfully!",
+          message: `Your agent "${agent.title}" has been created and is now live in the marketplace.`,
+          type: "agent_created",
+          relatedId: agent.id,
+          isRead: false,
+        });
+        
+        // Send real-time notification
+        sendNotificationToUser(req.user.claims.sub, notification);
+      } catch (notificationError) {
+        console.error("Error sending notification:", notificationError);
+        // Continue with success response even if notification fails
+      }
+      
       res.status(201).json(agent);
     } catch (error) {
       console.error("Error creating agent:", error);
@@ -86,6 +105,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const updates = insertAgentSchema.partial().parse(req.body);
       const updatedAgent = await storage.updateAgent(req.params.id, updates);
+      
+      // Create notification for successful agent update (non-blocking)
+      try {
+        const notification = await storage.addNotification({
+          userId: req.user.claims.sub,
+          title: "Agent Updated Successfully!",
+          message: `Your agent "${updatedAgent.title}" has been updated and changes are now live.`,
+          type: "agent_updated",
+          relatedId: updatedAgent.id,
+          isRead: false,
+        });
+        
+        // Send real-time notification
+        sendNotificationToUser(req.user.claims.sub, notification);
+      } catch (notificationError) {
+        console.error("Error sending notification:", notificationError);
+        // Continue with success response even if notification fails
+      }
+      
       res.json(updatedAgent);
     } catch (error) {
       console.error("Error updating agent:", error);
