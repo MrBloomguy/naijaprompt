@@ -1,6 +1,6 @@
 
 import { useAuth } from "@/hooks/useAuth";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { 
   User, 
@@ -17,13 +18,16 @@ import {
   Lock, 
   Trash2,
   Mail,
-  Shield
+  Shield,
+  Camera,
+  Upload
 } from "lucide-react";
 
 export default function Settings() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [pushNotifications, setPushNotifications] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
@@ -31,6 +35,8 @@ export default function Settings() {
   // Account information state
   const [firstName, setFirstName] = useState(user?.firstName || "");
   const [lastName, setLastName] = useState(user?.lastName || "");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const updateAccountMutation = useMutation({
     mutationFn: async (data: { firstName: string; lastName: string }) => {
@@ -55,6 +61,41 @@ export default function Settings() {
       toast({
         title: "Error",
         description: "Failed to update account information.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const uploadAvatarMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('avatar', file);
+      
+      const response = await fetch("/api/upload/avatar", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+      
+      if (!response.ok) throw new Error("Failed to upload avatar");
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Profile Picture Updated",
+        description: "Your profile picture has been updated successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      setSelectedFile(null);
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+      setPreviewUrl(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to upload profile picture.",
         variant: "destructive",
       });
     },
@@ -86,6 +127,54 @@ export default function Settings() {
     updateAccountMutation.mutate({ firstName, lastName });
   };
 
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Invalid File",
+          description: "Please select an image file.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      // Validate file size (5MB max)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File Too Large",
+          description: "Please select an image smaller than 5MB.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      setSelectedFile(file);
+      
+      // Create preview URL
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+    }
+  };
+
+  const handleUploadAvatar = () => {
+    if (selectedFile) {
+      uploadAvatarMutation.mutate(selectedFile);
+    }
+  };
+
+  const handleCancelUpload = () => {
+    setSelectedFile(null);
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
   const handleSaveNotifications = () => {
     toast({
       title: "Settings Updated",
@@ -115,6 +204,74 @@ export default function Settings() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {/* Profile Picture Section */}
+            <div>
+              <Label>Profile Picture</Label>
+              <div className="flex items-center gap-4 mt-2">
+                <Avatar className="h-20 w-20">
+                  <AvatarImage 
+                    src={previewUrl || user?.profileImageUrl} 
+                    alt={user?.firstName || 'User'} 
+                  />
+                  <AvatarFallback className="text-2xl">
+                    {user?.firstName?.[0] || 'U'}
+                  </AvatarFallback>
+                </Avatar>
+                
+                <div className="flex-1">
+                  {!selectedFile ? (
+                    <div>
+                      <Button 
+                        variant="outline" 
+                        onClick={() => fileInputRef.current?.click()}
+                        data-testid="button-select-image"
+                      >
+                        <Camera className="h-4 w-4 mr-2" />
+                        Change Picture
+                      </Button>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        JPG, PNG or GIF (max 5MB)
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium">{selectedFile.name}</p>
+                      <div className="flex gap-2">
+                        <Button 
+                          size="sm"
+                          onClick={handleUploadAvatar}
+                          disabled={uploadAvatarMutation.isPending}
+                          data-testid="button-upload-image"
+                        >
+                          <Upload className="h-4 w-4 mr-1" />
+                          {uploadAvatarMutation.isPending ? "Uploading..." : "Upload"}
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={handleCancelUpload}
+                          data-testid="button-cancel-upload"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+              
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelect}
+                className="hidden"
+                data-testid="input-file-avatar"
+              />
+            </div>
+            
+            <Separator />
+            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="firstName">First Name</Label>
@@ -123,6 +280,7 @@ export default function Settings() {
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   className="mt-1"
+                  data-testid="input-firstName"
                 />
               </div>
               <div>
@@ -132,6 +290,7 @@ export default function Settings() {
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   className="mt-1"
+                  data-testid="input-lastName"
                 />
               </div>
             </div>
