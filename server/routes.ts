@@ -640,6 +640,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Clean up mock data (development only)
+  app.post('/api/admin/clean-mock-data', async (req, res) => {
+    try {
+      if (process.env.NODE_ENV !== 'development') {
+        return res.status(403).json({ message: "This endpoint is only available in development" });
+      }
+      
+      await storage.removeMockAgents();
+      res.json({ message: "Mock data cleaned up successfully" });
+    } catch (error) {
+      console.error("Error cleaning mock data:", error);
+      res.status(500).json({ message: "Failed to clean mock data" });
+    }
+  });
+
   // Flutterwave Payment Routes
   app.post('/api/payment/initialize', isAuthenticated, async (req: any, res) => {
     try {

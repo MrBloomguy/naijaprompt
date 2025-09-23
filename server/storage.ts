@@ -161,161 +161,6 @@ export interface IStorage {
 export class DatabaseStorage implements IStorage {
   private seeded = false;
 
-  private async seedMockAgents() {
-    if (this.seeded) return;
-
-    // Check if agents already exist
-    const existingAgents = await db.select().from(agents).limit(1);
-    if (existingAgents.length > 0) {
-      this.seeded = true;
-      return;
-    }
-
-    // Create a mock creator user
-    const mockCreator = await this.upsertUser({
-      id: 'mock-creator-1',
-      email: 'creator@example.com',
-      firstName: 'AI',
-      lastName: 'Creator',
-      balance: '0.00',
-      referralCode: 'CREATOR2024',
-      isCreator: true
-    });
-
-    // Mock agents data
-    const mockAgents: InsertAgent[] = [
-      {
-        title: 'Business Plan Assistant',
-        description: 'Get professional help creating comprehensive business plans tailored for Nigerian markets. From financial projections to market analysis.',
-        category: 'Business',
-        pricePerHour: '2500.00',
-        creatorId: mockCreator.id,
-        isActive: true,
-        isFeatured: true,
-        problemsSolved: 145,
-        weeklyProblemsSolved: 23,
-        responseTime: 3,
-        totalEarnings: '187500.00'
-      },
-      {
-        title: 'Personal Finance Coach',
-        description: 'Smart budgeting and savings advice for Nigerians. Learn to manage your naira effectively and plan for financial freedom.',
-        category: 'Personal',
-        pricePerSession: '1500.00',
-        creatorId: mockCreator.id,
-        isActive: true,
-        isFeatured: true,
-        problemsSolved: 189,
-        weeklyProblemsSolved: 31,
-        responseTime: 2,
-        totalEarnings: '215000.00'
-      },
-      {
-        title: 'Investment Advisor',
-        description: 'Navigate Nigerian investment opportunities including stocks, bonds, real estate, and crypto with expert guidance.',
-        category: 'Investment',
-        pricePerHour: '3500.00',
-        creatorId: mockCreator.id,
-        isActive: true,
-        problemsSolved: 87,
-        weeklyProblemsSolved: 19,
-        responseTime: 5,
-        totalEarnings: '156000.00'
-      },
-      {
-        title: 'Resume Writer Pro',
-        description: 'Professional CV and cover letter writing service optimized for Nigerian job market and international opportunities.',
-        category: 'Writing',
-        pricePerSession: '2000.00',
-        creatorId: mockCreator.id,
-        isActive: true,
-        problemsSolved: 234,
-        weeklyProblemsSolved: 28,
-        responseTime: 4,
-        totalEarnings: '289000.00'
-      },
-      {
-        title: 'Health & Wellness Coach',
-        description: 'Personalized health advice, workout plans, and nutrition guidance suitable for Nigerian lifestyle and local foods.',
-        category: 'Health',
-        pricePerHour: '1800.00',
-        creatorId: mockCreator.id,
-        isActive: true,
-        problemsSolved: 156,
-        weeklyProblemsSolved: 22,
-        responseTime: 3,
-        totalEarnings: '178000.00'
-      },
-      {
-        title: 'Job Interview Prep',
-        description: 'Master job interviews with practice sessions, questions, and tips specifically for the Nigerian job market.',
-        category: 'Work',
-        pricePerSession: '1200.00',
-        creatorId: mockCreator.id,
-        isActive: true,
-        problemsSolved: 98,
-        weeklyProblemsSolved: 15,
-        responseTime: 2,
-        totalEarnings: '95000.00'
-      },
-      {
-        title: 'Study Buddy',
-        description: 'Academic support for WAEC, JAMB, and university students. Get help with assignments, exam prep, and study planning.',
-        category: 'Education',
-        pricePerHour: '1000.00',
-        creatorId: mockCreator.id,
-        isActive: true,
-        problemsSolved: 267,
-        weeklyProblemsSolved: 42,
-        responseTime: 1,
-        totalEarnings: '234000.00'
-      },
-      {
-        title: 'Gaming Strategy Guide',
-        description: 'Level up your gaming skills! Expert strategies for popular games, team coordination, and competitive gaming advice.',
-        category: 'Game',
-        pricePerSession: '800.00',
-        creatorId: mockCreator.id,
-        isActive: true,
-        problemsSolved: 178,
-        weeklyProblemsSolved: 35,
-        responseTime: 1,
-        totalEarnings: '142000.00'
-      },
-      {
-        title: 'Productivity Booster',
-        description: 'Optimize your daily routine, manage tasks efficiently, and achieve more with proven productivity techniques.',
-        category: 'Work',
-        pricePerHour: '1500.00',
-        creatorId: mockCreator.id,
-        isActive: true,
-        problemsSolved: 123,
-        weeklyProblemsSolved: 18,
-        responseTime: 2,
-        totalEarnings: '156000.00'
-      },
-      {
-        title: 'Social Media Manager',
-        description: 'Grow your online presence with content strategies, engagement tips, and social media marketing for Nigerian businesses.',
-        category: 'Business',
-        pricePerHour: '2200.00',
-        creatorId: mockCreator.id,
-        isActive: true,
-        problemsSolved: 145,
-        weeklyProblemsSolved: 26,
-        responseTime: 3,
-        totalEarnings: '198000.00'
-      }
-    ];
-
-    // Insert mock agents
-    for (const agentData of mockAgents) {
-      await db.insert(agents).values(agentData);
-    }
-
-    this.seeded = true;
-  }
-
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
@@ -387,9 +232,6 @@ export class DatabaseStorage implements IStorage {
     isPremium?: boolean;
     responseTime?: number;
   } = {}): Promise<Agent[]> {
-    // Ensure mock data is seeded
-    await this.seedMockAgents();
-
     let query = db.select().from(agents).where(eq(agents.isActive, true));
 
     const conditions = [];
@@ -599,9 +441,6 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getTopAgentsByProblemsSolved(limit: number = 10): Promise<Agent[]> {
-    // Ensure mock data is seeded
-    await this.seedMockAgents();
-
     return await db
       .select()
       .from(agents)
@@ -654,7 +493,7 @@ export class DatabaseStorage implements IStorage {
 
       await this.addWalletTransaction({
         userId: newUserId,
-        type: "bonus", 
+        type: "bonus",
         amount: "1000",
         status: "completed",
         description: "Welcome bonus",
@@ -672,7 +511,7 @@ export class DatabaseStorage implements IStorage {
 
       await this.addNotification({
         userId: newUserId,
-        type: "referral", 
+        type: "referral",
         title: "Welcome Bonus!",
         message: "You received ₦1,000 welcome bonus for joining AgentHub.",
         isRead: false,
@@ -689,7 +528,7 @@ export class DatabaseStorage implements IStorage {
       await this.addWalletTransaction({
         userId: newUserId,
         type: "bonus",
-        amount: "1000", 
+        amount: "1000",
         status: "completed",
         description: "Welcome bonus",
         reference: `WELCOME-${newUserId}`,
