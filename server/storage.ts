@@ -219,8 +219,40 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAgent(id: string): Promise<Agent | undefined> {
-    const [agent] = await db.select().from(agents).where(eq(agents.id, id));
-    return agent;
+    const result = await db
+      .select({
+        id: agents.id,
+        title: agents.title,
+        description: agents.description,
+        category: agents.category,
+        pricePerHour: agents.pricePerHour,
+        pricePerSession: agents.pricePerSession,
+        imageUrl: agents.imageUrl,
+        agentUrl: agents.agentUrl,
+        screenshots: agents.screenshots,
+        isActive: agents.isActive,
+        isFeatured: agents.isFeatured,
+        createdAt: agents.createdAt,
+        updatedAt: agents.updatedAt,
+        creatorId: agents.creatorId,
+        problemsSolved: agents.problemsSolved,
+        weeklyProblemsSolved: agents.weeklyProblemsSolved,
+        responseTime: agents.responseTime,
+        totalEarnings: agents.totalEarnings,
+        isPremium: agents.isPremium,
+        creator: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+        },
+      })
+      .from(agents)
+      .leftJoin(users, eq(agents.creatorId, users.id))
+      .where(eq(agents.id, id))
+      .limit(1);
+
+    return result[0] || undefined;
   }
 
   async getAgents(options: {

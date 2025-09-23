@@ -407,89 +407,134 @@ export default function AgentDetail() {
           <div className="lg:col-span-2 space-y-8">
             {/* Agent Header */}
             <Card>
-              <CardHeader>
-                {/* Agent Cover Image */}
-                {agent.imageUrl && (
-                  <div className="w-full h-48 mb-6 rounded-lg overflow-hidden">
+              <CardHeader className="p-0">
+                {/* Agent Cover Image/Banner */}
+                <div className="w-full h-64 bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-lg overflow-hidden relative">
+                  {agent.imageUrl ? (
                     <img 
                       src={agent.imageUrl} 
                       alt={`${agent.title} cover`}
                       className="w-full h-full object-cover"
                     />
-                  </div>
-                )}
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-primary/30 to-orange-500/30 flex items-center justify-center">
+                      <div className="w-24 h-24 bg-gradient-to-r from-primary to-orange-500 rounded-full flex items-center justify-center">
+                        <span className="text-white font-bold text-3xl">{agent.title.charAt(0)}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
                 
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <Badge variant="secondary" data-testid="badge-category">{agent.category}</Badge>
-                      {agent.isFeatured && (
-                        <Badge className="bg-yellow-500 text-white" data-testid="badge-featured">Featured</Badge>
-                      )}
-                      <Badge variant="outline" className="text-green-600" data-testid="badge-status">Active</Badge>
-                    </div>
-                    <CardTitle className="text-3xl mb-2" data-testid="text-agent-title">{agent.title}</CardTitle>
-                    <p className="text-muted-foreground text-lg mb-4" data-testid="text-agent-description">
-                      {agent.description}
-                    </p>
+                <div className="p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-2 mb-2">
+                        <Badge variant="secondary" data-testid="badge-category">{agent.category}</Badge>
+                        {agent.isFeatured && (
+                          <Badge className="bg-yellow-500 text-white" data-testid="badge-featured">Featured</Badge>
+                        )}
+                        <Badge variant="outline" className="text-green-600" data-testid="badge-status">
+                          {agent.isActive ? 'Active' : 'Inactive'}
+                        </Badge>
+                      </div>
+                      <CardTitle className="text-3xl mb-2" data-testid="text-agent-title">{agent.title}</CardTitle>
+                      <p className="text-muted-foreground text-lg mb-4" data-testid="text-agent-description">
+                        {agent.description}
+                      </p>
 
-                    {/* Agent Stats */}
-                    <div className="flex items-center space-x-6 text-sm">
-                      <div className="flex items-center space-x-1">
-                        <ThumbsUp className="h-4 w-4 text-green-600" />
-                        <span data-testid="text-likes">{interactions?.likes || 0}</span>
+                      {/* Pricing Info */}
+                      <div className="flex items-center space-x-4 mb-4">
+                        <div className="flex items-center space-x-1">
+                          <DollarSign className="h-5 w-5 text-green-600" />
+                          <span className="font-bold text-lg" data-testid="text-price">
+                            {agent.pricePerHour && `₦${agent.pricePerHour}/hour`}
+                            {agent.pricePerSession && agent.pricePerHour && ' or '}
+                            {agent.pricePerSession && `₦${agent.pricePerSession}/session`}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center space-x-1">
-                        <Star className="h-4 w-4 text-yellow-500" />
-                        <span data-testid="text-rating">{rating?.rating ? rating.rating.toFixed(1) : '0.0'}</span>
-                        <span className="text-muted-foreground">({rating?.count || 0})</span>
-                      </div>
-                      <div className="flex items-center space-x-1">
-                        <Users className="h-4 w-4 text-muted-foreground" />
-                        <span data-testid="text-problems-solved">{agent.problemsSolved} problems solved</span>
-                      </div>
-                      <div className="flex items-center space-x-1">
-                        <Clock className="h-4 w-4 text-muted-foreground" />
-                        <span data-testid="text-response-time">~{agent.responseTime}min response</span>
+
+                      {/* Agent Stats */}
+                      <div className="flex items-center space-x-6 text-sm">
+                        <div className="flex items-center space-x-1">
+                          <ThumbsUp className="h-4 w-4 text-green-600" />
+                          <span data-testid="text-likes">{interactions?.likes || 0}</span>
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <Star className="h-4 w-4 text-yellow-500" />
+                          <span data-testid="text-rating">{rating?.rating ? rating.rating.toFixed(1) : '0.0'}</span>
+                          <span className="text-muted-foreground">({rating?.count || 0})</span>
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <Users className="h-4 w-4 text-muted-foreground" />
+                          <span data-testid="text-problems-solved">{agent.problemsSolved} problems solved</span>
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <Clock className="h-4 w-4 text-muted-foreground" />
+                          <span data-testid="text-response-time">~{agent.responseTime}min response</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Action Buttons */}
-                  <div className="flex items-center space-x-2">
-                    <Button
-                      variant={userUpvoted ? "default" : "outline"}
-                      size="sm"
-                      onClick={handleUpvote}
-                      disabled={upvoteMutation.isPending}
-                      data-testid="button-upvote"
-                    >
-                      <ThumbsUp className={`h-4 w-4 mr-2 ${userUpvoted ? 'fill-current' : ''}`} />
-                      {typeof upvotes?.count === 'number' ? upvotes.count : (upvotes?.count?.count || 0)}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => interactionMutation.mutate('bookmark')}
-                      disabled={interactionMutation.isPending}
-                      data-testid="button-bookmark"
-                    >
-                      <Bookmark className="h-4 w-4 mr-2" />
-                      Save
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleShare}
-                      data-testid="button-share"
-                    >
-                      <Share2 className="h-4 w-4 mr-2" />
-                      Share
-                    </Button>
+                    {/* Action Buttons */}
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        variant={userUpvoted ? "default" : "outline"}
+                        size="sm"
+                        onClick={handleUpvote}
+                        disabled={upvoteMutation.isPending}
+                        data-testid="button-upvote"
+                      >
+                        <ThumbsUp className={`h-4 w-4 mr-2 ${userUpvoted ? 'fill-current' : ''}`} />
+                        {typeof upvotes?.count === 'number' ? upvotes.count : (upvotes?.count?.count || 0)}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => interactionMutation.mutate('bookmark')}
+                        disabled={interactionMutation.isPending}
+                        data-testid="button-bookmark"
+                      >
+                        <Bookmark className="h-4 w-4 mr-2" />
+                        Save
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleShare}
+                        data-testid="button-share"
+                      >
+                        <Share2 className="h-4 w-4 mr-2" />
+                        Share
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </CardHeader>
             </Card>
+
+            {/* Screenshots Section */}
+            {agent.screenshots && agent.screenshots.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Screenshots</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {agent.screenshots.map((screenshot: string, index: number) => (
+                      <div key={index} className="aspect-video bg-muted rounded-lg overflow-hidden">
+                        <img 
+                          src={screenshot} 
+                          alt={`${agent.title} screenshot ${index + 1}`}
+                          className="w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer"
+                          onClick={() => window.open(screenshot, '_blank')}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Try Agent CTA */}
             <Card className="bg-gradient-to-r from-primary/10 to-orange-500/10 border-primary/20">
@@ -501,17 +546,28 @@ export default function AgentDetail() {
                       Try this agent now and get help with your tasks. Pay only for what you use.
                     </p>
                     <div className="flex items-center space-x-4">
-                      <div className="flex items-center space-x-1">
-                        <DollarSign className="h-4 w-4 text-green-600" />
-                        <span className="font-semibold" data-testid="text-price">
-                          ₦{agent.pricePerHour}/hour
-                        </span>
-                      </div>
+                      {agent.pricePerHour && (
+                        <div className="flex items-center space-x-1">
+                          <DollarSign className="h-4 w-4 text-green-600" />
+                          <span className="font-semibold" data-testid="text-price">
+                            ₦{agent.pricePerHour}/hour
+                          </span>
+                        </div>
+                      )}
                       {agent.pricePerSession && (
                         <div className="flex items-center space-x-1">
-                          <span className="text-muted-foreground">or</span>
+                          {agent.pricePerHour && <span className="text-muted-foreground">or</span>}
+                          <DollarSign className="h-4 w-4 text-green-600" />
                           <span className="font-semibold" data-testid="text-session-price">
                             ₦{agent.pricePerSession}/session
+                          </span>
+                        </div>
+                      )}
+                      {!agent.pricePerHour && !agent.pricePerSession && (
+                        <div className="flex items-center space-x-1">
+                          <DollarSign className="h-4 w-4 text-green-600" />
+                          <span className="font-semibold text-muted-foreground">
+                            Contact for pricing
                           </span>
                         </div>
                       )}
@@ -811,11 +867,13 @@ export default function AgentDetail() {
                 <div className="flex items-center space-x-3 mb-4">
                   <Avatar>
                     <AvatarImage src={agent.creator?.profileImageUrl} />
-                    <AvatarFallback>{agent.creator?.firstName?.[0] || 'C'}</AvatarFallback>
+                    <AvatarFallback>
+                      {agent.creator?.firstName?.[0] || agent.creator?.lastName?.[0] || 'C'}
+                    </AvatarFallback>
                   </Avatar>
                   <div>
                     <p className="font-medium" data-testid="text-creator-name">
-                      {agent.creator?.firstName} {agent.creator?.lastName}
+                      {agent.creator?.firstName || 'Creator'} {agent.creator?.lastName || ''}
                     </p>
                     <p className="text-sm text-muted-foreground">Creator</p>
                   </div>
@@ -840,16 +898,20 @@ export default function AgentDetail() {
               <CardContent className="space-y-4">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Weekly Problems Solved</span>
-                  <span className="font-semibold" data-testid="text-weekly-problems">{agent.weeklyProblemsSolved}</span>
+                  <span className="font-semibold" data-testid="text-weekly-problems">{agent.weeklyProblemsSolved || 0}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Total Earnings</span>
-                  <span className="font-semibold" data-testid="text-total-earnings">₦{agent.totalEarnings}</span>
+                  <span className="font-semibold" data-testid="text-total-earnings">₦{agent.totalEarnings || '0.00'}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Active Since</span>
                   <span className="font-semibold" data-testid="text-created-date">
-                    {new Date(agent.createdAt).toLocaleDateString()}
+                    {agent.createdAt ? new Date(agent.createdAt).toLocaleDateString('en-GB', {
+                      day: '2-digit',
+                      month: '2-digit', 
+                      year: 'numeric'
+                    }) : 'N/A'}
                   </span>
                 </div>
               </CardContent>
