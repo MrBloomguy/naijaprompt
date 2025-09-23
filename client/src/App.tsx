@@ -18,6 +18,15 @@ import Referrals from "@/pages/referrals";
 import WalletPage from "@/pages/wallet";
 import NotificationsPage from "@/pages/notifications";
 import Chat from "@/pages/chat";
+import Support from "@/pages/support";
+import HelpCenter from "@/pages/help-center";
+import Contact from "@/pages/contact";
+import Community from "@/pages/community";
+import ApiDocs from "@/pages/api-docs";
+import TermsOfService from "@/pages/terms-of-service";
+import PrivacyPolicy from "@/pages/privacy-policy";
+import CookiePolicy from "@/pages/cookie-policy";
+import GDPR from "@/pages/gdpr";
 import { lazy } from "react";
 
 function Router() {
@@ -28,6 +37,21 @@ function Router() {
       {/* Routes available to everyone */}
       <Route path="/discover" component={Discover} />
       <Route path="/agent/:id" component={AgentDetail} />
+      
+      {/* Support and Legal Pages */}
+      <Route path="/support" component={Support} />
+      <Route path="/help" component={HelpCenter} />
+      <Route path="/help-center" component={HelpCenter} />
+      <Route path="/contact" component={Contact} />
+      <Route path="/community" component={Community} />
+      <Route path="/api-docs" component={ApiDocs} />
+      <Route path="/terms" component={TermsOfService} />
+      <Route path="/terms-of-service" component={TermsOfService} />
+      <Route path="/privacy" component={PrivacyPolicy} />
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
+      <Route path="/cookies" component={CookiePolicy} />
+      <Route path="/cookie-policy" component={CookiePolicy} />
+      <Route path="/gdpr" component={GDPR} />
 
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
