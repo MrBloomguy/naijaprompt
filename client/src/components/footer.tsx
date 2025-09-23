@@ -10,8 +10,8 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <div className="flex items-center space-x-2 mb-4">
-              <img src="/logo.svg" alt="AgentHub" className="w-8 h-8" />
-              <span className="text-xl font-bold text-foreground">AgentHub</span>
+              <img src="/logo.svg" alt="NaijaPrompt" className="w-8 h-8" />
+              <span className="text-xl font-bold text-foreground">NaijaPrompt</span>
               <Badge className="text-xs bg-green-100 text-green-800 border-green-200">NG</Badge>
             </div>
             <p className="text-muted-foreground text-sm mb-4" data-testid="footer-description">
@@ -121,7 +121,7 @@ export default function Footer() {
         {/* Bottom Section */}
         <div className="border-t border-border mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-sm text-muted-foreground" data-testid="footer-copyright">
-            © 2024 AgentHub Nigeria. All rights reserved.
+            © 2024 NaijaPrompt Nigeria. All rights reserved.
           </p>
           <div className="flex items-center space-x-4 mt-4 md:mt-0">
             <span className="text-sm text-muted-foreground" data-testid="footer-powered-by">
