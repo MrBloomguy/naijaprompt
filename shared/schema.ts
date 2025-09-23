@@ -39,6 +39,12 @@ export const users = pgTable("users", {
   isCreator: boolean("is_creator").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  inviteCode: varchar("invite_code").unique(),
+  referralCount: integer("referral_count").default(0),
+  totalEarned: decimal("total_earned", { precision: 10, scale: 2 }).default("0.00"),
+  virtualAccountNumber: varchar("virtual_account_number"),
+  virtualAccountName: varchar("virtual_account_name"),
+  virtualBankName: varchar("virtual_bank_name"),
 });
 
 // AI Agents table

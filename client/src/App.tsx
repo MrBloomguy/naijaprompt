@@ -28,7 +28,7 @@ function Router() {
       {/* Routes available to everyone */}
       <Route path="/discover" component={Discover} />
       <Route path="/agent/:id" component={AgentDetail} />
-      
+
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
@@ -46,6 +46,7 @@ function Router() {
           <Route path="/chat/:agentId" component={Chat} />
           <Route path="/analytics" component={lazy(() => import("@/pages/analytics"))} />
           <Route path="/leaderboard" component={lazy(() => import("@/pages/leaderboard"))} />
+          <Route path="/payment/success" component={lazy(() => import("./pages/payment-success"))} />
         </>
       )}
       <Route component={NotFound} />

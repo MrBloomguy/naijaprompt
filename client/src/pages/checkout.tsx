@@ -115,23 +115,58 @@ export default function Checkout() {
         });
         return;
       }
+
+      // Process payment with wallet balance
+      setIsProcessing(true);
+      try {
+        await createSessionMutation.mutateAsync({
+          agentId: agent.id,
+          duration: agent.pricePerSession ? null : parseInt(sessionDuration) * 60,
+          cost: cost.toFixed(2),
+          paymentStatus: "paid",
+        });
+      } catch (error) {
+        console.error("Payment failed:", error);
+      } finally {
+        setIsProcessing(false);
+      }
+      return;
     }
 
-    setIsProcessing(true);
+    if (paymentMethod === "flutterwave") {
+      setIsProcessing(true);
+      try {
+        const response = await fetch("/api/payment/initialize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            amount: cost.toFixed(2),
+            agentId: agent.id,
+            sessionDuration: agent.pricePerSession ? null : parseInt(sessionDuration) * 60,
+          }),
+        });
 
-    try {
-      // For now, we'll create a session directly
-      // In a real implementation, this would integrate with payment processors
-      await createSessionMutation.mutateAsync({
-        agentId: agent.id,
-        duration: agent.pricePerSession ? null : parseInt(sessionDuration) * 60, // minutes
-        cost: cost.toFixed(2),
-        paymentStatus: "paid",
-      });
-    } catch (error) {
-      console.error("Payment failed:", error);
-    } finally {
-      setIsProcessing(false);
+        if (!response.ok) throw new Error("Failed to initialize payment");
+
+        const paymentData = await response.json();
+        
+        if (paymentData.status === 'success') {
+          // Redirect to Flutterwave payment page
+          window.location.href = paymentData.data.link;
+        } else {
+          throw new Error("Payment initialization failed");
+        }
+      } catch (error) {
+        console.error("Payment initialization failed:", error);
+        toast({
+          title: "Payment Error",
+          description: "Failed to initialize payment. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsProcessing(false);
+      }
     }
   };
 
@@ -341,15 +376,15 @@ export default function Checkout() {
                     )}
                   </div>
 
-                  <div className="flex items-center space-x-3 p-3 border border-border rounded-lg opacity-50">
-                    <RadioGroupItem value="card" id="card" disabled />
+                  <div className="flex items-center space-x-3 p-3 border border-border rounded-lg">
+                    <RadioGroupItem value="flutterwave" id="flutterwave" />
                     <div className="flex items-center space-x-2 flex-1">
-                      <CreditCard className="h-5 w-5 text-muted-foreground" />
+                      <CreditCard className="h-5 w-5 text-primary" />
                       <div className="flex-1">
-                        <Label htmlFor="card" className="text-sm font-medium text-muted-foreground">
+                        <Label htmlFor="flutterwave" className="text-sm font-medium">
                           Credit/Debit Card
                         </Label>
-                        <p className="text-xs text-muted-foreground">Coming soon</p>
+                        <p className="text-xs text-muted-foreground">Pay securely with Flutterwave</p>
                       </div>
                     </div>
                   </div>
@@ -385,6 +420,8 @@ export default function Checkout() {
               >
                 {isProcessing || createSessionMutation.isPending ? (
                   "Processing..."
+                ) : paymentMethod === "flutterwave" ? (
+                  `Pay with Flutterwave - ₦${cost.toFixed(2)}`
                 ) : (
                   `Complete Payment - ₦${cost.toFixed(2)}`
                 )}

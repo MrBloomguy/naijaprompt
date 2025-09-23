@@ -52,7 +52,7 @@ export default function Discover() {
     const search = params.get('search');
     const category = params.get('category');
     const sort = params.get('sort');
-    
+
     if (search) setSearchQuery(search);
     if (category) setSelectedCategory(category);
     if (sort) setSortBy(sort);
@@ -81,7 +81,7 @@ export default function Discover() {
     if (searchQuery) params.set('search', searchQuery);
     if (selectedCategory) params.set('category', selectedCategory);
     if (sortBy !== 'newest') params.set('sort', sortBy);
-    
+
     const newUrl = `/discover${params.toString() ? '?' + params.toString() : ''}`;
     setLocation(newUrl);
     refetch();
@@ -123,7 +123,7 @@ export default function Discover() {
                 className="pl-10"
                 data-testid="input-search"
               />
-              
+
               {/* Real-time Search Suggestions */}
               {searchQuery && (
                 <div className="absolute top-full left-0 right-0 bg-card border border-border rounded-md shadow-lg z-50 mt-1">
@@ -144,7 +144,7 @@ export default function Discover() {
                 </div>
               )}
             </div>
-            
+
             {/* Quick Search Tags */}
             <div className="flex gap-2">
               {["#business", "#lagos", "#yoruba", "#affordable"].map((tag) => (
@@ -177,7 +177,7 @@ export default function Discover() {
           {showFilters && (
             <div className="bg-card border border-border rounded-lg p-6 mb-6" data-testid="filters-panel">
               <h3 className="text-lg font-semibold mb-4">Advanced Search Filters</h3>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div>
                   <label className="text-sm font-medium text-foreground mb-2 block">Category</label>
@@ -317,36 +317,6 @@ export default function Discover() {
                 </Button>
               </div>
             </div>
-
-              {hasActiveFilters && (
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground">Active filters:</span>
-                  {searchQuery && (
-                    <Badge variant="secondary" data-testid="badge-search-filter">
-                      Search: {searchQuery}
-                    </Badge>
-                  )}
-                  {selectedCategory && (
-                    <Badge variant="secondary" data-testid="badge-category-filter">
-                      Category: {categories.find(c => c.value === selectedCategory)?.label}
-                    </Badge>
-                  )}
-                  {sortBy !== 'newest' && (
-                    <Badge variant="secondary" data-testid="badge-sort-filter">
-                      Sort: {sortOptions.find(o => o.value === sortBy)?.label}
-                    </Badge>
-                  )}
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    onClick={clearFilters}
-                    data-testid="button-clear-filters"
-                  >
-                    Clear all
-                  </Button>
-                </div>
-              )}
-            </div>
           )}
 
           {/* Category Pills */}
@@ -414,7 +384,7 @@ export default function Discover() {
               <div className="text-6xl mb-4">🤖</div>
               <h3 className="text-xl font-semibold text-foreground mb-2">No agents found</h3>
               <p className="text-muted-foreground mb-6">
-                {hasActiveFilters 
+                {hasActiveFilters
                   ? "Try adjusting your search or filters to find what you're looking for."
                   : "There are no agents available at the moment."
                 }

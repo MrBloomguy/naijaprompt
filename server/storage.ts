@@ -120,6 +120,42 @@ export interface IStorage {
   getUserUpvoted(userId: string, agentId: string): Promise<boolean>;
   getChatMessages(userId: string, agentId: string): Promise<any[]>;
   sendChatMessage(userId: string, agentId: string, message: string): Promise<any>;
+
+  // Payment Methods
+  createPaymentRecord(paymentData: {
+    userId: string;
+    agentId?: string;
+    amount: string;
+    currency: string;
+    txRef: string;
+    status: 'pending' | 'completed' | 'failed';
+    sessionDuration?: number | null;
+  }): Promise<WalletTransaction>;
+  updatePaymentStatus(txRef: string, status: 'pending' | 'completed' | 'failed'): Promise<void>;
+  getPaymentByTxRef(txRef: string): Promise<WalletTransaction | undefined>;
+
+  // Virtual Account Methods
+  storeVirtualAccount(accountData: {
+    userId: string;
+    accountNumber: string;
+    accountName: string;
+    bankName: string;
+    reference: string;
+  }): Promise<void>;
+  getUserVirtualAccount(userId: string): Promise<{
+    accountNumber: string | null;
+    accountName: string | null;
+    bankName: string | null;
+  } | undefined>;
+
+  // Agent Session Payment Status
+  createAgentSession(sessionData: {
+    userId: string;
+    agentId: string;
+    duration?: number | null;
+    cost: string;
+    paymentStatus: string;
+  }): Promise<AgentSession>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -382,7 +418,7 @@ export class DatabaseStorage implements IStorage {
         'standard': { min: 2000, max: 5000 },
         'premium': { min: 5000, max: 999999 },
       };
-      
+
       const range = priceRanges[filters.priceRange as keyof typeof priceRanges];
       if (range) {
         conditions.push(
@@ -945,6 +981,105 @@ export class DatabaseStorage implements IStorage {
   async sendChatMessage(userId: string, agentId: string, message: string): Promise<any> {
     // Mock implementation - would need chat messages table
     return { id: Date.now().toString(), userId, agentId, message, createdAt: new Date() };
+  }
+
+  // Payment Methods
+  async createPaymentRecord(paymentData: {
+    userId: string;
+    agentId?: string;
+    amount: string;
+    currency: string;
+    txRef: string;
+    status: 'pending' | 'completed' | 'failed';
+    sessionDuration?: number | null;
+  }) {
+    const [payment] = await db
+      .insert(walletTransactions)
+      .values({
+        userId: paymentData.userId,
+        type: 'payment',
+        amount: paymentData.amount,
+        status: paymentData.status,
+        description: paymentData.agentId ? 'Agent session payment' : 'Wallet deposit',
+        reference: paymentData.txRef,
+      })
+      .returning();
+
+    return payment;
+  }
+
+  async updatePaymentStatus(txRef: string, status: 'pending' | 'completed' | 'failed') {
+    await db
+      .update(walletTransactions)
+      .set({ status })
+      .where(eq(walletTransactions.reference, txRef));
+  }
+
+  async getPaymentByTxRef(txRef: string) {
+    const [payment] = await db
+      .select()
+      .from(walletTransactions)
+      .where(eq(walletTransactions.reference, txRef))
+      .limit(1);
+
+    return payment;
+  }
+
+  // Virtual Account Methods
+  async storeVirtualAccount(accountData: {
+    userId: string;
+    accountNumber: string;
+    accountName: string;
+    bankName: string;
+    reference: string;
+  }) {
+    // For now, we'll store this in a simple way
+    // In production, you might want a dedicated virtual_accounts table
+    await db
+      .update(users)
+      .set({
+        // Store as JSON in a metadata field or create dedicated columns
+        virtualAccountNumber: accountData.accountNumber,
+        virtualAccountName: accountData.accountName,
+        virtualBankName: accountData.bankName,
+      })
+      .where(eq(users.id, accountData.userId));
+  }
+
+  async getUserVirtualAccount(userId: string) {
+    const [user] = await db
+      .select({
+        accountNumber: users.virtualAccountNumber,
+        accountName: users.virtualAccountName,
+        bankName: users.virtualBankName,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    return user;
+  }
+
+  // Agent Session Payment Status
+  async createAgentSession(sessionData: {
+    userId: string;
+    agentId: string;
+    duration?: number | null;
+    cost: string;
+    paymentStatus: string;
+  }) {
+    const [session] = await db
+      .insert(agentSessions)
+      .values({
+        userId: sessionData.userId,
+        agentId: sessionData.agentId,
+        duration: sessionData.duration,
+        cost: sessionData.cost,
+        status: 'active', // Assuming 'active' is the default status for a new session
+      })
+      .returning();
+
+    return session;
   }
 }
 

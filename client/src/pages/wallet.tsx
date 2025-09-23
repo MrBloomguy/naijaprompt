@@ -25,6 +25,7 @@ export default function WalletPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [depositAmount, setDepositAmount] = useState("");
+  const [depositMethod, setDepositMethod] = useState("flutterwave");
 
   const { data: transactions, isLoading } = useQuery({
     queryKey: ["/api/wallet/transactions"],
@@ -32,28 +33,50 @@ export default function WalletPage() {
   });
 
   const depositMutation = useMutation({
-    mutationFn: async (amount: string) => {
-      const response = await fetch("/api/wallet/deposit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ 
-          amount,
-          reference: `DEP_${Date.now()}`
-        }),
-      });
-      
-      if (!response.ok) throw new Error("Failed to process deposit");
-      return response.json();
+    mutationFn: async (data: { amount: string; method: string }) => {
+      if (data.method === 'flutterwave') {
+        const response = await fetch("/api/payment/initialize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            amount: data.amount,
+            agentId: null, // No agent for wallet deposits
+          }),
+        });
+        
+        if (!response.ok) throw new Error("Failed to initialize payment");
+        
+        const paymentData = await response.json();
+        if (paymentData.status === 'success') {
+          window.location.href = paymentData.data.link;
+        }
+        return paymentData;
+      } else {
+        const response = await fetch("/api/wallet/deposit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ 
+            amount: data.amount,
+            reference: `DEP_${Date.now()}`
+          }),
+        });
+        
+        if (!response.ok) throw new Error("Failed to process deposit");
+        return response.json();
+      }
     },
-    onSuccess: () => {
-      toast({
-        title: "Success",
-        description: "Deposit processed successfully",
-      });
-      setDepositAmount("");
-      queryClient.invalidateQueries({ queryKey: ["/api/wallet/transactions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    onSuccess: (data, variables) => {
+      if (variables.method !== 'flutterwave') {
+        toast({
+          title: "Success",
+          description: "Deposit processed successfully",
+        });
+        setDepositAmount("");
+        queryClient.invalidateQueries({ queryKey: ["/api/wallet/transactions"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      }
     },
     onError: () => {
       toast({
@@ -74,7 +97,7 @@ export default function WalletPage() {
       });
       return;
     }
-    depositMutation.mutate(depositAmount);
+    depositMutation.mutate({ amount: depositAmount, method: depositMethod });
   };
 
   const getTransactionIcon = (type: string) => {
@@ -130,8 +153,8 @@ export default function WalletPage() {
             <div className="text-4xl font-bold text-primary mb-4">
               ₦{user?.balance || "0"}
             </div>
-            <div className="flex gap-4">
-              <div className="flex-1">
+            <div className="space-y-4">
+              <div>
                 <Label htmlFor="deposit-amount">Deposit Amount</Label>
                 <Input
                   id="deposit-amount"
@@ -142,16 +165,36 @@ export default function WalletPage() {
                   className="mt-1"
                 />
               </div>
-              <div className="flex items-end">
-                <Button 
-                  onClick={handleDeposit}
-                  disabled={depositMutation.isPending}
-                  className="gap-2"
-                >
-                  <Plus className="h-4 w-4" />
-                  {depositMutation.isPending ? "Processing..." : "Deposit"}
-                </Button>
+              
+              <div>
+                <Label className="text-sm font-medium">Payment Method</Label>
+                <div className="grid grid-cols-1 gap-2 mt-2">
+                  <label className="flex items-center space-x-2 p-3 border border-border rounded-lg cursor-pointer hover:bg-muted/50">
+                    <input
+                      type="radio"
+                      name="depositMethod"
+                      value="flutterwave"
+                      checked={depositMethod === "flutterwave"}
+                      onChange={(e) => setDepositMethod(e.target.value)}
+                      className="text-primary"
+                    />
+                    <CreditCard className="h-4 w-4 text-primary" />
+                    <div className="flex-1">
+                      <span className="text-sm font-medium">Card Payment</span>
+                      <p className="text-xs text-muted-foreground">Pay with debit/credit card via Flutterwave</p>
+                    </div>
+                  </label>
+                </div>
               </div>
+              
+              <Button 
+                onClick={handleDeposit}
+                disabled={depositMutation.isPending}
+                className="w-full gap-2"
+              >
+                <Plus className="h-4 w-4" />
+                {depositMutation.isPending ? "Processing..." : `Deposit ₦${depositAmount || '0'}`}
+              </Button>
             </div>
           </CardContent>
         </Card>

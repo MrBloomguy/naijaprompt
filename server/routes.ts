@@ -6,6 +6,7 @@ import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema } 
 import { upload, processImage, getFileUrl } from "./upload";
 import { sendNotificationToUser } from "./websocket";
 import { analyticsService } from "./analytics";
+import { flutterwaveService } from "./flutterwave";
 import path from "path";
 import { z } from "zod";
 
@@ -571,6 +572,172 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching search suggestions:", error);
       res.status(500).json({ message: "Failed to fetch suggestions" });
+    }
+  });
+
+  // Flutterwave Payment Routes
+  app.post('/api/payment/initialize', isAuthenticated, async (req: any, res) => {
+    try {
+      const { amount, agentId, sessionDuration } = req.body;
+      const user = await storage.getUser(req.user.claims.sub);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const txRef = `NP_${Date.now()}_${req.user.claims.sub}`;
+      
+      const paymentData = {
+        amount: parseFloat(amount),
+        currency: 'NGN',
+        email: user.email,
+        phone_number: user.phoneNumber || '',
+        name: `${user.firstName} ${user.lastName}`,
+        tx_ref: txRef,
+        callback_url: `${process.env.BASE_URL || 'http://localhost:5000'}/api/payment/callback`,
+        return_url: `${process.env.BASE_URL || 'http://localhost:3000'}/payment/success`,
+      };
+
+      const response = await flutterwaveService.initializePayment(paymentData);
+      
+      // Store payment record
+      await storage.createPaymentRecord({
+        userId: req.user.claims.sub,
+        agentId,
+        amount: amount,
+        currency: 'NGN',
+        txRef,
+        status: 'pending',
+        sessionDuration: sessionDuration || null,
+      });
+
+      res.json(response);
+    } catch (error) {
+      console.error("Payment initialization error:", error);
+      res.status(500).json({ message: "Failed to initialize payment" });
+    }
+  });
+
+  app.post('/api/payment/callback', async (req, res) => {
+    try {
+      const { transaction_id, tx_ref, status } = req.body;
+
+      if (status === 'successful') {
+        // Verify payment
+        const verification = await flutterwaveService.verifyPayment(transaction_id);
+        
+        if (verification.status === 'success' && verification.data.status === 'successful') {
+          // Update payment record
+          await storage.updatePaymentStatus(tx_ref, 'completed');
+          
+          // Add funds to user wallet
+          const paymentRecord = await storage.getPaymentByTxRef(tx_ref);
+          if (paymentRecord) {
+            await storage.addWalletTransaction({
+              userId: paymentRecord.userId,
+              type: 'deposit',
+              amount: paymentRecord.amount,
+              status: 'completed',
+              description: 'Flutterwave deposit',
+              reference: tx_ref,
+            });
+
+            // Create agent session if applicable
+            if (paymentRecord.agentId) {
+              await storage.createAgentSession({
+                userId: paymentRecord.userId,
+                agentId: paymentRecord.agentId,
+                duration: paymentRecord.sessionDuration,
+                cost: paymentRecord.amount,
+                paymentStatus: 'paid',
+              });
+            }
+          }
+        }
+      } else {
+        await storage.updatePaymentStatus(tx_ref, 'failed');
+      }
+
+      res.status(200).json({ message: 'Callback processed' });
+    } catch (error) {
+      console.error("Payment callback error:", error);
+      res.status(500).json({ message: "Failed to process callback" });
+    }
+  });
+
+  app.post('/api/payment/verify/:txRef', isAuthenticated, async (req: any, res) => {
+    try {
+      const { txRef } = req.params;
+      const paymentRecord = await storage.getPaymentByTxRef(txRef);
+      
+      if (!paymentRecord || paymentRecord.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Payment not found" });
+      }
+
+      if (paymentRecord.status === 'completed') {
+        return res.json({ status: 'completed', payment: paymentRecord });
+      }
+
+      // Get transaction ID from payment record for verification
+      const verification = await flutterwaveService.verifyPayment(paymentRecord.transactionId);
+      
+      if (verification.status === 'success') {
+        await storage.updatePaymentStatus(txRef, 'completed');
+        res.json({ status: 'completed', payment: paymentRecord });
+      } else {
+        res.json({ status: paymentRecord.status, payment: paymentRecord });
+      }
+    } catch (error) {
+      console.error("Payment verification error:", error);
+      res.status(500).json({ message: "Failed to verify payment" });
+    }
+  });
+
+  // Virtual Account Management
+  app.post('/api/wallet/create-virtual-account', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const virtualAccountData = {
+        email: user.email,
+        is_permanent: true,
+        tx_ref: `VA_${Date.now()}_${req.user.claims.sub}`,
+        firstname: user.firstName,
+        lastname: user.lastName,
+        narration: `${user.firstName} ${user.lastName} - NaijaPrompt Wallet`,
+      };
+
+      const response = await flutterwaveService.createVirtualAccount(virtualAccountData);
+      
+      if (response.status === 'success') {
+        // Store virtual account details
+        await storage.storeVirtualAccount({
+          userId: req.user.claims.sub,
+          accountNumber: response.data.account_number,
+          accountName: response.data.account_name,
+          bankName: response.data.bank_name,
+          reference: virtualAccountData.tx_ref,
+        });
+      }
+
+      res.json(response);
+    } catch (error) {
+      console.error("Virtual account creation error:", error);
+      res.status(500).json({ message: "Failed to create virtual account" });
+    }
+  });
+
+  app.get('/api/wallet/virtual-account', isAuthenticated, async (req: any, res) => {
+    try {
+      const virtualAccount = await storage.getUserVirtualAccount(req.user.claims.sub);
+      res.json(virtualAccount);
+    } catch (error) {
+      console.error("Error fetching virtual account:", error);
+      res.status(500).json({ message: "Failed to fetch virtual account" });
     }
   });
 
