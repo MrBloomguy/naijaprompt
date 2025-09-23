@@ -156,6 +156,9 @@ export interface IStorage {
     cost: string;
     paymentStatus: string;
   }): Promise<AgentSession>;
+
+  // Mock agent removal
+  removeMockAgents(): Promise<{ message: string }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -220,106 +223,118 @@ export class DatabaseStorage implements IStorage {
     return agent;
   }
 
-  async getAgents(filters: {
+  async getAgents(options: {
     category?: string;
     featured?: boolean;
     search?: string;
     limit?: number;
     offset?: number;
     sortBy?: 'newest' | 'rating' | 'problems_solved' | 'popular';
-    priceRange?: string;
-    minRating?: number;
-    isPremium?: boolean;
-    responseTime?: number;
-  } = {}): Promise<Agent[]> {
-    let query = db.select().from(agents).where(eq(agents.isActive, true));
+  } = {}) {
+    try {
+      let query = db
+        .select({
+          id: agents.id,
+          title: agents.title,
+          description: agents.description,
+          category: agents.category,
+          pricePerHour: agents.pricePerHour,
+          pricePerSession: agents.pricePerSession,
+          imageUrl: agents.imageUrl,
+          agentUrl: agents.agentUrl,
+          isActive: agents.isActive,
+          isFeatured: agents.isFeatured,
+          createdAt: agents.createdAt,
+          creatorId: agents.creatorId,
+          problemsSolved: agents.problemsSolved,
+          weeklyProblemsSolved: agents.weeklyProblemsSolved,
+          responseTime: agents.responseTime,
+          creator: {
+            id: users.id,
+            firstName: users.firstName,
+            lastName: users.lastName,
+            profileImageUrl: users.profileImageUrl,
+          },
+        })
+        .from(agents)
+        .leftJoin(users, eq(agents.creatorId, users.id));
 
-    const conditions = [];
+      // Add filters
+      const conditions = [];
 
-    if (filters.category) {
-      conditions.push(eq(agents.category, filters.category));
-    }
+      if (options.category) {
+        conditions.push(eq(agents.category, options.category));
+      }
 
-    if (filters.featured) {
-      conditions.push(eq(agents.isFeatured, true));
-    }
+      if (options.featured !== undefined) {
+        conditions.push(eq(agents.isFeatured, options.featured));
+      }
 
-    if (filters.search) {
-      conditions.push(
-        or(
-          ilike(agents.title, `%${filters.search}%`),
-          ilike(agents.description, `%${filters.search}%`)
-        )
-      );
-    }
-
-    if (filters.priceRange) {
-      const priceRanges = {
-        'free': { min: 0, max: 0 },
-        'budget': { min: 500, max: 2000 },
-        'standard': { min: 2000, max: 5000 },
-        'premium': { min: 5000, max: 999999 },
-      };
-
-      const range = priceRanges[filters.priceRange as keyof typeof priceRanges];
-      if (range) {
+      if (options.search) {
+        const searchTerm = `%${options.search.toLowerCase()}%`;
         conditions.push(
           or(
-            sql`${agents.pricePerHour}::decimal between ${range.min} and ${range.max}`,
-            sql`${agents.pricePerSession}::decimal between ${range.min} and ${range.max}`
+            sql`LOWER(${agents.title}) LIKE ${searchTerm}`,
+            sql`LOWER(${agents.description}) LIKE ${searchTerm}`,
+            sql`LOWER(${agents.category}) LIKE ${searchTerm}`
           )
         );
       }
-    }
 
-    if (filters.isPremium !== undefined) {
-      conditions.push(eq(agents.isPremium, filters.isPremium));
-    }
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions));
+      }
 
-    if (filters.responseTime && filters.responseTime > 0) {
-      conditions.push(sql`${agents.responseTime} <= ${filters.responseTime}`);
-    }
+      // Add sorting
+      switch (options.sortBy) {
+        case 'rating':
+          query = query.orderBy(desc(agents.problemsSolved));
+          break;
+        case 'problems_solved':
+          query = query.orderBy(desc(agents.problemsSolved));
+          break;
+        case 'popular':
+          query = query.orderBy(desc(agents.weeklyProblemsSolved));
+          break;
+        case 'newest':
+        default:
+          query = query.orderBy(desc(agents.createdAt));
+          break;
+      }
 
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions));
-    }
+      // Add pagination
+      if (options.limit) {
+        query = query.limit(options.limit);
+      }
 
-    // Apply sorting
-    switch (filters.sortBy) {
-      case 'newest':
-        query = query.orderBy(desc(agents.createdAt));
-        break;
-      case 'rating':
-        // Join with reviews to get rating, then order
-        query = db.select({
-          ...agents,
-          _avgRating: sql<number>`AVG(${agentReviews.rating})`,
-          _reviewCount: count(agentReviews.id)
-        })
-        .from(agents)
-        .leftJoin(agentReviews, eq(agents.id, agentReviews.agentId))
-        .groupBy(agents.id)
-        .orderBy(desc('_avgRating'));
-        break;
-      case 'problems_solved':
-        query = query.orderBy(desc(agents.weeklyProblemsSolved));
-        break;
-      case 'popular':
-        query = query.orderBy(desc(agents.problemsSolved));
-        break;
-      default:
-        query = query.orderBy(desc(agents.createdAt));
-    }
+      if (options.offset) {
+        query = query.offset(options.offset);
+      }
 
-    if (filters.limit) {
-      query = query.limit(filters.limit);
-    }
+      const result = await query;
 
-    if (filters.offset) {
-      query = query.offset(filters.offset);
+      return result.map(row => ({
+        id: row.id,
+        title: row.title,
+        description: row.description,
+        category: row.category,
+        pricePerHour: row.pricePerHour,
+        pricePerSession: row.pricePerSession,
+        imageUrl: row.imageUrl,
+        agentUrl: row.agentUrl,
+        isActive: row.isActive,
+        isFeatured: row.isFeatured,
+        createdAt: row.createdAt,
+        creatorId: row.creatorId,
+        problemsSolved: row.problemsSolved,
+        weeklyProblemsSolved: row.weeklyProblemsSolved,
+        responseTime: row.responseTime,
+        creator: row.creator,
+      }));
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+      return [];
     }
-
-    return await query;
   }
 
   async updateAgent(id: string, updates: Partial<InsertAgent>): Promise<Agent> {
@@ -441,12 +456,36 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getTopAgentsByProblemsSolved(limit: number = 10): Promise<Agent[]> {
-    return await db
-      .select()
-      .from(agents)
-      .where(eq(agents.isActive, true))
-      .orderBy(desc(agents.weeklyProblemsSolved))
-      .limit(limit);
+    try {
+      const result = await db
+        .select({
+          id: agents.id,
+          title: agents.title,
+          description: agents.description,
+          category: agents.category,
+          pricePerHour: agents.pricePerHour,
+          pricePerSession: agents.pricePerSession,
+          problemsSolved: agents.problemsSolved,
+          weeklyProblemsSolved: agents.weeklyProblemsSolved,
+          responseTime: agents.responseTime,
+          creator: {
+            id: users.id,
+            firstName: users.firstName,
+            lastName: users.lastName,
+            profileImageUrl: users.profileImageUrl,
+          },
+        })
+        .from(agents)
+        .leftJoin(users, eq(agents.creatorId, users.id))
+        .where(eq(agents.isActive, true))
+        .orderBy(desc(agents.problemsSolved))
+        .limit(limit);
+
+      return result;
+    } catch (error) {
+      console.error("Error fetching top agents:", error);
+      return [];
+    }
   }
 
   async processReferral(referrerCode: string, newUserId: string): Promise<void> {
@@ -919,6 +958,27 @@ export class DatabaseStorage implements IStorage {
       .returning();
 
     return session;
+  }
+
+  async removeMockAgents(): Promise<{ message: string }> {
+    try {
+      // Remove agents with mock IDs or creators
+      await db
+        .delete(agents)
+        .where(
+          or(
+            sql`${agents.id} LIKE 'mock-%'`,
+            sql`${agents.creatorId} LIKE 'mock-%'`,
+            sql`${agents.title} IN ('Lagos Business Assistant', 'Naija Recipe Chef', 'Investment Advisor NG', 'Study Buddy NG', 'Fitness Coach Naija', 'Legal Advisor Nigeria', 'Tech Support NG')`
+          )
+        );
+
+      console.log("Mock agents removed successfully");
+      return { message: "Mock agents removed successfully" };
+    } catch (error) {
+      console.error("Error removing mock agents:", error);
+      throw error;
+    }
   }
 }
 
