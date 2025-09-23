@@ -135,9 +135,13 @@ export default function Navbar() {
                           </div>
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <Settings className="mr-2 h-4 w-4" />
-                        <span data-testid="menu-settings">Settings</span>
+                      <DropdownMenuItem asChild>
+                        <Link href="/settings">
+                          <div className="flex items-center cursor-pointer w-full" data-testid="menu-settings">
+                            <Settings className="mr-2 h-4 w-4" />
+                            <span>Settings</span>
+                          </div>
+                        </Link>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => window.location.href = "/api/logout"}>
