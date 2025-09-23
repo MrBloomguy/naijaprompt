@@ -67,6 +67,7 @@ function Router() {
           <Route path="/checkout/:agentId" component={Checkout} />
           <Route path="/referrals" component={Referrals} />
           <Route path="/wallet" component={WalletPage} />
+          <Route path="/notifications" component={NotificationsPage} />
           <Route path="/settings" component={Settings} />
           <Route path="/chat/:agentId" component={Chat} />
           <Route path="/analytics" component={lazy(() => import("@/pages/analytics"))} />
