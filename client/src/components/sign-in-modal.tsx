@@ -33,7 +33,7 @@ export default function SignInModal({ open, onOpenChange }: SignInModalProps) {
             </div>
           </div>
           <DialogTitle className="text-2xl font-bold" data-testid="signin-modal-title">
-            Welcome to AgentHub
+            Welcome to NaijaPrompt
           </DialogTitle>
           <DialogDescription className="text-muted-foreground" data-testid="signin-modal-description">
             Sign in to discover, hire, and monetize AI solutions built for Africa.
