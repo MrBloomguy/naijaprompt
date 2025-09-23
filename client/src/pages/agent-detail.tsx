@@ -408,6 +408,17 @@ export default function AgentDetail() {
             {/* Agent Header */}
             <Card>
               <CardHeader>
+                {/* Agent Cover Image */}
+                {agent.imageUrl && (
+                  <div className="w-full h-48 mb-6 rounded-lg overflow-hidden">
+                    <img 
+                      src={agent.imageUrl} 
+                      alt={`${agent.title} cover`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-2 mb-2">
