@@ -36,7 +36,8 @@ export class FlutterwaveService {
         },
       };
 
-      const response = await flw.StandardSubaccount.create(payload);
+      // Use the correct method for payment initialization
+      const response = await flw.StandardSubaccount.initiate(payload);
       return response;
     } catch (error) {
       console.error('Flutterwave initialization error:', error);

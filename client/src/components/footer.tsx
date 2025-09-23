@@ -41,24 +41,18 @@ export default function Footer() {
             <h3 className="font-semibold text-foreground mb-4">Platform</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link href="/discover">
-                  <a className="hover:text-primary transition-colors" data-testid="footer-discover">
-                    Discover Agents
-                  </a>
+                <Link href="/discover" className="hover:text-primary transition-colors" data-testid="footer-discover">
+                  Discover Agents
                 </Link>
               </li>
               <li>
-                <Link href="/solver-meter">
-                  <a className="hover:text-primary transition-colors" data-testid="footer-solver-meter">
-                    Solver Meter
-                  </a>
+                <Link href="/solver-meter" className="hover:text-primary transition-colors" data-testid="footer-solver-meter">
+                  Solver Meter
                 </Link>
               </li>
               <li>
-                <Link href="/creator-dashboard">
-                  <a className="hover:text-primary transition-colors" data-testid="footer-creator-program">
-                    Creator Program
-                  </a>
+                <Link href="/creator-dashboard" className="hover:text-primary transition-colors" data-testid="footer-creator-program">
+                  Creator Program
                 </Link>
               </li>
               <li>
