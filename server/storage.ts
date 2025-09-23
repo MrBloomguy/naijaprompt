@@ -962,22 +962,38 @@ export class DatabaseStorage implements IStorage {
 
   async removeMockAgents(): Promise<{ message: string }> {
     try {
-      // Remove agents with mock IDs or creators
-      await db
+      // First, let's see what agents exist
+      const allAgents = await db.select().from(agents);
+      console.log("All agents before cleanup:", allAgents.map(a => ({ id: a.id, title: a.title, creatorId: a.creatorId })));
+
+      // Remove agents with mock characteristics (broader criteria)
+      const result = await db
         .delete(agents)
         .where(
           or(
+            // Mock IDs
             sql`${agents.id} LIKE 'mock-%'`,
+            // Mock creators
             sql`${agents.creatorId} LIKE 'mock-%'`,
-            sql`${agents.title} IN ('Lagos Business Assistant', 'Naija Recipe Chef', 'Investment Advisor NG', 'Study Buddy NG', 'Fitness Coach Naija', 'Legal Advisor Nigeria', 'Tech Support NG')`
+            // Known mock titles
+            sql`${agents.title} IN ('Lagos Business Assistant', 'Naija Recipe Chef', 'Investment Advisor NG', 'Study Buddy NG', 'Fitness Coach Naija', 'Legal Advisor Nigeria', 'Tech Support NG')`,
+            // Generic/test data patterns
+            sql`${agents.description} LIKE '%test%' OR ${agents.description} LIKE '%mock%' OR ${agents.description} LIKE '%sample%'`,
+            // Agents with placeholder URLs
+            sql`${agents.agentUrl} LIKE '%example.com%' OR ${agents.agentUrl} LIKE '%placeholder%'`,
+            // Agents with very old creation dates (if they were seeded)
+            sql`${agents.createdAt} < '2024-01-01'`
           )
-        );
+        )
+        .returning();
 
+      console.log("Removed agents:", result.length);
       console.log("Mock agents removed successfully");
-      return { message: "Mock agents removed successfully" };
+      
+      return { message: `Mock agents removed successfully. Removed ${result.length} agents.` };
     } catch (error) {
       console.error("Error removing mock agents:", error);
-      throw error;
+      return { message: "Failed to clean mock data: " + (error as Error).message };
     }
   }
 }

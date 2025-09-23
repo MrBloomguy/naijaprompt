@@ -647,11 +647,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "This endpoint is only available in development" });
       }
       
-      await storage.removeMockAgents();
-      res.json({ message: "Mock data cleaned up successfully" });
+      const result = await storage.removeMockAgents();
+      res.json(result);
     } catch (error) {
       console.error("Error cleaning mock data:", error);
-      res.status(500).json({ message: "Failed to clean mock data" });
+      res.status(500).json({ message: "Failed to clean mock data: " + (error as Error).message });
+    }
+  });
+
+  // Remove all agents (development only) - nuclear option
+  app.post('/api/admin/remove-all-agents', async (req, res) => {
+    try {
+      if (process.env.NODE_ENV !== 'development') {
+        return res.status(403).json({ message: "This endpoint is only available in development" });
+      }
+      
+      const result = await db.delete(agents).returning();
+      res.json({ message: `All agents removed successfully. Removed ${result.length} agents.` });
+    } catch (error) {
+      console.error("Error removing all agents:", error);
+      res.status(500).json({ message: "Failed to remove all agents: " + (error as Error).message });
     }
   });
 
