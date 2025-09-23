@@ -1,6 +1,7 @@
 
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { Button } from "@/components/ui/button";
@@ -22,9 +23,42 @@ import {
 export default function Settings() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [pushNotifications, setPushNotifications] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
+  
+  // Account information state
+  const [firstName, setFirstName] = useState(user?.firstName || "");
+  const [lastName, setLastName] = useState(user?.lastName || "");
+
+  const updateAccountMutation = useMutation({
+    mutationFn: async (data: { firstName: string; lastName: string }) => {
+      const response = await fetch("/api/user/update", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) throw new Error("Failed to update account");
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Account Updated",
+        description: "Your account information has been saved successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update account information.",
+        variant: "destructive",
+      });
+    },
+  });
 
   if (!isAuthenticated) {
     return (
@@ -38,6 +72,19 @@ export default function Settings() {
       </div>
     );
   }
+
+  const handleSaveAccount = () => {
+    if (!firstName.trim() || !lastName.trim()) {
+      toast({
+        title: "Invalid Input",
+        description: "First name and last name are required.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateAccountMutation.mutate({ firstName, lastName });
+  };
 
   const handleSaveNotifications = () => {
     toast({
@@ -73,7 +120,8 @@ export default function Settings() {
                 <Label htmlFor="firstName">First Name</Label>
                 <Input
                   id="firstName"
-                  defaultValue={user?.firstName || ""}
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
                   className="mt-1"
                 />
               </div>
@@ -81,7 +129,8 @@ export default function Settings() {
                 <Label htmlFor="lastName">Last Name</Label>
                 <Input
                   id="lastName"
-                  defaultValue={user?.lastName || ""}
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
                   className="mt-1"
                 />
               </div>
@@ -99,7 +148,12 @@ export default function Settings() {
                 Email cannot be changed. Contact support if needed.
               </p>
             </div>
-            <Button>Save Changes</Button>
+            <Button 
+              onClick={handleSaveAccount}
+              disabled={updateAccountMutation.isPending}
+            >
+              {updateAccountMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
           </CardContent>
         </Card>
 

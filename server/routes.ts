@@ -441,6 +441,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put('/api/user/update', isAuthenticated, async (req: any, res) => {
+    try {
+      const { firstName, lastName } = req.body;
+      
+      if (!firstName || !lastName) {
+        return res.status(400).json({ message: "First name and last name are required" });
+      }
+
+      await db
+        .update(users)
+        .set({ 
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, req.user.claims.sub));
+
+      const updatedUser = await storage.getUser(req.user.claims.sub);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update user" });
+    }
+  });
+
   app.get('/api/user/recent-activity', isAuthenticated, async (req: any, res) => {
     try {
       const activities = [];
