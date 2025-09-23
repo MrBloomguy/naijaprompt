@@ -70,20 +70,24 @@ export default function Navbar() {
               {isAuthenticated ? (
                 <>
                   {/* Balance Display */}
-                  <div className="hidden md:flex items-center space-x-2 bg-muted px-3 py-2 rounded-lg">
-                    <Wallet className="h-4 w-4 text-green-600" />
-                    <span className="text-sm font-medium text-foreground" data-testid="user-balance">
-                      ₦{user?.balance || '0.00'}
-                    </span>
-                  </div>
+                  <Link href="/wallet">
+                    <div className="hidden md:flex items-center space-x-2 bg-muted px-3 py-2 rounded-lg cursor-pointer hover:bg-muted/80 transition-colors">
+                      <Wallet className="h-4 w-4 text-green-600" />
+                      <span className="text-sm font-medium text-foreground" data-testid="user-balance">
+                        ₦{user?.balance || '0.00'}
+                      </span>
+                    </div>
+                  </Link>
 
                   {/* Notifications */}
-                  <Button variant="ghost" size="sm" className="relative" data-testid="button-notifications">
-                    <Bell className="h-4 w-4" />
-                    <Badge className="absolute -top-1 -right-1 h-5 w-5 text-xs bg-red-500 text-white rounded-full flex items-center justify-center">
-                      3
-                    </Badge>
-                  </Button>
+                  <Link href="/notifications">
+                    <Button variant="ghost" size="sm" className="relative" data-testid="button-notifications">
+                      <Bell className="h-4 w-4" />
+                      <Badge className="absolute -top-1 -right-1 h-5 w-5 text-xs bg-red-500 text-white rounded-full flex items-center justify-center">
+                        3
+                      </Badge>
+                    </Button>
+                  </Link>
 
                   {/* User Menu */}
                   <DropdownMenu>
@@ -171,59 +175,65 @@ export default function Navbar() {
             <div className="md:hidden border-t border-border bg-card" data-testid="mobile-menu">
               <div className="px-2 pt-2 pb-3 space-y-1">
                 <Link href="/">
-                  <a 
-                    className="block px-3 py-2 text-base font-medium text-foreground hover:text-primary hover:bg-muted rounded-md"
+                  <div 
+                    className="block px-3 py-2 text-base font-medium text-foreground hover:text-primary hover:bg-muted rounded-md cursor-pointer"
                     onClick={() => setMobileMenuOpen(false)}
                     data-testid="mobile-nav-home"
                   >
                     Home
-                  </a>
+                  </div>
                 </Link>
-                <Link href="/about">
-                  <a 
-                    className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
+                <Link href="/discover">
+                  <div 
+                    className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md cursor-pointer"
                     onClick={() => setMobileMenuOpen(false)}
-                    data-testid="mobile-nav-about"
+                    data-testid="mobile-nav-discover"
                   >
-                    About
-                  </a>
+                    Discover
+                  </div>
                 </Link>
-                <Link href="/work">
-                  <a 
-                    className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
+                <Link href="/solver-meter">
+                  <div 
+                    className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md cursor-pointer"
                     onClick={() => setMobileMenuOpen(false)}
-                    data-testid="mobile-nav-work"
+                    data-testid="mobile-nav-solver-meter"
                   >
-                    Work
-                  </a>
-                </Link>
-                <Link href="/blog">
-                  <a 
-                    className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
-                    onClick={() => setMobileMenuOpen(false)}
-                    data-testid="mobile-nav-blog"
-                  >
-                    Blog
-                  </a>
-                </Link>
-                <Link href="/contact">
-                  <a 
-                    className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md"
-                    onClick={() => setMobileMenuOpen(false)}
-                    data-testid="mobile-nav-contact"
-                  >
-                    Contact
-                  </a>
+                    Solver Meter
+                  </div>
                 </Link>
                 {isAuthenticated && (
-                  <div className="px-3 py-2">
-                    <div className="flex items-center space-x-2 bg-muted px-3 py-2 rounded-lg">
-                      <Wallet className="h-4 w-4 text-green-600" />
-                      <span className="text-sm font-medium text-foreground" data-testid="mobile-user-balance">
-                        ₦{user?.balance || '0.00'}
-                      </span>
+                  <Link href="/creator-dashboard">
+                    <div 
+                      className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md cursor-pointer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      data-testid="mobile-nav-create"
+                    >
+                      Create
                     </div>
-                  </div>
+                  </Link>
+                )}
+                {isAuthenticated && (
+                  <Link href="/notifications">
+                    <div 
+                      className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md cursor-pointer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      data-testid="mobile-nav-notifications"
+                    >
+                      Notifications
+                    </div>
+                  </Link>
+                )}
+                {isAuthenticated && (
+                  <Link href="/wallet">
+                    <div className="px-3 py-2">
+                      <div className="flex items-center space-x-2 bg-muted px-3 py-2 rounded-lg cursor-pointer hover:bg-muted/80 transition-colors">
+                        <Wallet className="h-4 w-4 text-green-600" />
+                        <span className="text-sm font-medium text-foreground" data-testid="mobile-user-balance">
+                          ₦{user?.balance || '0.00'}
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
                 )}
               </div>
             </div>
