@@ -150,7 +150,7 @@ export default function Checkout() {
         if (!response.ok) throw new Error("Failed to initialize payment");
 
         const paymentData = await response.json();
-        
+
         if (paymentData.status === 'success') {
           // Redirect to Flutterwave payment page
           window.location.href = paymentData.data.link;
@@ -242,7 +242,7 @@ export default function Checkout() {
               {/* Agent Info */}
               <div className="flex items-start space-x-4">
                 <div className="w-16 h-16 bg-gradient-to-r from-primary to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <span className="text-white font-bold text-xl">{agent.title.charAt(0)}</span>
+                  <span className="text-white font-bold text-xl">{agent?.title?.charAt(0) || 'A'}</span>
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-foreground mb-1" data-testid="agent-title">

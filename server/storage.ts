@@ -989,7 +989,7 @@ export class DatabaseStorage implements IStorage {
 
       console.log("Removed agents:", result.length);
       console.log("Mock agents removed successfully");
-      
+
       return { message: `Mock agents removed successfully. Removed ${result.length} agents.` };
     } catch (error) {
       console.error("Error removing mock agents:", error);

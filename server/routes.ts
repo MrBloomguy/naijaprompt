@@ -1,16 +1,17 @@
-import express, { Request, Response } from 'express';
+import express, { Request, Response, Express } from 'express';
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema, users } from "@shared/schema";
+import { setupAuth, isAuthenticated as requireAuth } from "./replitAuth";
+import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema, users, agents, agentInteractions, agentReviews, agentComments, agentUpvotes, agentRequests, notifications } from "@shared/schema";
 import { upload, processImage, getFileUrl } from "./upload";
 import { sendNotificationToUser } from "./websocket";
 import { analyticsService } from "./analytics";
 import { flutterwaveService } from "./flutterwave";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, and, desc, or } from "drizzle-orm";
 import path from "path";
 import { z } from "zod";
+import crypto from "crypto";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Serve static files from uploads directory
@@ -20,7 +21,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await setupAuth(app);
 
   // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.get('/api/auth/user', requireAuth, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -63,14 +64,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/agents', isAuthenticated, async (req: any, res) => {
+  app.post('/api/agents', requireAuth, async (req: any, res) => {
     try {
       const validatedData = insertAgentSchema.parse({
         ...req.body,
         creatorId: req.user.claims.sub,
       });
       const agent = await storage.createAgent(validatedData);
-      
+
       // Create notification for successful agent creation (non-blocking)
       try {
         const notification = await storage.addNotification({
@@ -81,14 +82,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           relatedId: agent.id,
           isRead: false,
         });
-        
+
         // Send real-time notification
         sendNotificationToUser(req.user.claims.sub, notification);
       } catch (notificationError) {
         console.error("Error sending notification:", notificationError);
         // Continue with success response even if notification fails
       }
-      
+
       res.status(201).json(agent);
     } catch (error) {
       console.error("Error creating agent:", error);
@@ -96,7 +97,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/agents/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/agents/:id', requireAuth, async (req: any, res) => {
     try {
       const agent = await storage.getAgent(req.params.id);
       if (!agent || agent.creatorId !== req.user.claims.sub) {
@@ -105,7 +106,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const updates = insertAgentSchema.partial().parse(req.body);
       const updatedAgent = await storage.updateAgent(req.params.id, updates);
-      
+
       // Create notification for successful agent update (non-blocking)
       try {
         const notification = await storage.addNotification({
@@ -116,14 +117,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           relatedId: updatedAgent.id,
           isRead: false,
         });
-        
+
         // Send real-time notification
         sendNotificationToUser(req.user.claims.sub, notification);
       } catch (notificationError) {
         console.error("Error sending notification:", notificationError);
         // Continue with success response even if notification fails
       }
-      
+
       res.json(updatedAgent);
     } catch (error) {
       console.error("Error updating agent:", error);
@@ -131,7 +132,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/agents/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/agents/:id', requireAuth, async (req: any, res) => {
     try {
       const agent = await storage.getAgent(req.params.id);
       if (!agent || agent.creatorId !== req.user.claims.sub) {
@@ -146,66 +147,203 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Agent interactions
-  app.post('/api/agents/:id/interact', isAuthenticated, async (req: any, res) => {
+  // Agent interaction routes
+  app.post("/api/agents/:id/interact", requireAuth, async (req, res) => {
     try {
+      const { id } = req.params;
       const { type } = req.body;
-      if (!['like', 'bookmark', 'follow'].includes(type)) {
-        return res.status(400).json({ message: "Invalid interaction type" });
+      const userId = req.user!.id;
+
+      if (!["like", "bookmark", "follow"].includes(type)) {
+        return res.status(400).json({ error: "Invalid interaction type" });
       }
 
-      await storage.toggleAgentInteraction(req.user.claims.sub, req.params.id, type);
-      const interactions = await storage.getAgentInteractions(req.params.id);
-      res.json(interactions);
+      // Check if interaction already exists
+      const existingInteraction = await db
+        .select()
+        .from(agentInteractions)
+        .where(
+          and(
+            eq(agentInteractions.agentId, id),
+            eq(agentInteractions.userId, userId),
+            eq(agentInteractions.type, type)
+          )
+        )
+        .limit(1);
+
+      if (existingInteraction.length > 0) {
+        // Remove interaction if it exists
+        await db
+          .delete(agentInteractions)
+          .where(
+            and(
+              eq(agentInteractions.agentId, id),
+              eq(agentInteractions.userId, userId),
+              eq(agentInteractions.type, type)
+            )
+          );
+      } else {
+        // Add new interaction
+        await db.insert(agentInteractions).values({
+          id: crypto.randomUUID(),
+          agentId: id,
+          userId,
+          type,
+          createdAt: new Date(),
+        });
+
+        // Send notification to agent creator
+        const agent = await db.select().from(agents).where(eq(agents.id, id)).limit(1);
+        if (agent[0] && agent[0].creatorId !== userId) {
+          await db.insert(notifications).values({
+            id: crypto.randomUUID(),
+            userId: agent[0].creatorId,
+            type: "agent_interaction",
+            title: `Agent ${type}d`,
+            message: `Someone ${type}d your agent "${agent[0].title}"`,
+            data: JSON.stringify({ agentId: id, interactionType: type }),
+            createdAt: new Date(),
+          });
+        }
+      }
+
+      res.json({ success: true });
     } catch (error) {
-      console.error("Error toggling interaction:", error);
-      res.status(500).json({ message: "Failed to toggle interaction" });
+      console.error("Error updating interaction:", error);
+      res.status(500).json({ error: "Failed to update interaction" });
     }
   });
 
-  app.get('/api/agents/:id/interactions', async (req, res) => {
+  app.get("/api/agents/:id/interactions", async (req, res) => {
     try {
-      const interactions = await storage.getAgentInteractions(req.params.id);
-      res.json(interactions);
+      const { id } = req.params;
+
+      const interactions = await db
+        .select()
+        .from(agentInteractions)
+        .where(eq(agentInteractions.agentId, id));
+
+      const likes = interactions.filter(i => i.type === "like").length;
+      const bookmarks = interactions.filter(i => i.type === "bookmark").length;
+      const follows = interactions.filter(i => i.type === "follow").length;
+
+      res.json({ likes, bookmarks, follows });
     } catch (error) {
       console.error("Error fetching interactions:", error);
-      res.status(500).json({ message: "Failed to fetch interactions" });
+      res.status(500).json({ error: "Failed to fetch interactions" });
     }
   });
 
   // Reviews
-  app.post('/api/agents/:id/reviews', isAuthenticated, async (req: any, res) => {
+  app.get('/api/agents/:id/rating', async (req, res) => {
     try {
-      const reviewData = insertAgentReviewSchema.parse({
-        ...req.body,
-        userId: req.user.claims.sub,
-        agentId: req.params.id,
+      const { id } = req.params;
+
+      const reviews = await db
+        .select()
+        .from(agentReviews)
+        .where(eq(agentReviews.agentId, id));
+
+      if (reviews.length === 0) {
+        return res.json({ rating: 0, count: 0, averageRating: 0 });
+      }
+
+      const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
+      const averageRating = totalRating / reviews.length;
+
+      res.json({
+        rating: averageRating,
+        count: reviews.length,
+        averageRating
       });
-      const review = await storage.createAgentReview(reviewData);
-      res.status(201).json(review);
+    } catch (error) {
+      console.error("Error fetching rating:", error);
+      res.status(500).json({ error: "Failed to fetch rating" });
+    }
+  });
+
+  app.post("/api/agents/:id/reviews", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { rating, review } = req.body;
+      const userId = req.user!.id;
+
+      if (!rating || !review || rating < 1 || rating > 5) {
+        return res.status(400).json({ error: "Invalid rating or review" });
+      }
+
+      // Check if user already reviewed this agent
+      const existingReview = await db
+        .select()
+        .from(agentReviews)
+        .where(
+          and(
+            eq(agentReviews.agentId, id),
+            eq(agentReviews.userId, userId)
+          )
+        )
+        .limit(1);
+
+      if (existingReview.length > 0) {
+        return res.status(400).json({ error: "You have already reviewed this agent" });
+      }
+
+      const reviewId = crypto.randomUUID();
+      await db.insert(agentReviews).values({
+        id: reviewId,
+        agentId: id,
+        userId,
+        rating,
+        content: review,
+        createdAt: new Date(),
+      });
+
+      // Send notification to agent creator
+      const agent = await db.select().from(agents).where(eq(agents.id, id)).limit(1);
+      if (agent[0] && agent[0].creatorId !== userId) {
+        await db.insert(notifications).values({
+          id: crypto.randomUUID(),
+          userId: agent[0].creatorId,
+          type: "agent_review",
+          title: "New Review",
+          message: `Someone reviewed your agent "${agent[0].title}" with ${rating} stars`,
+          data: JSON.stringify({ agentId: id, rating, reviewId }),
+          createdAt: new Date(),
+        });
+      }
+
+      res.status(201).json({ success: true });
     } catch (error) {
       console.error("Error creating review:", error);
-      res.status(500).json({ message: "Failed to create review" });
+      res.status(500).json({ error: "Failed to create review" });
     }
   });
 
   app.get('/api/agents/:id/reviews', async (req, res) => {
     try {
-      const reviews = await storage.getAgentReviews(req.params.id);
+      const { id } = req.params;
+
+      const reviews = await db
+        .select({
+          id: agentReviews.id,
+          rating: agentReviews.rating,
+          content: agentReviews.content,
+          createdAt: agentReviews.createdAt,
+          user: {
+            id: users.id,
+            displayName: users.displayName,
+            profileImageUrl: users.profileImageUrl,
+          }
+        })
+        .from(agentReviews)
+        .leftJoin(users, eq(agentReviews.userId, users.id))
+        .where(eq(agentReviews.agentId, id))
+        .orderBy(desc(agentReviews.createdAt));
+
       res.json(reviews);
     } catch (error) {
       console.error("Error fetching reviews:", error);
-      res.status(500).json({ message: "Failed to fetch reviews" });
-    }
-  });
-
-  app.get('/api/agents/:id/rating', async (req, res) => {
-    try {
-      const rating = await storage.getAgentRating(req.params.id);
-      res.json(rating);
-    } catch (error) {
-      console.error("Error fetching rating:", error);
-      res.status(500).json({ message: "Failed to fetch rating" });
+      res.status(500).json({ error: "Failed to fetch reviews" });
     }
   });
 
@@ -223,7 +361,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Creator dashboard
-  app.get('/api/creator/agents', isAuthenticated, async (req: any, res) => {
+  app.get('/api/creator/agents', requireAuth, async (req: any, res) => {
     try {
       const agents = await storage.getCreatorAgents(req.user.claims.sub);
       res.json(agents);
@@ -233,7 +371,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/creator/stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/creator/stats', requireAuth, async (req: any, res) => {
     try {
       const stats = await storage.getCreatorStats(req.user.claims.sub);
       res.json(stats);
@@ -244,7 +382,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Referral processing
-  app.post('/api/referrals/process', isAuthenticated, async (req: any, res) => {
+  app.post('/api/referrals/process', requireAuth, async (req: any, res) => {
     try {
       const { referrerCode } = req.body;
       if (referrerCode) {
@@ -257,7 +395,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/referrals', isAuthenticated, async (req: any, res) => {
+  app.get('/api/referrals', requireAuth, async (req: any, res) => {
     try {
       const referrals = await storage.getUserReferrals(req.user.claims.sub);
       res.json(referrals);
@@ -287,7 +425,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Wallet endpoints
-  app.get('/api/wallet/transactions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/wallet/transactions', requireAuth, async (req: any, res) => {
     try {
       const transactions = await storage.getUserTransactions(req.user.claims.sub);
       res.json(transactions);
@@ -297,7 +435,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/wallet/deposit', isAuthenticated, async (req: any, res) => {
+  app.post('/api/wallet/deposit', requireAuth, async (req: any, res) => {
     try {
       const { amount, reference } = req.body;
       await storage.addWalletTransaction(
@@ -314,46 +452,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Notifications
-  app.get('/api/notifications', isAuthenticated, async (req: any, res) => {
+  // Notification routes
+  app.get("/api/notifications", requireAuth, async (req, res) => {
     try {
-      const notifications = await storage.getUserNotifications(req.user.claims.sub);
-      res.json(notifications);
+      const userId = req.user!.id;
+
+      const userNotifications = await db
+        .select()
+        .from(notifications)
+        .where(eq(notifications.userId, userId))
+        .orderBy(desc(notifications.createdAt))
+        .limit(50);
+
+      res.json(userNotifications);
     } catch (error) {
       console.error("Error fetching notifications:", error);
-      res.status(500).json({ message: "Failed to fetch notifications" });
+      res.status(500).json({ error: "Failed to fetch notifications" });
     }
   });
 
-  app.put('/api/notifications/:id/read', isAuthenticated, async (req: any, res) => {
+  app.put("/api/notifications/:id/read", requireAuth, async (req, res) => {
     try {
-      await storage.markNotificationAsRead(req.params.id, req.user.claims.sub);
-      res.json({ message: "Notification marked as read" });
+      const { id } = req.params;
+      const userId = req.user!.id;
+
+      // Verify notification belongs to user
+      const notification = await db
+        .select()
+        .from(notifications)
+        .where(eq(notifications.id, id))
+        .limit(1);
+
+      if (notification.length === 0 || notification[0].userId !== userId) {
+        return res.status(404).json({ error: "Notification not found" });
+      }
+
+      await db
+        .update(notifications)
+        .set({ read: true })
+        .where(eq(notifications.id, id));
+
+      res.json({ success: true });
     } catch (error) {
       console.error("Error marking notification as read:", error);
-      res.status(500).json({ message: "Failed to mark notification as read" });
+      res.status(500).json({ error: "Failed to mark notification as read" });
     }
   });
+
+  app.put("/api/notifications/read-all", requireAuth, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+
+      await db
+        .update(notifications)
+        .set({ read: true })
+        .where(eq(notifications.userId, userId));
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ error: "Failed to mark all notifications as read" });
+    }
+  });
+
 
   // Agent requests
-  app.post('/api/agents/:id/request', isAuthenticated, async (req: any, res) => {
+  app.post('/api/agents/:id/request', requireAuth, async (req, res) => {
     try {
-      const { message, scheduledAt, duration } = req.body;
-      const request = await storage.createAgentRequest(
-        req.user.claims.sub,
-        req.params.id,
-        message,
-        scheduledAt ? new Date(scheduledAt) : undefined,
-        duration
-      );
-      res.json(request);
+      const { id } = req.params;
+      const { message } = req.body;
+      const userId = req.user!.id;
+
+      if (!message || message.trim().length === 0) {
+        return res.status(400).json({ error: "Message is required" });
+      }
+
+      const requestId = crypto.randomUUID();
+      await db.insert(agentRequests).values({
+        id: requestId,
+        agentId: id,
+        userId,
+        message: message.trim(),
+        status: "pending",
+        createdAt: new Date(),
+      });
+
+      // Send notification to agent creator
+      const agent = await db.select().from(agents).where(eq(agents.id, id)).limit(1);
+      if (agent[0]) {
+        await db.insert(notifications).values({
+          id: crypto.randomUUID(),
+          userId: agent[0].creatorId,
+          type: "agent_request",
+          title: "New Agent Request",
+          message: `Someone wants to work with your agent "${agent[0].title}"`,
+          data: JSON.stringify({ agentId: id, requestId }),
+          createdAt: new Date(),
+        });
+      }
+
+      res.json({ success: true, requestId });
     } catch (error) {
-      console.error("Error creating agent request:", error);
-      res.status(500).json({ message: "Failed to create agent request" });
+      console.error("Error creating request:", error);
+      res.status(500).json({ error: "Failed to create request" });
     }
   });
 
-  app.get('/api/requests', isAuthenticated, async (req: any, res) => {
+  app.get('/api/requests', requireAuth, async (req: any, res) => {
     try {
       const requests = await storage.getUserRequests(req.user.claims.sub);
       res.json(requests);
@@ -363,7 +568,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/requests/:id/status', isAuthenticated, async (req: any, res) => {
+  app.put('/api/requests/:id/status', requireAuth, async (req: any, res) => {
     try {
       const { status } = req.body;
       await storage.updateRequestStatus(req.params.id, status);
@@ -375,96 +580,245 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Upvotes
-  app.post('/api/agents/:id/upvote', isAuthenticated, async (req: any, res) => {
+  app.post('/api/agents/:id/upvote', requireAuth, async (req, res) => {
     try {
-      const hasUpvoted = await storage.hasUserUpvoted(req.user.claims.sub, req.params.id);
+      const { id } = req.params;
+      const userId = req.user!.id;
 
-      if (hasUpvoted) {
-        await storage.removeAgentUpvote(req.user.claims.sub, req.params.id);
+      // Check if user already upvoted
+      const existingUpvote = await db
+        .select()
+        .from(agentUpvotes)
+        .where(
+          and(
+            eq(agentUpvotes.agentId, id),
+            eq(agentUpvotes.userId, userId)
+          )
+        )
+        .limit(1);
+
+      if (existingUpvote.length > 0) {
+        // Remove upvote
+        await db
+          .delete(agentUpvotes)
+          .where(
+            and(
+              eq(agentUpvotes.agentId, id),
+              eq(agentUpvotes.userId, userId)
+            )
+          );
       } else {
-        await storage.addAgentUpvote({
-          userId: req.user.claims.sub,
-          agentId: req.params.id
+        // Add upvote
+        await db.insert(agentUpvotes).values({
+          id: crypto.randomUUID(),
+          agentId: id,
+          userId,
+          createdAt: new Date(),
         });
+
+        // Send notification to agent creator
+        const agent = await db.select().from(agents).where(eq(agents.id, id)).limit(1);
+        if (agent[0] && agent[0].creatorId !== userId) {
+          await db.insert(notifications).values({
+            id: crypto.randomUUID(),
+            userId: agent[0].creatorId,
+            type: "agent_upvote",
+            title: "Agent Upvoted",
+            message: `Someone upvoted your agent "${agent[0].title}"`,
+            data: JSON.stringify({ agentId: id }),
+            createdAt: new Date(),
+          });
+        }
       }
 
-      const count = await storage.getAgentUpvotes(req.params.id);
-      res.json({ upvoted: !hasUpvoted, count: count.count });
+      res.json({ success: true });
     } catch (error) {
       console.error("Error toggling upvote:", error);
-      res.status(500).json({ message: "Failed to toggle upvote" });
+      res.status(500).json({ error: "Failed to toggle upvote" });
     }
   });
 
   app.get('/api/agents/:id/upvotes', async (req, res) => {
     try {
-      const count = await storage.getAgentUpvotes(req.params.id);
-      res.json({ count });
+      const { id } = req.params;
+
+      const upvotes = await db
+        .select()
+        .from(agentUpvotes)
+        .where(eq(agentUpvotes.agentId, id));
+
+      res.json({ count: upvotes.length });
     } catch (error) {
       console.error("Error fetching upvotes:", error);
-      res.status(500).json({ message: "Failed to fetch upvotes" });
+      res.status(500).json({ error: "Failed to fetch upvotes" });
     }
   });
 
-  app.get('/api/agents/:id/upvoted', isAuthenticated, async (req: any, res) => {
+  app.get('/api/agents/:id/upvoted', requireAuth, async (req, res) => {
     try {
-      const upvoted = await storage.getUserUpvoted(req.user.claims.sub, req.params.id);
-      res.json({ upvoted });
+      const { id } = req.params;
+      const userId = req.user!.id;
+
+      const upvote = await db
+        .select()
+        .from(agentUpvotes)
+        .where(
+          and(
+            eq(agentUpvotes.agentId, id),
+            eq(agentUpvotes.userId, userId)
+          )
+        )
+        .limit(1);
+
+      res.json({ upvoted: upvote.length > 0 });
     } catch (error) {
       console.error("Error checking upvote status:", error);
-      res.status(500).json({ message: "Failed to check upvote status" });
+      res.status(500).json({ error: "Failed to check upvote status" });
     }
   });
 
   // Comments
-  app.post('/api/agents/:id/comments', isAuthenticated, async (req: any, res) => {
+  app.post('/api/agents/:id/comments', requireAuth, async (req, res) => {
     try {
-      const commentData = insertAgentCommentSchema.parse({
-        ...req.body,
-        userId: req.user.claims.sub,
-        agentId: req.params.id,
+      const { id } = req.params;
+      const { content } = req.body;
+      const userId = req.user!.id;
+
+      if (!content || content.trim().length === 0) {
+        return res.status(400).json({ error: "Comment content is required" });
+      }
+
+      const commentId = crypto.randomUUID();
+      await db.insert(agentComments).values({
+        id: commentId,
+        agentId: id,
+        userId,
+        content: content.trim(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       });
-      const comment = await storage.createAgentComment(commentData);
-      res.status(201).json(comment);
+
+      // Send notification to agent creator
+      const agent = await db.select().from(agents).where(eq(agents.id, id)).limit(1);
+      if (agent[0] && agent[0].creatorId !== userId) {
+        await db.insert(notifications).values({
+          id: crypto.randomUUID(),
+          userId: agent[0].creatorId,
+          type: "agent_comment",
+          title: "New Comment",
+          message: `Someone commented on your agent "${agent[0].title}"`,
+          data: JSON.stringify({ agentId: id, commentId }),
+          createdAt: new Date(),
+        });
+      }
+
+      res.status(201).json({ success: true, commentId });
     } catch (error) {
       console.error("Error creating comment:", error);
-      res.status(500).json({ message: "Failed to create comment" });
+      res.status(500).json({ error: "Failed to create comment" });
     }
   });
 
   app.get('/api/agents/:id/comments', async (req, res) => {
     try {
-      const comments = await storage.getAgentComments(req.params.id);
+      const { id } = req.params;
+
+      const comments = await db
+        .select({
+          id: agentComments.id,
+          content: agentComments.content,
+          createdAt: agentComments.createdAt,
+          updatedAt: agentComments.updatedAt,
+          userId: agentComments.userId,
+          user: {
+            id: users.id,
+            firstName: users.firstName,
+            profileImageUrl: users.profileImageUrl,
+          }
+        })
+        .from(agentComments)
+        .leftJoin(users, eq(agentComments.userId, users.id))
+        .where(eq(agentComments.agentId, id))
+        .orderBy(desc(agentComments.createdAt));
+
       res.json(comments);
     } catch (error) {
       console.error("Error fetching comments:", error);
-      res.status(500).json({ message: "Failed to fetch comments" });
+      res.status(500).json({ error: "Failed to fetch comments" });
     }
   });
 
-  app.put('/api/comments/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/comments/:id', requireAuth, async (req, res) => {
     try {
+      const { id } = req.params;
       const { content } = req.body;
-      const comment = await storage.updateAgentComment(req.params.id, req.user.claims.sub, content);
-      res.json(comment);
+      const userId = req.user!.id;
+
+      if (!content || content.trim().length === 0) {
+        return res.status(400).json({ error: "Comment content is required" });
+      }
+
+      // Check if user owns the comment
+      const comment = await db
+        .select()
+        .from(agentComments)
+        .where(eq(agentComments.id, id))
+        .limit(1);
+
+      if (comment.length === 0) {
+        return res.status(404).json({ error: "Comment not found" });
+      }
+
+      if (comment[0].userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      await db
+        .update(agentComments)
+        .set({
+          content: content.trim(),
+          updatedAt: new Date(),
+        })
+        .where(eq(agentComments.id, id));
+
+      res.json({ success: true });
     } catch (error) {
       console.error("Error updating comment:", error);
-      res.status(500).json({ message: "Failed to update comment" });
+      res.status(500).json({ error: "Failed to update comment" });
     }
   });
 
-  app.delete('/api/comments/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/comments/:id', requireAuth, async (req, res) => {
     try {
-      await storage.deleteAgentComment(req.params.id, req.user.claims.sub);
-      res.status(204).send();
+      const { id } = req.params;
+      const userId = req.user!.id;
+
+      // Check if user owns the comment
+      const comment = await db
+        .select()
+        .from(agentComments)
+        .where(eq(agentComments.id, id))
+        .limit(1);
+
+      if (comment.length === 0) {
+        return res.status(404).json({ error: "Comment not found" });
+      }
+
+      if (comment[0].userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      await db.delete(agentComments).where(eq(agentComments.id, id));
+
+      res.json({ success: true });
     } catch (error) {
       console.error("Error deleting comment:", error);
-      res.status(500).json({ message: "Failed to delete comment" });
+      res.status(500).json({ error: "Failed to delete comment" });
     }
   });
 
   // User profile endpoints
-  app.get('/api/user/stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/user/stats', requireAuth, async (req: any, res) => {
     try {
       const stats = {
         activeSessions: 0,
@@ -479,17 +833,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/user/update', isAuthenticated, async (req: any, res) => {
+  app.put('/api/user/update', requireAuth, async (req: any, res) => {
     try {
       const { firstName, lastName } = req.body;
-      
+
       if (!firstName || !lastName) {
         return res.status(400).json({ message: "First name and last name are required" });
       }
 
       await db
         .update(users)
-        .set({ 
+        .set({
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           updatedAt: new Date()
@@ -504,7 +858,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/user/recent-activity', isAuthenticated, async (req: any, res) => {
+  app.get('/api/user/recent-activity', requireAuth, async (req: any, res) => {
     try {
       const activities = [];
       res.json(activities);
@@ -515,7 +869,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // File upload endpoints
-  app.post('/api/upload/avatar', isAuthenticated, upload.single('avatar'), async (req: any, res) => {
+  app.post('/api/upload/avatar', requireAuth, upload.single('avatar'), async (req: any, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
@@ -538,7 +892,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/upload/agent-image', isAuthenticated, upload.single('image'), async (req: any, res) => {
+  app.post('/api/upload/agent-image', requireAuth, upload.single('image'), async (req: any, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
@@ -556,7 +910,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chat
-  app.get('/api/chat/:agentId/messages', isAuthenticated, async (req: any, res) => {
+  app.get('/api/chat/:agentId/messages', requireAuth, async (req: any, res) => {
     try {
       const messages = await storage.getChatMessages(
         req.user.claims.sub,
@@ -569,7 +923,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/chat/:agentId/send', isAuthenticated, async (req: any, res) => {
+  app.post('/api/chat/:agentId/send', requireAuth, async (req: any, res) => {
     try {
       const { message } = req.body;
       const newMessage = await storage.sendChatMessage(
@@ -585,7 +939,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Analytics endpoints
-  app.get('/api/analytics/overview', isAuthenticated, async (req: any, res) => {
+  app.get('/api/analytics/overview', requireAuth, async (req: any, res) => {
     try {
       const analytics = await analyticsService.getFullAnalytics();
       res.json(analytics);
@@ -646,7 +1000,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (process.env.NODE_ENV !== 'development') {
         return res.status(403).json({ message: "This endpoint is only available in development" });
       }
-      
+
       const result = await storage.removeMockAgents();
       res.json(result);
     } catch (error) {
@@ -661,7 +1015,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (process.env.NODE_ENV !== 'development') {
         return res.status(403).json({ message: "This endpoint is only available in development" });
       }
-      
+
       const result = await db.delete(agents).returning();
       res.json({ message: `All agents removed successfully. Removed ${result.length} agents.` });
     } catch (error) {
@@ -671,17 +1025,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Flutterwave Payment Routes
-  app.post('/api/payment/initialize', isAuthenticated, async (req: any, res) => {
+  app.post('/api/payment/initialize', requireAuth, async (req: any, res) => {
     try {
       const { amount, agentId, sessionDuration } = req.body;
       const user = await storage.getUser(req.user.claims.sub);
-      
+
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
 
       const txRef = `NP_${Date.now()}_${req.user.claims.sub}`;
-      
+
       const paymentData = {
         amount: parseFloat(amount),
         currency: 'NGN',
@@ -694,7 +1048,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const response = await flutterwaveService.initializePayment(paymentData);
-      
+
       // Store payment record
       await storage.createPaymentRecord({
         userId: req.user.claims.sub,
@@ -720,11 +1074,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (status === 'successful') {
         // Verify payment
         const verification = await flutterwaveService.verifyPayment(transaction_id);
-        
+
         if (verification.status === 'success' && verification.data.status === 'successful') {
           // Update payment record
           await storage.updatePaymentStatus(tx_ref, 'completed');
-          
+
           // Add funds to user wallet
           const paymentRecord = await storage.getPaymentByTxRef(tx_ref);
           if (paymentRecord) {
@@ -760,11 +1114,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/payment/verify/:txRef', isAuthenticated, async (req: any, res) => {
+  app.post('/api/payment/verify/:txRef', requireAuth, async (req: any, res) => {
     try {
       const { txRef } = req.params;
       const paymentRecord = await storage.getPaymentByTxRef(txRef);
-      
+
       if (!paymentRecord || paymentRecord.userId !== req.user.claims.sub) {
         return res.status(404).json({ message: "Payment not found" });
       }
@@ -775,7 +1129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Get transaction ID from payment record for verification
       const verification = await flutterwaveService.verifyPayment(paymentRecord.transactionId);
-      
+
       if (verification.status === 'success') {
         await storage.updatePaymentStatus(txRef, 'completed');
         res.json({ status: 'completed', payment: paymentRecord });
@@ -789,10 +1143,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Virtual Account Management
-  app.post('/api/wallet/create-virtual-account', isAuthenticated, async (req: any, res) => {
+  app.post('/api/wallet/create-virtual-account', requireAuth, async (req: any, res) => {
     try {
       const user = await storage.getUser(req.user.claims.sub);
-      
+
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -807,7 +1161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const response = await flutterwaveService.createVirtualAccount(virtualAccountData);
-      
+
       if (response.status === 'success') {
         // Store virtual account details
         await storage.storeVirtualAccount({
@@ -826,7 +1180,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/wallet/virtual-account', isAuthenticated, async (req: any, res) => {
+  app.get('/api/wallet/virtual-account', requireAuth, async (req: any, res) => {
     try {
       const virtualAccount = await storage.getUserVirtualAccount(req.user.claims.sub);
       res.json(virtualAccount);
@@ -836,7 +1190,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/analytics/user-metrics', isAuthenticated, async (req: any, res) => {
+  app.get('/api/analytics/user-metrics', requireAuth, async (req: any, res) => {
     try {
       const metrics = await analyticsService.getUserMetrics();
       res.json(metrics);
@@ -846,7 +1200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/analytics/agent-metrics', isAuthenticated, async (req: any, res) => {
+  app.get('/api/analytics/agent-metrics', requireAuth, async (req: any, res) => {
     try {
       const metrics = await analyticsService.getAgentMetrics();
       res.json(metrics);

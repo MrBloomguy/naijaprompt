@@ -226,15 +226,15 @@ export default function AgentCard({ agent, showInteractions = true }: AgentCardP
             <div className="flex items-center space-x-3 text-sm">
               <div className="flex items-center space-x-1">
                 <ThumbsUp className="h-3 w-3 text-green-600" />
-                <span className="text-muted-foreground" data-testid={`text-likes-${agent.id}`}>142</span>
+                <span className="text-muted-foreground" data-testid={`text-likes-${agent.id}`}>0</span>
               </div>
               <div className="flex items-center space-x-1">
                 <Star className="h-3 w-3 text-yellow-500" />
-                <span className="text-muted-foreground" data-testid={`text-rating-${agent.id}`}>4.7</span>
+                <span className="text-muted-foreground" data-testid={`text-rating-${agent.id}`}>0.0</span>
               </div>
               <div className="flex items-center space-x-1">
                 <Users className="h-3 w-3 text-muted-foreground" />
-                <span className="text-muted-foreground text-xs" data-testid={`text-users-${agent.id}`}>856</span>
+                <span className="text-muted-foreground text-xs" data-testid={`text-users-${agent.id}`}>{agent.problemsSolved}</span>
               </div>
             </div>
           </div>
