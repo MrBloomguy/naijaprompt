@@ -480,12 +480,16 @@ export default function Landing() {
             <div className="text-center">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">Visit us</h3>
-              <p className="text-muted-foreground">Lagos, Nigeria</p>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Contact us</h3>
+              <div className="text-muted-foreground space-y-1 text-sm">
+                <p>LinkedIn</p>
+                <p>Instagram</p>
+                <p>Facebook</p>
+                <p>Twitter</p>
+              </div>
             </div>
 
             <div className="text-center">
