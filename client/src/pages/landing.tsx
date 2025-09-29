@@ -174,11 +174,11 @@ export default function Landing() {
         </div>
 
         {/* Floating AI Platform Logos */}
-        <div className="absolute inset-0 pointer-events-none hidden md:block">
+        <div className="absolute inset-0 pointer-events-none">
           {/* Top left - Custom Agent 1 */}
           <Link
             href="/agent/1"
-            className="absolute top-20 left-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-12 hover:rotate-6 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto"
+            className="absolute top-4 left-2 md:top-20 md:left-12 w-12 h-12 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-12 hover:rotate-6 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto opacity-30 md:opacity-100"
           >
             <img
               src="/883e71c9-d80f-451f-9f8d-49816f8943b4.jpg"
@@ -190,20 +190,20 @@ export default function Landing() {
           {/* Top right - Grittyflint */}
           <Link
             href="/agent/2"
-            className="absolute top-16 right-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto"
+            className="absolute top-8 right-2 md:top-16 md:right-16 w-12 h-12 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-12 hover:-rotate-6 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto opacity-30 md:opacity-100"
             data-testid="link-logo-grittyflint"
           >
             <img
               src="/Grittyflint-Logo-Logomark-.-color-2_1757590887427-Bg8S3rD6.png"
               alt="Grittyflint Logo"
-              className="w-8 h-8 md:w-10 md:h-10 object-contain"
+              className="w-6 h-6 md:w-10 md:h-10 object-contain"
             />
           </Link>
 
           {/* Middle left - Custom Agent 2 */}
           <Link
             href="/agent/3"
-            className="absolute top-1/2 left-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto"
+            className="absolute top-2/3 left-1 md:top-1/2 md:left-8 w-10 h-10 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto opacity-30 md:opacity-100"
           >
             <img
               src="/bbcfde59-1ea6-4c17-85c0-0a0b71bf513b.jpg"
@@ -215,25 +215,25 @@ export default function Landing() {
           {/* Middle right - ChatGPT */}
           <Link
             href="/agent/4"
-            className="absolute top-1/2 right-12 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-6 hover:rotate-12 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto"
+            className="absolute top-3/5 right-1 md:top-1/2 md:right-12 w-10 h-10 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-6 hover:rotate-12 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto opacity-30 md:opacity-100"
           >
-            <SiOpenai className="w-8 h-8 md:w-10 md:h-10 text-black dark:text-white" />
+            <SiOpenai className="w-6 h-6 md:w-10 md:h-10 text-black dark:text-white" />
           </Link>
 
           {/* Bottom left - Gemini */}
           <Link
             href="/agent/5"
-            className="absolute bottom-32 left-16 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-3 hover:-rotate-3 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto"
+            className="absolute bottom-20 left-4 md:bottom-32 md:left-16 w-10 h-10 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg rotate-3 hover:-rotate-3 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto opacity-30 md:opacity-100"
           >
-            <SiGoogle className="w-8 h-8 md:w-10 md:h-10 text-blue-500 dark:text-blue-400" />
+            <SiGoogle className="w-6 h-6 md:w-10 md:h-10 text-blue-500 dark:text-blue-400" />
           </Link>
 
           {/* Bottom right - Meta AI */}
           <Link
             href="/agent/6"
-            className="absolute bottom-24 right-8 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto"
+            className="absolute bottom-16 right-4 md:bottom-24 md:right-8 w-10 h-10 md:w-20 md:h-20 rounded-xl overflow-hidden shadow-lg -rotate-6 hover:rotate-0 transition-transform duration-300 bg-card flex items-center justify-center cursor-pointer pointer-events-auto opacity-30 md:opacity-100"
           >
-            <SiMeta className="w-8 h-8 md:w-10 md:h-10 text-blue-600 dark:text-blue-400" />
+            <SiMeta className="w-6 h-6 md:w-10 md:h-10 text-blue-600 dark:text-blue-400" />
           </Link>
         </div>
 
