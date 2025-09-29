@@ -66,7 +66,7 @@ export default function Landing() {
               <div className="md:hidden">
                 <ThemeToggle />
               </div>
-              
+
               {/* Desktop Navigation */}
               <div className="hidden md:flex items-center space-x-8">
                 <a
@@ -413,39 +413,44 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section id="cta" className="bg-gray-900 dark:bg-gray-950 text-white py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2
-            className="text-3xl md:text-5xl font-bold mb-6 leading-tight"
-            data-testid="cta-title"
-          >
-            Join Nigeria's fastest-growing AI agent marketplace and start
-            solving problems today
+      {/* Contact Section */}
+      <section id="contact" className="relative bg-background py-32 overflow-hidden">
+        {/* Floating Design Elements */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-20 left-10 w-16 h-16 bg-primary/10 rounded-2xl rotate-12"></div>
+          <div className="absolute top-40 right-16 w-20 h-20 bg-accent/10 rounded-full"></div>
+          <div className="absolute bottom-32 left-20 w-12 h-12 bg-orange-200 rounded-lg -rotate-6"></div>
+          <div className="absolute bottom-20 right-12 w-14 h-14 bg-purple-200 rounded-2xl rotate-12"></div>
+          <div className="absolute top-60 left-1/4 w-8 h-8 bg-green-200 rounded-full"></div>
+          <div className="absolute top-32 right-1/3 w-10 h-10 bg-blue-200 rounded-lg rotate-45"></div>
+        </div>
+
+        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8 relative z-10">
+          <h2 className="text-5xl md:text-6xl font-bold text-foreground mb-8 leading-tight">
+            Ready to transform
+            <br />
+            your workflow?
           </h2>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              className="bg-white text-black hover:bg-gray-100 dark:bg-gray-100 dark:text-black dark:hover:bg-gray-200 px-8 py-3 rounded-full font-medium"
-              data-testid="button-discover-agents"
-              onClick={() => (window.location.href = "/discover")}
-            >
-              Discover Agents
-            </Button>
-            <Button
-              className="bg-green-600 text-white hover:bg-green-700 px-8 py-3 rounded-full font-medium"
-              data-testid="button-become-creator"
-              onClick={() => (window.location.href = "/creator-dashboard")}
-            >
-              Become a Creator
-            </Button>
-          </div>
-          <p
-            className="text-gray-400 dark:text-gray-500 mt-6 max-w-md mx-auto"
-            data-testid="cta-description"
-          >
-            Get ₦1,000 bonus when you sign up. Build your own AI agents and earn
-            from every session.
+          <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
+            Join thousands of businesses already using NaijaPrompt to automate their processes with AI agents.
           </p>
+
+          <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
+            <a
+              href="/discover"
+              className="bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 px-8 py-4 rounded-full transition-all duration-300 font-medium text-lg"
+              data-testid="cta-get-started"
+            >
+              Get started
+            </a>
+            <button
+              onClick={() => setSignInModalOpen(true)}
+              className="text-muted-foreground hover:text-foreground transition-colors text-lg underline underline-offset-4"
+              data-testid="cta-contact"
+            >
+              Contact us
+            </button>
+          </div>
         </div>
       </section>
 
