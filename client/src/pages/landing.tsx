@@ -174,7 +174,7 @@ export default function Landing() {
         </div>
 
         {/* Floating AI Platform Logos */}
-        <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 pointer-events-none hidden md:block">
           {/* Top left - Custom Agent 1 */}
           <Link
             href="/agent/1"
