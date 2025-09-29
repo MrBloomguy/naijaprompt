@@ -1,6 +1,7 @@
 
 import { Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
+import { MapPin, MessageCircle } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -19,10 +20,22 @@ export default function Footer() {
               Nigeria's premier AI agent marketplace. Discover, hire, and monetize AI solutions built for Africa.
             </p>
             
-            {/* Location */}
-            <div className="flex items-center gap-2 text-muted-foreground mb-2">
-              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-              <span className="text-sm">🇳🇬 Nigeria</span>
+            {/* Contact Info */}
+            <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
+                <div>
+                  <div className="text-sm font-semibold text-foreground">Visit us</div>
+                  <div className="text-sm text-muted-foreground" data-testid="footer-location">Lagos, Nigeria</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <MessageCircle className="h-5 w-5 text-muted-foreground mt-0.5" />
+                <div>
+                  <div className="text-sm font-semibold text-foreground">Chat with us</div>
+                  <div className="text-sm text-muted-foreground" data-testid="footer-support">24/7 support</div>
+                </div>
+              </div>
             </div>
           </div>
 
