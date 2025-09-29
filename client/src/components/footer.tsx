@@ -1,7 +1,7 @@
 
 import { Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -22,14 +22,16 @@ export default function Footer() {
             
             {/* Contact Info */}
             <div className="space-y-3">
-              <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
-                <div>
-                  <div className="text-sm font-semibold text-foreground">Visit us</div>
-                  <div className="text-sm text-muted-foreground" data-testid="footer-location">Lagos, Nigeria</div>
+              <div>
+                <div className="text-sm font-semibold text-foreground mb-2">Contact us</div>
+                <div className="text-sm text-muted-foreground space-y-1" data-testid="footer-contact-social">
+                  <div>LinkedIn</div>
+                  <div>Instagram</div>
+                  <div>Facebook</div>
+                  <div>Twitter</div>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3 pt-2">
                 <MessageCircle className="h-5 w-5 text-muted-foreground mt-0.5" />
                 <div>
                   <div className="text-sm font-semibold text-foreground">Chat with us</div>
