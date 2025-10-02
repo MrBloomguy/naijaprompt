@@ -41,7 +41,7 @@ export default function Navbar() {
               <Link href="/">
                 <div className="flex items-center space-x-2 cursor-pointer">
                   <img
-                    src="/uploads/Group 12.png"
+                    src="/logo.png"
                     alt="NaijaPrompt"
                     className="w-8 h-8"
                   />
