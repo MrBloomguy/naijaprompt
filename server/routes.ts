@@ -1,7 +1,7 @@
 import express, { Request, Response, Express } from 'express';
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated as requireAuth } from "./supabaseAuth";
+import { setupAuth, requireAuth } from "./supabaseAuth";
 import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema, users, agents, agentInteractions, agentReviews, agentComments, agentUpvotes, agentRequests, notifications } from "@shared/schema";
 import { upload, processImage, getFileUrl } from "./upload";
 import { sendNotificationToUser } from "./websocket";
