@@ -205,7 +205,11 @@ export default function Navbar() {
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        onClick={() => (window.location.href = "/api/logout")}
+                        onClick={async () => {
+                          const { supabase } = await import("@/lib/supabase");
+                          await supabase.auth.signOut();
+                          window.location.href = "/";
+                        }}
                       >
                         <LogOut className="mr-2 h-4 w-4" />
                         <span data-testid="menu-logout">Log out</span>

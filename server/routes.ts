@@ -1,7 +1,7 @@
 import express, { Request, Response, Express } from 'express';
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated as requireAuth } from "./replitAuth";
+import { setupAuth, isAuthenticated as requireAuth } from "./supabaseAuth";
 import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema, users, agents, agentInteractions, agentReviews, agentComments, agentUpvotes, agentRequests, notifications } from "@shared/schema";
 import { upload, processImage, getFileUrl } from "./upload";
 import { sendNotificationToUser } from "./websocket";
@@ -23,7 +23,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -68,14 +68,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertAgentSchema.parse({
         ...req.body,
-        creatorId: req.user.claims.sub,
+        creatorId: req.user.id,
       });
       const agent = await storage.createAgent(validatedData);
 
       // Create notification for successful agent creation (non-blocking)
       try {
         const notification = await storage.addNotification({
-          userId: req.user.claims.sub,
+          userId: req.user.id,
           title: "Agent Created Successfully!",
           message: `Your agent "${agent.title}" has been created and is now live in the marketplace.`,
           type: "agent_created",
@@ -84,7 +84,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
         // Send real-time notification
-        sendNotificationToUser(req.user.claims.sub, notification);
+        sendNotificationToUser(req.user.id, notification);
       } catch (notificationError) {
         console.error("Error sending notification:", notificationError);
         // Continue with success response even if notification fails
@@ -100,7 +100,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/agents/:id', requireAuth, async (req: any, res) => {
     try {
       const agent = await storage.getAgent(req.params.id);
-      if (!agent || agent.creatorId !== req.user.claims.sub) {
+      if (!agent || agent.creatorId !== req.user.id) {
         return res.status(403).json({ message: "Unauthorized" });
       }
 
@@ -110,7 +110,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create notification for successful agent update (non-blocking)
       try {
         const notification = await storage.addNotification({
-          userId: req.user.claims.sub,
+          userId: req.user.id,
           title: "Agent Updated Successfully!",
           message: `Your agent "${updatedAgent.title}" has been updated and changes are now live.`,
           type: "agent_updated",
@@ -119,7 +119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
         // Send real-time notification
-        sendNotificationToUser(req.user.claims.sub, notification);
+        sendNotificationToUser(req.user.id, notification);
       } catch (notificationError) {
         console.error("Error sending notification:", notificationError);
         // Continue with success response even if notification fails
@@ -135,7 +135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/agents/:id', requireAuth, async (req: any, res) => {
     try {
       const agent = await storage.getAgent(req.params.id);
-      if (!agent || agent.creatorId !== req.user.claims.sub) {
+      if (!agent || agent.creatorId !== req.user.id) {
         return res.status(403).json({ message: "Unauthorized" });
       }
 
@@ -363,7 +363,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Creator dashboard
   app.get('/api/creator/agents', requireAuth, async (req: any, res) => {
     try {
-      const agents = await storage.getCreatorAgents(req.user.claims.sub);
+      const agents = await storage.getCreatorAgents(req.user.id);
       res.json(agents);
     } catch (error) {
       console.error("Error fetching creator agents:", error);
@@ -373,7 +373,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/creator/stats', requireAuth, async (req: any, res) => {
     try {
-      const stats = await storage.getCreatorStats(req.user.claims.sub);
+      const stats = await storage.getCreatorStats(req.user.id);
       res.json(stats);
     } catch (error) {
       console.error("Error fetching creator stats:", error);
@@ -386,7 +386,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { referrerCode } = req.body;
       if (referrerCode) {
-        await storage.processReferral(referrerCode, req.user.claims.sub);
+        await storage.processReferral(referrerCode, req.user.id);
       }
       res.json({ message: "Referral processed successfully" });
     } catch (error) {
@@ -397,7 +397,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/referrals', requireAuth, async (req: any, res) => {
     try {
-      const referrals = await storage.getUserReferrals(req.user.claims.sub);
+      const referrals = await storage.getUserReferrals(req.user.id);
       res.json(referrals);
     } catch (error) {
       console.error("Error fetching referrals:", error);
@@ -427,7 +427,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Wallet endpoints
   app.get('/api/wallet/transactions', requireAuth, async (req: any, res) => {
     try {
-      const transactions = await storage.getUserTransactions(req.user.claims.sub);
+      const transactions = await storage.getUserTransactions(req.user.id);
       res.json(transactions);
     } catch (error) {
       console.error("Error fetching transactions:", error);
@@ -439,7 +439,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { amount, reference } = req.body;
       await storage.addWalletTransaction(
-        req.user.claims.sub,
+        req.user.id,
         "deposit",
         amount,
         "Wallet deposit",
@@ -560,7 +560,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/requests', requireAuth, async (req: any, res) => {
     try {
-      const requests = await storage.getUserRequests(req.user.claims.sub);
+      const requests = await storage.getUserRequests(req.user.id);
       res.json(requests);
     } catch (error) {
       console.error("Error fetching requests:", error);
@@ -848,9 +848,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           lastName: lastName.trim(),
           updatedAt: new Date()
         })
-        .where(eq(users.id, req.user.claims.sub));
+        .where(eq(users.id, req.user.id));
 
-      const updatedUser = await storage.getUser(req.user.claims.sub);
+      const updatedUser = await storage.getUser(req.user.id);
       res.json(updatedUser);
     } catch (error) {
       console.error("Error updating user:", error);
@@ -883,7 +883,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await db
         .update(users)
         .set({ profileImageUrl: fileUrl })
-        .where(eq(users.id, req.user.claims.sub));
+        .where(eq(users.id, req.user.id));
 
       res.json({ url: fileUrl });
     } catch (error) {
@@ -913,7 +913,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/chat/:agentId/messages', requireAuth, async (req: any, res) => {
     try {
       const messages = await storage.getChatMessages(
-        req.user.claims.sub,
+        req.user.id,
         req.params.agentId
       );
       res.json(messages);
@@ -927,7 +927,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { message } = req.body;
       const newMessage = await storage.sendChatMessage(
-        req.user.claims.sub,
+        req.user.id,
         req.params.agentId,
         message
       );
@@ -1028,13 +1028,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/payment/initialize', requireAuth, async (req: any, res) => {
     try {
       const { amount, agentId, sessionDuration } = req.body;
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user.id);
 
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
 
-      const txRef = `NP_${Date.now()}_${req.user.claims.sub}`;
+      const txRef = `NP_${Date.now()}_${req.user.id}`;
 
       const paymentData = {
         amount: parseFloat(amount),
@@ -1051,7 +1051,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Store payment record
       await storage.createPaymentRecord({
-        userId: req.user.claims.sub,
+        userId: req.user.id,
         agentId,
         amount: amount,
         currency: 'NGN',
@@ -1119,7 +1119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { txRef } = req.params;
       const paymentRecord = await storage.getPaymentByTxRef(txRef);
 
-      if (!paymentRecord || paymentRecord.userId !== req.user.claims.sub) {
+      if (!paymentRecord || paymentRecord.userId !== req.user.id) {
         return res.status(404).json({ message: "Payment not found" });
       }
 
@@ -1145,7 +1145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Virtual Account Management
   app.post('/api/wallet/create-virtual-account', requireAuth, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user.id);
 
       if (!user) {
         return res.status(404).json({ message: "User not found" });
@@ -1154,7 +1154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const virtualAccountData = {
         email: user.email,
         is_permanent: true,
-        tx_ref: `VA_${Date.now()}_${req.user.claims.sub}`,
+        tx_ref: `VA_${Date.now()}_${req.user.id}`,
         firstname: user.firstName,
         lastname: user.lastName,
         narration: `${user.firstName} ${user.lastName} - NaijaPrompt Wallet`,
@@ -1165,7 +1165,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (response.status === 'success') {
         // Store virtual account details
         await storage.storeVirtualAccount({
-          userId: req.user.claims.sub,
+          userId: req.user.id,
           accountNumber: response.data.account_number,
           accountName: response.data.account_name,
           bankName: response.data.bank_name,
@@ -1182,7 +1182,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/wallet/virtual-account', requireAuth, async (req: any, res) => {
     try {
-      const virtualAccount = await storage.getUserVirtualAccount(req.user.claims.sub);
+      const virtualAccount = await storage.getUserVirtualAccount(req.user.id);
       res.json(virtualAccount);
     } catch (error) {
       console.error("Error fetching virtual account:", error);
