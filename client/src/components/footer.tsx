@@ -12,7 +12,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="md:col-span-2">
             <div className="flex items-center space-x-2 mb-6">
-              <img src="/uploads/Group 10.png" alt="NaijaPrompt" className="w-8 h-8" />
+              <img src="/uploads/Group 12.png" alt="NaijaPrompt" className="w-8 h-8" />
               <span className="text-2xl font-bold text-foreground">NaijaPrompt</span>
               <Badge className="text-xs bg-green-100 text-green-800 border-green-200">NG</Badge>
             </div>

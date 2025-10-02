@@ -40,7 +40,7 @@ export default function Navbar() {
             <div className="flex items-center">
               <Link href="/">
                 <div className="flex items-center space-x-2 cursor-pointer">
-                  <img src="/uploads/Group 10.png" alt="NaijaPrompt" className="w-8 h-8" />
+                  <img src="/uploads/Group 12.png" alt="NaijaPrompt" className="w-8 h-8" />
                   <span className="text-xl font-bold text-foreground" data-testid="logo-text">NaijaPrompt</span>
                   <Badge className="text-xs bg-green-100 text-green-800 border-green-200">NG</Badge>
                 </div>
