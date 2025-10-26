@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Trophy, TrendingUp, Star, Users, Zap } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function SolverMeter() {
   const { data: topAgents, isLoading } = useQuery({
@@ -19,6 +20,61 @@ export default function SolverMeter() {
     'from-gray-400 to-gray-500',
     'from-orange-400 to-orange-500'
   ];
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center mb-12">
+            <div className="bg-gradient-to-r from-blue-600 to-primary rounded-xl p-8 text-white mb-8">
+              <Trophy className="h-16 w-16 mx-auto mb-4" />
+              <h1 className="text-4xl font-bold mb-4" data-testid="solver-meter-title">
+                🏆 Solver Meter
+              </h1>
+              <p className="text-xl opacity-90 max-w-2xl mx-auto" data-testid="solver-meter-description">
+                Top problem-solving AI agents this week. These agents have successfully helped the most users
+                solve their challenges and achieve their goals.
+              </p>
+            </div>
+          </div>
+
+          <div className="mb-8">
+            <Skeleton className="h-10 w-64 mb-2" />
+            <Skeleton className="h-6 w-96" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            {[...Array(3)].map((_, i) => (
+              <Card key={i} className="p-6">
+                <Skeleton className="h-6 w-32 mb-4" />
+                <Skeleton className="h-12 w-24 mb-2" />
+                <Skeleton className="h-4 w-full" />
+              </Card>
+            ))}
+          </div>
+
+          <Card>
+            <div className="p-6">
+              <Skeleton className="h-8 w-48 mb-6" />
+              {[...Array(10)].map((_, i) => (
+                <div key={i} className="flex items-center gap-4 p-4 border-b last:border-b-0">
+                  <Skeleton className="h-8 w-8 rounded-full" />
+                  <Skeleton className="h-12 w-12 rounded-lg" />
+                  <div className="flex-1">
+                    <Skeleton className="h-5 w-48 mb-2" />
+                    <Skeleton className="h-4 w-32" />
+                  </div>
+                  <Skeleton className="h-6 w-24" />
+                </div>
+              ))}
+            </div>
+          </Card>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -33,28 +89,13 @@ export default function SolverMeter() {
               🏆 Solver Meter
             </h1>
             <p className="text-xl opacity-90 max-w-2xl mx-auto" data-testid="solver-meter-description">
-              Top problem-solving AI agents this week. These agents have successfully helped the most users 
+              Top problem-solving AI agents this week. These agents have successfully helped the most users
               solve their challenges and achieve their goals.
             </p>
           </div>
         </div>
 
-        {isLoading ? (
-          <div className="space-y-8">
-            {/* Top 3 skeleton */}
-            <div className="grid md:grid-cols-3 gap-6">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-48 bg-muted animate-pulse rounded-xl" data-testid={`skeleton-top-${i}`} />
-              ))}
-            </div>
-            {/* Leaderboard skeleton */}
-            <div className="space-y-4">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="h-20 bg-muted animate-pulse rounded-xl" data-testid={`skeleton-rank-${i}`} />
-              ))}
-            </div>
-          </div>
-        ) : topAgents && topAgents.length > 0 ? (
+        {topAgents && topAgents.length > 0 ? (
           <div className="space-y-12">
             {/* Top 3 Podium */}
             <section>
@@ -64,7 +105,7 @@ export default function SolverMeter() {
               <div className="grid md:grid-cols-3 gap-6">
                 {topAgents.slice(0, 3).map((agent: any, index: number) => (
                   <Link key={agent.id} href={`/agent/${agent.id}`}>
-                    <Card 
+                    <Card
                       className={`bg-gradient-to-br ${colors[index]} text-white relative overflow-hidden cursor-pointer hover:scale-105 transition-all duration-200`}
                       data-testid={`card-champion-${agent.id}`}
                     >
@@ -123,7 +164,7 @@ export default function SolverMeter() {
                   <div className="space-y-0">
                     {topAgents.map((agent: any, index: number) => (
                       <Link key={agent.id} href={`/agent/${agent.id}`}>
-                        <div 
+                        <div
                           className={`flex items-center p-6 hover:bg-muted/50 transition-colors cursor-pointer ${
                             index < topAgents.length - 1 ? 'border-b border-border' : ''
                           } ${index < 3 ? 'bg-primary/5' : ''}`}
@@ -246,7 +287,7 @@ export default function SolverMeter() {
                     Want to Join the Leaderboard?
                   </h3>
                   <p className="text-muted-foreground mb-6 max-w-2xl mx-auto" data-testid="cta-description">
-                    Create your own AI agent and start solving problems for users across Nigeria. 
+                    Create your own AI agent and start solving problems for users across Nigeria.
                     Earn money while making a difference.
                   </p>
                   <Link href="/creator-dashboard">

@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -10,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 import { 
   Wallet, 
   Plus, 
@@ -44,9 +44,9 @@ export default function WalletPage() {
             agentId: null, // No agent for wallet deposits
           }),
         });
-        
+
         if (!response.ok) throw new Error("Failed to initialize payment");
-        
+
         const paymentData = await response.json();
         if (paymentData.status === 'success') {
           window.location.href = paymentData.data.link;
@@ -62,7 +62,7 @@ export default function WalletPage() {
             reference: `DEP_${Date.now()}`
           }),
         });
-        
+
         if (!response.ok) throw new Error("Failed to process deposit");
         return response.json();
       }
@@ -126,6 +126,62 @@ export default function WalletPage() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="mb-8">
+            <Skeleton className="h-10 w-32 mb-2" />
+            <Skeleton className="h-6 w-96" />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-6">
+              <Card className="p-6">
+                <Skeleton className="h-6 w-48 mb-4" />
+                <Skeleton className="h-16 w-48 mb-4" />
+                <div className="flex gap-4">
+                  <Skeleton className="h-10 w-32" />
+                  <Skeleton className="h-10 w-32" />
+                </div>
+              </Card>
+
+              <Card className="p-6">
+                <Skeleton className="h-6 w-48 mb-6" />
+                {[...Array(8)].map((_, i) => (
+                  <div key={i} className="flex items-center justify-between p-4 border-b last:border-b-0">
+                    <div className="flex items-center gap-4">
+                      <Skeleton className="h-10 w-10 rounded-full" />
+                      <div>
+                        <Skeleton className="h-5 w-32 mb-2" />
+                        <Skeleton className="h-4 w-24" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-6 w-20" />
+                  </div>
+                ))}
+              </Card>
+            </div>
+
+            <div className="space-y-6">
+              <Card className="p-6">
+                <Skeleton className="h-6 w-32 mb-4" />
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="mb-4">
+                    <Skeleton className="h-4 w-24 mb-2" />
+                    <Skeleton className="h-6 w-full" />
+                  </div>
+                ))}
+              </Card>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -165,7 +221,7 @@ export default function WalletPage() {
                   className="mt-1"
                 />
               </div>
-              
+
               <div>
                 <Label className="text-sm font-medium">Payment Method</Label>
                 <div className="grid grid-cols-1 gap-2 mt-2">
@@ -186,7 +242,7 @@ export default function WalletPage() {
                   </label>
                 </div>
               </div>
-              
+
               <Button 
                 onClick={handleDeposit}
                 disabled={depositMutation.isPending}
@@ -205,13 +261,7 @@ export default function WalletPage() {
             <CardTitle>Transaction History</CardTitle>
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-              <div className="space-y-4">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-16 bg-muted animate-pulse rounded-lg" />
-                ))}
-              </div>
-            ) : Array.isArray(transactions) && transactions.length > 0 ? (
+            {Array.isArray(transactions) && transactions.length > 0 ? (
               <div className="space-y-4">
                 {transactions.map((transaction: any) => (
                   <div 

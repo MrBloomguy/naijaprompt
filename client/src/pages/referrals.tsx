@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
@@ -12,13 +11,15 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { 
   Gift, 
   Users, 
   DollarSign, 
   Copy,
   Share2,
-  UserPlus
+  UserPlus,
+  TrendingUp
 } from "lucide-react";
 
 export default function Referrals() {
@@ -46,7 +47,7 @@ export default function Referrals() {
 
   const copyReferralLink = () => {
     if (!user?.referralCode) return;
-    
+
     const referralLink = `${window.location.origin}?ref=${user.referralCode}`;
     navigator.clipboard.writeText(referralLink);
     toast({
@@ -57,9 +58,9 @@ export default function Referrals() {
 
   const shareReferralLink = async () => {
     if (!user?.referralCode) return;
-    
+
     const referralLink = `${window.location.origin}?ref=${user.referralCode}`;
-    
+
     if (navigator.share) {
       try {
         await navigator.share({
@@ -77,6 +78,55 @@ export default function Referrals() {
 
   const totalEarned = Array.isArray(referrals) ? referrals.reduce((sum: number, ref: any) => 
     sum + parseFloat(ref.bonus || "0"), 0) : 0;
+
+  // Add skeleton loading for referrals page
+  if (referralsLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="mb-8">
+            <Skeleton className="h-10 w-48 mb-2" />
+            <Skeleton className="h-6 w-96" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            {[...Array(4)].map((_, i) => (
+              <Card key={i} className="p-6">
+                <Skeleton className="h-5 w-32 mb-4" />
+                <Skeleton className="h-10 w-24 mb-2" />
+                <Skeleton className="h-4 w-full" />
+              </Card>
+            ))}
+          </div>
+
+          <Card className="p-6 mb-8">
+            <Skeleton className="h-6 w-48 mb-4" />
+            <Skeleton className="h-12 w-full mb-4" />
+            <Skeleton className="h-10 w-32" />
+          </Card>
+
+          <Card className="p-6">
+            <Skeleton className="h-6 w-48 mb-6" />
+            {[...Array(3)].map((_, i) => ( // Reduced to 3 for visual balance, can be adjusted
+              <div key={i} className="flex items-center justify-between p-4 border-b last:border-b-0">
+                <div className="flex items-center gap-4">
+                  <Skeleton className="h-10 w-10 rounded-full" />
+                  <div>
+                    <Skeleton className="h-5 w-32 mb-2" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                </div>
+                <Skeleton className="h-6 w-20" />
+              </div>
+            ))}
+          </Card>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -167,7 +217,7 @@ export default function Referrals() {
                 />
               </div>
             </div>
-            
+
             <div className="flex space-x-2">
               <Button onClick={copyReferralLink} variant="outline" className="flex-1" data-testid="button-copy">
                 <Copy className="h-4 w-4 mr-2" />
@@ -197,7 +247,7 @@ export default function Referrals() {
                   Send your unique referral link to friends and family
                 </p>
               </div>
-              
+
               <div className="text-center p-4">
                 <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
                   <UserPlus className="h-6 w-6 text-primary" />
@@ -207,7 +257,7 @@ export default function Referrals() {
                   Your friend creates an account using your link
                 </p>
               </div>
-              
+
               <div className="text-center p-4">
                 <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
                   <Gift className="h-6 w-6 text-primary" />

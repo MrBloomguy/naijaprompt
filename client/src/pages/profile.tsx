@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/navbar";
@@ -8,37 +7,38 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
-import { 
-  User, 
-  Wallet, 
-  Bell, 
-  Settings, 
+import {
+  User,
+  Wallet,
+  Bell,
+  Settings,
   Bot,
   Star,
   Clock,
   TrendingUp,
   MessageCircle
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton"; // Import Skeleton component
 
 export default function Profile() {
   const { user, isAuthenticated } = useAuth();
 
-  const { data: userStats } = useQuery({
+  const { data: userStats, isLoading: isLoadingUserStats } = useQuery({
     queryKey: ["/api/user/stats"],
     enabled: isAuthenticated,
   });
 
-  const { data: recentActivity } = useQuery({
+  const { data: recentActivity, isLoading: isLoadingRecentActivity } = useQuery({
     queryKey: ["/api/user/recent-activity"],
     enabled: isAuthenticated,
   });
 
-  const { data: creatorAgents } = useQuery({
+  const { data: creatorAgents, isLoading: isLoadingCreatorAgents } = useQuery({
     queryKey: ["/api/creator/agents"],
     enabled: isAuthenticated,
   });
 
-  const { data: creatorStats } = useQuery({
+  const { data: creatorStats, isLoading: isLoadingCreatorStats } = useQuery({
     queryKey: ["/api/creator/stats"],
     enabled: isAuthenticated,
   });
@@ -46,6 +46,8 @@ export default function Profile() {
   // Determine if user is a seller (has created agents) or buyer
   const isSeller = creatorAgents && creatorAgents.length > 0;
   const userType = isSeller ? 'Seller' : 'Buyer';
+
+  const isLoading = isLoadingUserStats || isLoadingRecentActivity || isLoadingCreatorAgents || isLoadingCreatorStats;
 
   if (!isAuthenticated) {
     return (
@@ -60,10 +62,63 @@ export default function Profile() {
     );
   }
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="mb-8">
+            <Skeleton className="h-10 w-32 mb-2" />
+            <Skeleton className="h-6 w-96" />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-6">
+              <Card className="p-6">
+                <div className="flex items-start gap-6 mb-6">
+                  <Skeleton className="h-24 w-24 rounded-full" />
+                  <div className="flex-1">
+                    <Skeleton className="h-8 w-48 mb-2" />
+                    <Skeleton className="h-5 w-64 mb-4" />
+                    <Skeleton className="h-10 w-32" />
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="p-6">
+                <Skeleton className="h-6 w-48 mb-6" />
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="mb-4">
+                    <Skeleton className="h-4 w-32 mb-2" />
+                    <Skeleton className="h-10 w-full" />
+                  </div>
+                ))}
+                <Skeleton className="h-10 w-32 mt-6" />
+              </Card>
+            </div>
+
+            <div className="space-y-6">
+              <Card className="p-6">
+                <Skeleton className="h-6 w-32 mb-4" />
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="flex justify-between mb-3">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                ))}
+              </Card>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      
+
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Profile Header */}
         <div className="mb-8">
@@ -121,7 +176,7 @@ export default function Profile() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total Earnings</CardTitle>
@@ -133,7 +188,7 @@ export default function Profile() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Problems Solved</CardTitle>
@@ -145,7 +200,7 @@ export default function Profile() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Active Clients</CardTitle>
@@ -172,7 +227,7 @@ export default function Profile() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total Spent</CardTitle>
@@ -184,7 +239,7 @@ export default function Profile() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Agents Used</CardTitle>
@@ -196,7 +251,7 @@ export default function Profile() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Messages Sent</CardTitle>
@@ -226,7 +281,7 @@ export default function Profile() {
                   </CardContent>
                 </Link>
               </Card>
-              
+
               <Card className="hover:shadow-md transition-shadow cursor-pointer">
                 <Link href="/wallet">
                   <CardContent className="p-6 text-center">
@@ -236,7 +291,7 @@ export default function Profile() {
                   </CardContent>
                 </Link>
               </Card>
-              
+
               <Card className="hover:shadow-md transition-shadow cursor-pointer">
                 <Link href="/discover">
                   <CardContent className="p-6 text-center">
@@ -259,7 +314,7 @@ export default function Profile() {
                   </CardContent>
                 </Link>
               </Card>
-              
+
               <Card className="hover:shadow-md transition-shadow cursor-pointer">
                 <Link href="/creator-dashboard">
                   <CardContent className="p-6 text-center">
@@ -269,7 +324,7 @@ export default function Profile() {
                   </CardContent>
                 </Link>
               </Card>
-              
+
               <Card className="hover:shadow-md transition-shadow cursor-pointer">
                 <Link href="/wallet">
                   <CardContent className="p-6 text-center">
@@ -363,7 +418,7 @@ export default function Profile() {
           )}
         </div>
       </main>
-      
+
       <Footer />
     </div>
   );

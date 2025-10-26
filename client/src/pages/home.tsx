@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { useState, useEffect } from "react";
 import { Search, Star, TrendingUp, Gift } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
   const { user, isAuthenticated } = useAuth();
@@ -57,6 +58,57 @@ export default function Home() {
       window.location.href = `/discover?search=${encodeURIComponent(searchQuery)}`;
     }
   };
+
+  const isLoading = featuredLoading || recentLoading; // Combine loading states
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="mb-8">
+            <Skeleton className="h-10 w-48 mb-2" />
+            <Skeleton className="h-6 w-96" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            {[...Array(3)].map((_, i) => (
+              <Card key={i} className="p-6">
+                <div className="flex items-center justify-between mb-2">
+                  <Skeleton className="h-5 w-32" />
+                  <Skeleton className="h-8 w-8 rounded-full" />
+                </div>
+                <Skeleton className="h-10 w-24 mb-1" />
+                <Skeleton className="h-4 w-full" />
+              </Card>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <Card className="p-6">
+              <Skeleton className="h-6 w-48 mb-6" />
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex items-center gap-4 mb-4">
+                  <Skeleton className="h-12 w-12 rounded-lg" />
+                  <div className="flex-1">
+                    <Skeleton className="h-5 w-3/4 mb-2" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                  <Skeleton className="h-8 w-20" />
+                </div>
+              ))}
+            </Card>
+
+            <Card className="p-6">
+              <Skeleton className="h-6 w-48 mb-6" />
+              <Skeleton className="h-64 w-full" />
+            </Card>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">

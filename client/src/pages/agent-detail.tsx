@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Heart,
   Bookmark,
@@ -350,21 +351,56 @@ export default function AgentDetail() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="animate-pulse space-y-8">
-            <div className="h-8 bg-muted rounded w-1/3" />
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 space-y-4">
-                <div className="h-64 bg-muted rounded-xl" />
-                <div className="h-32 bg-muted rounded-xl" />
-              </div>
-              <div className="space-y-4">
-                <div className="h-48 bg-muted rounded-xl" />
-                <div className="h-32 bg-muted rounded-xl" />
-              </div>
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <Skeleton className="h-6 w-32 mb-6" />
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-6">
+              <Card className="p-6">
+                <div className="flex items-start gap-6 mb-6">
+                  <Skeleton className="h-24 w-24 rounded-lg" />
+                  <div className="flex-1">
+                    <Skeleton className="h-8 w-3/4 mb-2" />
+                    <Skeleton className="h-5 w-1/2 mb-4" />
+                    <div className="flex gap-2">
+                      <Skeleton className="h-6 w-20" />
+                      <Skeleton className="h-6 w-20" />
+                    </div>
+                  </div>
+                </div>
+                <Skeleton className="h-24 w-full mb-4" />
+                <div className="flex gap-4">
+                  <Skeleton className="h-10 flex-1" />
+                  <Skeleton className="h-10 w-32" />
+                </div>
+              </Card>
+
+              <Card className="p-6">
+                <Skeleton className="h-6 w-32 mb-4" />
+                <Skeleton className="h-32 w-full" />
+              </Card>
+            </div>
+
+            <div className="space-y-6">
+              <Card className="p-6">
+                <Skeleton className="h-6 w-24 mb-4" />
+                <Skeleton className="h-12 w-full mb-4" />
+                <Skeleton className="h-10 w-full" />
+              </Card>
+
+              <Card className="p-6">
+                <Skeleton className="h-6 w-32 mb-4" />
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="flex justify-between mb-3">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                ))}
+              </Card>
             </div>
           </div>
-        </div>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -411,8 +447,8 @@ export default function AgentDetail() {
                 {/* Agent Cover Image/Banner */}
                 <div className="w-full h-64 bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-lg overflow-hidden relative">
                   {agent.imageUrl ? (
-                    <img 
-                      src={agent.imageUrl} 
+                    <img
+                      src={agent.imageUrl}
                       alt={`${agent.title} cover`}
                       className="w-full h-full object-cover"
                     />
@@ -424,7 +460,7 @@ export default function AgentDetail() {
                     </div>
                   )}
                 </div>
-                
+
                 <div className="p-6">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -523,8 +559,8 @@ export default function AgentDetail() {
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {agent.screenshots.map((screenshot: string, index: number) => (
                       <div key={index} className="aspect-video bg-muted rounded-lg overflow-hidden">
-                        <img 
-                          src={screenshot} 
+                        <img
+                          src={screenshot}
                           alt={`${agent.title} screenshot ${index + 1}`}
                           className="w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer"
                           onClick={() => window.open(screenshot, '_blank')}
@@ -909,7 +945,7 @@ export default function AgentDetail() {
                   <span className="font-semibold" data-testid="text-created-date">
                     {agent.createdAt ? new Date(agent.createdAt).toLocaleDateString('en-GB', {
                       day: '2-digit',
-                      month: '2-digit', 
+                      month: '2-digit',
                       year: 'numeric'
                     }) : 'N/A'}
                   </span>
