@@ -29,7 +29,7 @@ export async function setupAuth(app: Express) {
   app.get('/api/auth/user', requireAuth, async (req: any, res) => {
     try {
       const supabaseUser = req.user;
-      const user = await storage.getUserById(supabaseUser.id);
+      const user = await storage.getUser(supabaseUser.id);
       
       if (!user) {
         // Create user if doesn't exist
@@ -40,7 +40,7 @@ export async function setupAuth(app: Express) {
           lastName: supabaseUser.user_metadata?.last_name || '',
           profileImageUrl: supabaseUser.user_metadata?.avatar_url || '',
         });
-        const newUser = await storage.getUserById(supabaseUser.id);
+        const newUser = await storage.getUser(supabaseUser.id);
         return res.json(newUser);
       }
       
