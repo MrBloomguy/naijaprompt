@@ -38,6 +38,7 @@ function Router() {
       {/* Routes available to everyone */}
       <Route path="/discover" component={Discover} />
       <Route path="/agent/:id" component={AgentDetail} />
+      <Route path="/solver-meter" component={SolverMeter} />
 
       {/* Support and Legal Pages */}
       <Route path="/support" component={Support} />
@@ -61,7 +62,6 @@ function Router() {
           <Route path="/" component={Profile} />
           <Route path="/home" component={Home} />
           <Route path="/profile" component={Profile} />
-          <Route path="/solver-meter" component={SolverMeter} />
           <Route path="/creator" component={CreatorDashboard} />
           <Route path="/creator-dashboard" component={CreatorDashboard} />
           <Route path="/checkout/:agentId" component={Checkout} />
