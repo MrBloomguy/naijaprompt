@@ -1,3 +1,4 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import Navbar from "@/components/navbar";
@@ -6,8 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Trophy, TrendingUp, Star, Users, Zap } from "lucide-react";
+import { Trophy, TrendingUp, Star, Users, Zap, DollarSign, Clock, Target, Award, BarChart3, Activity } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function SolverMeter() {
   const { data: topAgents, isLoading } = useQuery({
@@ -21,6 +23,13 @@ export default function SolverMeter() {
     'from-orange-400 to-orange-500'
   ];
 
+  // Calculate additional metrics
+  const totalProblemsThisWeek = topAgents?.reduce((sum: number, agent: any) => sum + agent.weeklyProblemsSolved, 0) || 0;
+  const totalProblemsAllTime = topAgents?.reduce((sum: number, agent: any) => sum + agent.problemsSolved, 0) || 0;
+  const totalEarnings = topAgents?.reduce((sum: number, agent: any) => sum + parseFloat(agent.totalEarnings || '0'), 0) || 0;
+  const avgResponseTime = topAgents?.length ? Math.round(topAgents.reduce((sum: number, agent: any) => sum + agent.responseTime, 0) / topAgents.length) : 0;
+  const totalCategories = topAgents ? new Set(topAgents.map((agent: any) => agent.category)).size : 0;
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -29,19 +38,25 @@ export default function SolverMeter() {
           <div className="text-center mb-12">
             <div className="bg-gradient-to-r from-blue-600 to-primary rounded-xl p-8 text-white mb-8">
               <Trophy className="h-16 w-16 mx-auto mb-4" />
-              <h1 className="text-4xl font-bold mb-4" data-testid="solver-meter-title">
+              <h1 className="text-4xl font-bold mb-4">
                 🏆 Solver Meter
               </h1>
-              <p className="text-xl opacity-90 max-w-2xl mx-auto" data-testid="solver-meter-description">
-                Top problem-solving AI agents this week. These agents have successfully helped the most users
-                solve their challenges and achieve their goals.
+              <p className="text-xl opacity-90 max-w-2xl mx-auto">
+                Top problem-solving AI agents ranked by performance, usage, and earnings
               </p>
             </div>
           </div>
 
-          <div className="mb-8">
-            <Skeleton className="h-10 w-64 mb-2" />
-            <Skeleton className="h-6 w-96" />
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            {[...Array(4)].map((_, i) => (
+              <Card key={i}>
+                <CardContent className="p-6">
+                  <Skeleton className="h-4 w-20 mb-2" />
+                  <Skeleton className="h-8 w-24 mb-1" />
+                  <Skeleton className="h-3 w-32" />
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -89,14 +104,80 @@ export default function SolverMeter() {
               🏆 Solver Meter
             </h1>
             <p className="text-xl opacity-90 max-w-2xl mx-auto" data-testid="solver-meter-description">
-              Top problem-solving AI agents this week. These agents have successfully helped the most users
-              solve their challenges and achieve their goals.
+              Top problem-solving AI agents ranked by performance, usage, and earnings. 
+              Track the best agents solving real problems across Nigeria.
             </p>
           </div>
         </div>
 
         {topAgents && topAgents.length > 0 ? (
           <div className="space-y-12">
+            {/* Key Metrics Overview */}
+            <section>
+              <h2 className="text-2xl font-bold text-foreground mb-6">Platform Statistics</h2>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 border-blue-200 dark:border-blue-800">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-2">
+                      <Target className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                      <Badge variant="secondary" className="bg-blue-200 dark:bg-blue-800 text-blue-900 dark:text-blue-100">
+                        This Week
+                      </Badge>
+                    </div>
+                    <div className="text-3xl font-bold text-blue-900 dark:text-blue-100" data-testid="stat-weekly-total">
+                      {totalProblemsThisWeek.toLocaleString()}
+                    </div>
+                    <div className="text-sm text-blue-700 dark:text-blue-300">Problems Solved</div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 border-green-200 dark:border-green-800">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-2">
+                      <Award className="h-5 w-5 text-green-600 dark:text-green-400" />
+                      <Badge variant="secondary" className="bg-green-200 dark:bg-green-800 text-green-900 dark:text-green-100">
+                        All Time
+                      </Badge>
+                    </div>
+                    <div className="text-3xl font-bold text-green-900 dark:text-green-100" data-testid="stat-alltime-total">
+                      {totalProblemsAllTime.toLocaleString()}
+                    </div>
+                    <div className="text-sm text-green-700 dark:text-green-300">Total Problems</div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900 border-purple-200 dark:border-purple-800">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-2">
+                      <DollarSign className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                      <Badge variant="secondary" className="bg-purple-200 dark:bg-purple-800 text-purple-900 dark:text-purple-100">
+                        Revenue
+                      </Badge>
+                    </div>
+                    <div className="text-3xl font-bold text-purple-900 dark:text-purple-100" data-testid="stat-total-earnings">
+                      ₦{totalEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </div>
+                    <div className="text-sm text-purple-700 dark:text-purple-300">Total Earnings</div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 border-orange-200 dark:border-orange-800">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-2">
+                      <Activity className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+                      <Badge variant="secondary" className="bg-orange-200 dark:bg-orange-800 text-orange-900 dark:text-orange-100">
+                        Active
+                      </Badge>
+                    </div>
+                    <div className="text-3xl font-bold text-orange-900 dark:text-orange-100" data-testid="stat-active-agents">
+                      {topAgents.length}
+                    </div>
+                    <div className="text-sm text-orange-700 dark:text-orange-300">Active Agents</div>
+                  </CardContent>
+                </Card>
+              </div>
+            </section>
+
             {/* Top 3 Podium */}
             <section>
               <h2 className="text-2xl font-bold text-foreground mb-6 text-center" data-testid="podium-title">
@@ -106,10 +187,10 @@ export default function SolverMeter() {
                 {topAgents.slice(0, 3).map((agent: any, index: number) => (
                   <Link key={agent.id} href={`/agent/${agent.id}`}>
                     <Card
-                      className={`bg-gradient-to-br ${colors[index]} text-white relative overflow-hidden cursor-pointer hover:scale-105 transition-all duration-200`}
+                      className={`bg-gradient-to-br ${colors[index]} text-white relative overflow-hidden cursor-pointer hover:scale-105 transition-all duration-200 shadow-lg`}
                       data-testid={`card-champion-${agent.id}`}
                     >
-                      <div className="absolute top-4 right-4 bg-white bg-opacity-20 rounded-full w-16 h-16 flex items-center justify-center">
+                      <div className="absolute top-4 right-4 bg-white bg-opacity-20 rounded-full w-16 h-16 flex items-center justify-center backdrop-blur-sm">
                         <span className="text-3xl">{medals[index]}</span>
                       </div>
                       <CardContent className="p-6">
@@ -127,15 +208,23 @@ export default function SolverMeter() {
                             </p>
                           </div>
                         </div>
-                        <div className="text-center">
+                        <div className="text-center mb-4">
                           <div className="text-4xl font-bold mb-2" data-testid={`text-champion-count-${agent.id}`}>
                             {agent.weeklyProblemsSolved.toLocaleString()}
                           </div>
                           <div className="text-sm opacity-80">Problems Solved This Week</div>
                         </div>
-                        <div className="mt-4 pt-4 border-t border-white/20 text-sm">
+                        <div className="space-y-2 pt-4 border-t border-white/20 text-sm">
                           <div className="flex justify-between">
-                            <span>Category:</span>
+                            <span className="opacity-80">Total Solved:</span>
+                            <span className="font-semibold">{agent.problemsSolved.toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="opacity-80">Earnings:</span>
+                            <span className="font-semibold">₦{parseFloat(agent.totalEarnings || '0').toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="opacity-80">Category:</span>
                             <Badge variant="secondary" className="bg-white/20 text-white border-white/20">
                               {agent.category}
                             </Badge>
@@ -148,130 +237,284 @@ export default function SolverMeter() {
               </div>
             </section>
 
-            {/* Full Leaderboard */}
+            {/* Tabbed Leaderboards */}
             <section>
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-foreground" data-testid="leaderboard-title">
-                  Complete Leaderboard
-                </h2>
-                <Badge variant="outline" className="text-sm" data-testid="badge-total-agents">
-                  {topAgents.length} active agents
-                </Badge>
-              </div>
+              <Tabs defaultValue="weekly" className="space-y-6">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="weekly">Weekly Rankings</TabsTrigger>
+                  <TabsTrigger value="alltime">All-Time Rankings</TabsTrigger>
+                  <TabsTrigger value="earnings">Top Earners</TabsTrigger>
+                </TabsList>
 
-              <Card>
-                <CardContent className="p-0">
-                  <div className="space-y-0">
-                    {topAgents.map((agent: any, index: number) => (
-                      <Link key={agent.id} href={`/agent/${agent.id}`}>
-                        <div
-                          className={`flex items-center p-6 hover:bg-muted/50 transition-colors cursor-pointer ${
-                            index < topAgents.length - 1 ? 'border-b border-border' : ''
-                          } ${index < 3 ? 'bg-primary/5' : ''}`}
-                          data-testid={`row-agent-${agent.id}`}
-                        >
-                          {/* Rank */}
-                          <div className="flex items-center justify-center w-12 h-12 mr-4">
-                            {index < 3 ? (
-                              <span className="text-2xl">{medals[index]}</span>
-                            ) : (
-                              <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center font-bold text-muted-foreground">
-                                {index + 1}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Agent Info */}
-                          <div className="flex items-center flex-1 min-w-0">
-                            <Avatar className="h-12 w-12 mr-4">
-                              <AvatarImage src={agent.creator?.profileImageUrl} />
-                              <AvatarFallback>{agent.title?.[0]}</AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1 min-w-0">
-                              <h3 className="font-semibold text-foreground truncate" data-testid={`text-agent-title-${agent.id}`}>
-                                {agent.title}
-                              </h3>
-                              <div className="flex items-center space-x-3 text-sm text-muted-foreground">
-                                <span data-testid={`text-agent-creator-${agent.id}`}>
-                                  by {agent.creator?.firstName || 'Creator'}
-                                </span>
-                                <Badge variant="outline" size="sm">
-                                  {agent.category}
-                                </Badge>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Stats */}
-                          <div className="flex items-center space-x-6 text-sm">
-                            <div className="text-center">
-                              <div className="font-bold text-foreground" data-testid={`text-weekly-problems-${agent.id}`}>
-                                {agent.weeklyProblemsSolved.toLocaleString()}
-                              </div>
-                              <div className="text-muted-foreground">This Week</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="font-bold text-foreground" data-testid={`text-total-problems-${agent.id}`}>
-                                {agent.problemsSolved.toLocaleString()}
-                              </div>
-                              <div className="text-muted-foreground">Total</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="font-bold text-foreground" data-testid={`text-price-${agent.id}`}>
-                                ₦{agent.pricePerHour}
-                              </div>
-                              <div className="text-muted-foreground">Per Hour</div>
-                            </div>
-                          </div>
-
-                          {/* Try Button */}
-                          <div className="ml-6">
-                            <Button size="sm" data-testid={`button-try-${agent.id}`}>
-                              Try Now
-                            </Button>
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
+                <TabsContent value="weekly" className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-2xl font-bold text-foreground" data-testid="leaderboard-title">
+                      Weekly Problem Solvers
+                    </h2>
+                    <Badge variant="outline" className="text-sm" data-testid="badge-total-agents">
+                      {topAgents.length} agents
+                    </Badge>
                   </div>
-                </CardContent>
-              </Card>
+
+                  <Card>
+                    <CardContent className="p-0">
+                      <div className="space-y-0">
+                        {topAgents.map((agent: any, index: number) => (
+                          <Link key={agent.id} href={`/agent/${agent.id}`}>
+                            <div
+                              className={`flex items-center p-6 hover:bg-muted/50 transition-colors cursor-pointer ${
+                                index < topAgents.length - 1 ? 'border-b border-border' : ''
+                              } ${index < 3 ? 'bg-primary/5' : ''}`}
+                              data-testid={`row-agent-${agent.id}`}
+                            >
+                              {/* Rank */}
+                              <div className="flex items-center justify-center w-12 h-12 mr-4">
+                                {index < 3 ? (
+                                  <span className="text-2xl">{medals[index]}</span>
+                                ) : (
+                                  <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center font-bold text-muted-foreground">
+                                    {index + 1}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Agent Info */}
+                              <div className="flex items-center flex-1 min-w-0">
+                                <Avatar className="h-12 w-12 mr-4">
+                                  <AvatarImage src={agent.creator?.profileImageUrl} />
+                                  <AvatarFallback>{agent.title?.[0]}</AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 min-w-0">
+                                  <h3 className="font-semibold text-foreground truncate" data-testid={`text-agent-title-${agent.id}`}>
+                                    {agent.title}
+                                  </h3>
+                                  <div className="flex items-center space-x-3 text-sm text-muted-foreground">
+                                    <span data-testid={`text-agent-creator-${agent.id}`}>
+                                      by {agent.creator?.firstName || 'Creator'}
+                                    </span>
+                                    <Badge variant="outline" size="sm">
+                                      {agent.category}
+                                    </Badge>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Stats */}
+                              <div className="flex items-center space-x-6 text-sm">
+                                <div className="text-center">
+                                  <div className="font-bold text-foreground" data-testid={`text-weekly-problems-${agent.id}`}>
+                                    {agent.weeklyProblemsSolved.toLocaleString()}
+                                  </div>
+                                  <div className="text-muted-foreground">This Week</div>
+                                </div>
+                                <div className="text-center">
+                                  <div className="font-bold text-green-600" data-testid={`text-earnings-${agent.id}`}>
+                                    ₦{parseFloat(agent.totalEarnings || '0').toLocaleString()}
+                                  </div>
+                                  <div className="text-muted-foreground">Earnings</div>
+                                </div>
+                                <div className="text-center">
+                                  <div className="font-bold text-blue-600" data-testid={`text-response-time-${agent.id}`}>
+                                    {agent.responseTime}min
+                                  </div>
+                                  <div className="text-muted-foreground">Avg Response</div>
+                                </div>
+                              </div>
+
+                              {/* Try Button */}
+                              <div className="ml-6">
+                                <Button size="sm" data-testid={`button-try-${agent.id}`}>
+                                  Try Now
+                                </Button>
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="alltime" className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-2xl font-bold text-foreground">
+                      All-Time Problem Solvers
+                    </h2>
+                    <Badge variant="outline" className="text-sm">
+                      {topAgents.length} agents
+                    </Badge>
+                  </div>
+
+                  <Card>
+                    <CardContent className="p-0">
+                      <div className="space-y-0">
+                        {[...topAgents].sort((a: any, b: any) => b.problemsSolved - a.problemsSolved).map((agent: any, index: number) => (
+                          <Link key={agent.id} href={`/agent/${agent.id}`}>
+                            <div
+                              className={`flex items-center p-6 hover:bg-muted/50 transition-colors cursor-pointer ${
+                                index < topAgents.length - 1 ? 'border-b border-border' : ''
+                              } ${index < 3 ? 'bg-primary/5' : ''}`}
+                            >
+                              <div className="flex items-center justify-center w-12 h-12 mr-4">
+                                {index < 3 ? (
+                                  <span className="text-2xl">{medals[index]}</span>
+                                ) : (
+                                  <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center font-bold text-muted-foreground">
+                                    {index + 1}
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="flex items-center flex-1 min-w-0">
+                                <Avatar className="h-12 w-12 mr-4">
+                                  <AvatarImage src={agent.creator?.profileImageUrl} />
+                                  <AvatarFallback>{agent.title?.[0]}</AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 min-w-0">
+                                  <h3 className="font-semibold text-foreground truncate">
+                                    {agent.title}
+                                  </h3>
+                                  <div className="flex items-center space-x-3 text-sm text-muted-foreground">
+                                    <span>by {agent.creator?.firstName || 'Creator'}</span>
+                                    <Badge variant="outline" size="sm">{agent.category}</Badge>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center space-x-6 text-sm">
+                                <div className="text-center">
+                                  <div className="font-bold text-foreground" data-testid={`text-total-problems-${agent.id}`}>
+                                    {agent.problemsSolved.toLocaleString()}
+                                  </div>
+                                  <div className="text-muted-foreground">Total Solved</div>
+                                </div>
+                                <div className="text-center">
+                                  <div className="font-bold text-primary">
+                                    ₦{agent.pricePerHour}
+                                  </div>
+                                  <div className="text-muted-foreground">Per Hour</div>
+                                </div>
+                              </div>
+
+                              <div className="ml-6">
+                                <Button size="sm">Try Now</Button>
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="earnings" className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-2xl font-bold text-foreground">
+                      Top Revenue Generators
+                    </h2>
+                    <Badge variant="outline" className="text-sm">
+                      {topAgents.length} agents
+                    </Badge>
+                  </div>
+
+                  <Card>
+                    <CardContent className="p-0">
+                      <div className="space-y-0">
+                        {[...topAgents].sort((a: any, b: any) => parseFloat(b.totalEarnings || '0') - parseFloat(a.totalEarnings || '0')).map((agent: any, index: number) => (
+                          <Link key={agent.id} href={`/agent/${agent.id}`}>
+                            <div
+                              className={`flex items-center p-6 hover:bg-muted/50 transition-colors cursor-pointer ${
+                                index < topAgents.length - 1 ? 'border-b border-border' : ''
+                              } ${index < 3 ? 'bg-green-50 dark:bg-green-950' : ''}`}
+                            >
+                              <div className="flex items-center justify-center w-12 h-12 mr-4">
+                                {index < 3 ? (
+                                  <span className="text-2xl">{medals[index]}</span>
+                                ) : (
+                                  <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center font-bold text-muted-foreground">
+                                    {index + 1}
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="flex items-center flex-1 min-w-0">
+                                <Avatar className="h-12 w-12 mr-4">
+                                  <AvatarImage src={agent.creator?.profileImageUrl} />
+                                  <AvatarFallback>{agent.title?.[0]}</AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 min-w-0">
+                                  <h3 className="font-semibold text-foreground truncate">
+                                    {agent.title}
+                                  </h3>
+                                  <div className="flex items-center space-x-3 text-sm text-muted-foreground">
+                                    <span>by {agent.creator?.firstName || 'Creator'}</span>
+                                    <Badge variant="outline" size="sm">{agent.category}</Badge>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center space-x-6 text-sm">
+                                <div className="text-center">
+                                  <div className="font-bold text-green-600 text-lg">
+                                    ₦{parseFloat(agent.totalEarnings || '0').toLocaleString()}
+                                  </div>
+                                  <div className="text-muted-foreground">Total Revenue</div>
+                                </div>
+                                <div className="text-center">
+                                  <div className="font-bold text-foreground">
+                                    {agent.problemsSolved.toLocaleString()}
+                                  </div>
+                                  <div className="text-muted-foreground">Problems</div>
+                                </div>
+                              </div>
+
+                              <div className="ml-6">
+                                <Button size="sm">Try Now</Button>
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
             </section>
 
-            {/* Weekly Stats */}
+            {/* Performance Insights */}
             <section>
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-2">
-                    <TrendingUp className="h-5 w-5" />
-                    <span data-testid="weekly-stats-title">This Week's Statistics</span>
+                    <BarChart3 className="h-5 w-5" />
+                    <span data-testid="insights-title">Platform Performance Insights</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     <div className="text-center">
                       <div className="text-3xl font-bold text-primary mb-2" data-testid="stat-total-problems">
-                        {topAgents.reduce((sum: number, agent: any) => sum + agent.weeklyProblemsSolved, 0).toLocaleString()}
+                        {totalProblemsThisWeek.toLocaleString()}
                       </div>
-                      <div className="text-muted-foreground">Total Problems Solved</div>
+                      <div className="text-muted-foreground">Total Problems This Week</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-3xl font-bold text-green-600 mb-2" data-testid="stat-active-agents">
+                      <div className="text-3xl font-bold text-green-600 mb-2" data-testid="stat-active-agents-count">
                         {topAgents.length}
                       </div>
                       <div className="text-muted-foreground">Active Agents</div>
                     </div>
                     <div className="text-center">
                       <div className="text-3xl font-bold text-orange-600 mb-2" data-testid="stat-avg-response">
-                        {Math.round(topAgents.reduce((sum: number, agent: any) => sum + agent.responseTime, 0) / topAgents.length)}min
+                        {avgResponseTime}min
                       </div>
                       <div className="text-muted-foreground">Avg Response Time</div>
                     </div>
                     <div className="text-center">
                       <div className="text-3xl font-bold text-purple-600 mb-2" data-testid="stat-categories">
-                        {new Set(topAgents.map((agent: any) => agent.category)).size}
+                        {totalCategories}
                       </div>
-                      <div className="text-muted-foreground">Categories</div>
+                      <div className="text-muted-foreground">Active Categories</div>
                     </div>
                   </div>
                 </CardContent>
@@ -288,7 +531,7 @@ export default function SolverMeter() {
                   </h3>
                   <p className="text-muted-foreground mb-6 max-w-2xl mx-auto" data-testid="cta-description">
                     Create your own AI agent and start solving problems for users across Nigeria.
-                    Earn money while making a difference.
+                    Earn money while making a difference and climb up the rankings.
                   </p>
                   <Link href="/creator-dashboard">
                     <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-create-agent">
