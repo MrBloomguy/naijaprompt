@@ -24,6 +24,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState } from "react";
 import SignInModal from "@/components/sign-in-modal";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Navbar() {
   const { user, isAuthenticated } = useAuth();
@@ -117,6 +118,11 @@ export default function Navbar() {
                       </Badge>
                     </Button>
                   </Link>
+
+                  {/* Theme Toggle */}
+                  <div className="hidden md:block">
+                    <ThemeToggle />
+                  </div>
 
                   {/* User Menu */}
                   <DropdownMenu>
@@ -218,13 +224,19 @@ export default function Navbar() {
                   </DropdownMenu>
                 </>
               ) : (
-                <Button
-                  onClick={() => setSignInModalOpen(true)}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
-                  data-testid="button-signin"
-                >
-                  Sign In
-                </Button>
+                <>
+                  {/* Theme Toggle for non-authenticated users */}
+                  <div className="hidden md:block">
+                    <ThemeToggle />
+                  </div>
+                  <Button
+                    onClick={() => setSignInModalOpen(true)}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                    data-testid="button-signin"
+                  >
+                    Sign In
+                  </Button>
+                </>
               )}
 
               {/* Mobile Menu Button */}
@@ -315,6 +327,13 @@ export default function Navbar() {
                     </div>
                   </Link>
                 )}
+                {/* Theme Toggle in Mobile Menu */}
+                <div className="px-3 py-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-base font-medium text-foreground">Theme</span>
+                    <ThemeToggle />
+                  </div>
+                </div>
               </div>
             </div>
           )}
