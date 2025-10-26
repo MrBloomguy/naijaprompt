@@ -796,7 +796,7 @@ export default function Landing() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-12">
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center space-x-2 mb-4">
-                <img src="/logo.png" alt="NaijaPrompt" className="w-8 h-8" />
+                <img src="/Group 29.png" alt="NaijaPrompt" className="w-8 h-8" />
                 <span
                   className="text-lg font-bold text-foreground"
                   data-testid="footer-logo-text"

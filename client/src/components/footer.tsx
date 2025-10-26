@@ -11,7 +11,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="md:col-span-2">
             <div className="flex items-center space-x-2 mb-6">
-              <img src="/logo.png" alt="NaijaPrompt" className="w-8 h-8" />
+              <img src="/Group 29.png" alt="NaijaPrompt" className="w-8 h-8" />
               <span className="text-2xl font-bold text-foreground">
                 NaijaPrompt
               </span>
