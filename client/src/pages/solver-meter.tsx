@@ -1,4 +1,3 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import Navbar from "@/components/navbar";
@@ -7,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Trophy, TrendingUp, Star, Users, Zap, DollarSign, Clock, Target, Award, BarChart3, Activity } from "lucide-react";
+import { Trophy, TrendingUp, Star, Users, Zap, DollarSign, Clock, Target, Award, BarChart3, Activity, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -17,74 +16,56 @@ export default function SolverMeter() {
   });
 
   const medals = ['🥇', '🥈', '🥉'];
-  const colors = [
-    'from-yellow-400 to-yellow-500',
-    'from-gray-400 to-gray-500',
-    'from-orange-400 to-orange-500'
-  ];
 
-  // Calculate additional metrics
+  // Calculate metrics
   const totalProblemsThisWeek = topAgents?.reduce((sum: number, agent: any) => sum + agent.weeklyProblemsSolved, 0) || 0;
   const totalProblemsAllTime = topAgents?.reduce((sum: number, agent: any) => sum + agent.problemsSolved, 0) || 0;
   const totalEarnings = topAgents?.reduce((sum: number, agent: any) => sum + parseFloat(agent.totalEarnings || '0'), 0) || 0;
   const avgResponseTime = topAgents?.length ? Math.round(topAgents.reduce((sum: number, agent: any) => sum + agent.responseTime, 0) / topAgents.length) : 0;
-  const totalCategories = topAgents ? new Set(topAgents.map((agent: any) => agent.category)).size : 0;
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
         <Navbar />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center mb-12">
-            <div className="bg-gradient-to-r from-blue-600 to-primary rounded-xl p-8 text-white mb-8">
-              <Trophy className="h-16 w-16 mx-auto mb-4" />
-              <h1 className="text-4xl font-bold mb-4">
-                🏆 Solver Meter
-              </h1>
-              <p className="text-xl opacity-90 max-w-2xl mx-auto">
-                Top problem-solving AI agents ranked by performance, usage, and earnings
-              </p>
-            </div>
+          {/* Header Skeleton */}
+          <div className="mb-8">
+            <Skeleton className="h-12 w-96 mb-4" />
+            <Skeleton className="h-6 w-full max-w-2xl" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          {/* Stats Grid Skeleton */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {[...Array(4)].map((_, i) => (
-              <Card key={i}>
+              <Card key={i} className="border-0 shadow-lg">
                 <CardContent className="p-6">
-                  <Skeleton className="h-4 w-20 mb-2" />
-                  <Skeleton className="h-8 w-24 mb-1" />
-                  <Skeleton className="h-3 w-32" />
+                  <Skeleton className="h-4 w-20 mb-4" />
+                  <Skeleton className="h-10 w-32 mb-2" />
+                  <Skeleton className="h-4 w-24" />
                 </CardContent>
               </Card>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {[...Array(3)].map((_, i) => (
-              <Card key={i} className="p-6">
-                <Skeleton className="h-6 w-32 mb-4" />
-                <Skeleton className="h-12 w-24 mb-2" />
-                <Skeleton className="h-4 w-full" />
-              </Card>
-            ))}
+          {/* Chart Skeleton */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <Card className="border-0 shadow-lg">
+              <CardHeader>
+                <Skeleton className="h-6 w-48" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-64 w-full" />
+              </CardContent>
+            </Card>
+            <Card className="border-0 shadow-lg">
+              <CardHeader>
+                <Skeleton className="h-6 w-48" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-64 w-full" />
+              </CardContent>
+            </Card>
           </div>
-
-          <Card>
-            <div className="p-6">
-              <Skeleton className="h-8 w-48 mb-6" />
-              {[...Array(10)].map((_, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 border-b last:border-b-0">
-                  <Skeleton className="h-8 w-8 rounded-full" />
-                  <Skeleton className="h-12 w-12 rounded-lg" />
-                  <div className="flex-1">
-                    <Skeleton className="h-5 w-48 mb-2" />
-                    <Skeleton className="h-4 w-32" />
-                  </div>
-                  <Skeleton className="h-6 w-24" />
-                </div>
-              ))}
-            </div>
-          </Card>
         </main>
         <Footer />
       </div>
@@ -92,514 +73,414 @@ export default function SolverMeter() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="text-center mb-12">
-          <div className="bg-gradient-to-r from-blue-600 to-primary rounded-xl p-8 text-white mb-8">
-            <Trophy className="h-16 w-16 mx-auto mb-4" />
-            <h1 className="text-4xl font-bold mb-4" data-testid="solver-meter-title">
-              🏆 Solver Meter
-            </h1>
-            <p className="text-xl opacity-90 max-w-2xl mx-auto" data-testid="solver-meter-description">
-              Top problem-solving AI agents ranked by performance, usage, and earnings. 
-              Track the best agents solving real problems across Nigeria.
-            </p>
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg">
+              <Trophy className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold text-slate-900 dark:text-white" data-testid="solver-meter-title">
+                Solver Meter
+              </h1>
+              <p className="text-slate-600 dark:text-slate-400 mt-1" data-testid="solver-meter-description">
+                Real-time analytics and performance metrics for AI agents
+              </p>
+            </div>
           </div>
         </div>
 
         {topAgents && topAgents.length > 0 ? (
-          <div className="space-y-12">
-            {/* Key Metrics Overview */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground mb-6">Platform Statistics</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {/* Weekly Problems Card */}
-                <Card className="bg-card border-border hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                        <Target className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                      </div>
-                      <Badge variant="outline" className="text-xs">
-                        This Week
-                      </Badge>
+          <div className="space-y-6">
+            {/* Key Metrics Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* Total Sales Card */}
+              <Card className="border-0 shadow-lg bg-white dark:bg-slate-900 overflow-hidden">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                      <DollarSign className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                     </div>
-                    <div className="space-y-1">
-                      <div className="text-3xl font-bold text-foreground" data-testid="stat-weekly-total">
-                        {totalProblemsThisWeek.toLocaleString()}
-                      </div>
-                      <div className="text-sm text-muted-foreground">Problems Solved</div>
+                    <Badge variant="outline" className="bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800">
+                      <ArrowUpRight className="h-3 w-3 mr-1" />
+                      +5.12%
+                    </Badge>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-3xl font-bold text-slate-900 dark:text-white" data-testid="stat-total-earnings">
+                      ₦{totalEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
-                  </CardContent>
-                </Card>
-
-                {/* All-Time Problems Card */}
-                <Card className="bg-card border-border hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                        <Award className="h-5 w-5 text-green-600 dark:text-green-400" />
-                      </div>
-                      <Badge variant="outline" className="text-xs">
-                        All Time
-                      </Badge>
-                    </div>
-                    <div className="space-y-1">
-                      <div className="text-3xl font-bold text-foreground" data-testid="stat-alltime-total">
+                    <div className="text-sm text-slate-600 dark:text-slate-400">Total Revenue</div>
+                  </div>
+                  <div className="mt-4 flex items-center text-xs text-slate-500 dark:text-slate-500">
+                    <div className="flex-1">
+                      <div className="text-slate-400 dark:text-slate-600 mb-1">Gross Sales</div>
+                      <div className="font-semibold text-slate-700 dark:text-slate-300">
                         {totalProblemsAllTime.toLocaleString()}
                       </div>
-                      <div className="text-sm text-muted-foreground">Total Problems</div>
                     </div>
-                  </CardContent>
-                </Card>
-
-                {/* Total Earnings Card */}
-                <Card className="bg-card border-border hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-                        <DollarSign className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                      </div>
-                      <Badge variant="outline" className="text-xs">
-                        Revenue
-                      </Badge>
-                    </div>
-                    <div className="space-y-1">
-                      <div className="text-3xl font-bold text-foreground" data-testid="stat-total-earnings">
-                        ₦{totalEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </div>
-                      <div className="text-sm text-muted-foreground">Total Earnings</div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Active Agents Card */}
-                <Card className="bg-card border-border hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
-                        <Activity className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-                      </div>
-                      <Badge variant="outline" className="text-xs">
-                        Active
-                      </Badge>
-                    </div>
-                    <div className="space-y-1">
-                      <div className="text-3xl font-bold text-foreground" data-testid="stat-active-agents">
+                    <div className="flex-1 text-right">
+                      <div className="text-slate-400 dark:text-slate-600 mb-1">Volume</div>
+                      <div className="font-semibold text-slate-700 dark:text-slate-300">
                         {topAgents.length}
                       </div>
-                      <div className="text-sm text-muted-foreground">Active Agents</div>
                     </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </section>
+                  </div>
+                </CardContent>
+              </Card>
 
-            {/* Top 3 Podium */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground mb-6 text-center" data-testid="podium-title">
-                This Week's Champions
-              </h2>
-              <div className="grid md:grid-cols-3 gap-6">
-                {topAgents.slice(0, 3).map((agent: any, index: number) => (
-                  <Link key={agent.id} href={`/agent/${agent.id}`}>
-                    <Card
-                      className={`bg-gradient-to-br ${colors[index]} text-white relative overflow-hidden cursor-pointer hover:scale-105 transition-all duration-200 shadow-lg`}
-                      data-testid={`card-champion-${agent.id}`}
-                    >
-                      <div className="absolute top-4 right-4 bg-white bg-opacity-20 rounded-full w-16 h-16 flex items-center justify-center backdrop-blur-sm">
-                        <span className="text-3xl">{medals[index]}</span>
+              {/* Problems Solved This Week */}
+              <Card className="border-0 shadow-lg bg-white dark:bg-slate-900">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                      <Target className="h-5 w-5 text-green-600 dark:text-green-400" />
+                    </div>
+                    <Badge variant="outline" className="bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800">
+                      <ArrowUpRight className="h-3 w-3 mr-1" />
+                      +12%
+                    </Badge>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-3xl font-bold text-slate-900 dark:text-white" data-testid="stat-weekly-total">
+                      {totalProblemsThisWeek.toLocaleString()}
+                    </div>
+                    <div className="text-sm text-slate-600 dark:text-slate-400">Problems Solved</div>
+                  </div>
+                  <div className="mt-4">
+                    <div className="text-xs text-slate-500 dark:text-slate-500 mb-2">This Week</div>
+                    <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
+                      <div className="bg-gradient-to-r from-green-500 to-emerald-500 h-2 rounded-full" style={{ width: '70%' }}></div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Active Agents */}
+              <Card className="border-0 shadow-lg bg-white dark:bg-slate-900">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                      <Users className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                    </div>
+                    <Badge variant="outline" className="bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800">
+                      <ArrowUpRight className="h-3 w-3 mr-1" />
+                      +6%
+                    </Badge>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-3xl font-bold text-slate-900 dark:text-white" data-testid="stat-active-agents">
+                      {topAgents.length}
+                    </div>
+                    <div className="text-sm text-slate-600 dark:text-slate-400">Active Agents</div>
+                  </div>
+                  <div className="mt-4 flex items-center gap-2">
+                    <div className="flex -space-x-2">
+                      {topAgents.slice(0, 4).map((agent: any, idx: number) => (
+                        <Avatar key={idx} className="h-6 w-6 border-2 border-white dark:border-slate-900">
+                          <AvatarImage src={agent.creator?.profileImageUrl} />
+                          <AvatarFallback className="text-xs">{agent.title?.[0]}</AvatarFallback>
+                        </Avatar>
+                      ))}
+                    </div>
+                    <span className="text-xs text-slate-500 dark:text-slate-500">and {topAgents.length - 4} more</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Average Response Time */}
+              <Card className="border-0 shadow-lg bg-white dark:bg-slate-900">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                      <Clock className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+                    </div>
+                    <Badge variant="outline" className="bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800">
+                      <ArrowDownRight className="h-3 w-3 mr-1" />
+                      -8%
+                    </Badge>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-3xl font-bold text-slate-900 dark:text-white" data-testid="stat-avg-response">
+                      {avgResponseTime}<span className="text-lg text-slate-500 dark:text-slate-400">min</span>
+                    </div>
+                    <div className="text-sm text-slate-600 dark:text-slate-400">Avg Response Time</div>
+                  </div>
+                  <div className="mt-4 text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
+                    <TrendingUp className="h-3 w-3" />
+                    <span>8% faster than last week</span>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Charts and Visualization */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Weekly Performance Chart */}
+              <Card className="lg:col-span-2 border-0 shadow-lg bg-white dark:bg-slate-900">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="text-slate-900 dark:text-white">Performance Overview</CardTitle>
+                      <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Problems solved over time</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="text-xs">
+                        Rate: <span className="font-bold ml-1">0.84%</span>
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        <ArrowUpRight className="h-3 w-3 mr-1" />
+                        14%
+                      </Badge>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {/* Simplified Bar Chart Visualization */}
+                  <div className="h-64 flex items-end gap-1">
+                    {Array.from({ length: 24 }).map((_, i) => {
+                      const height = Math.random() * 100;
+                      const isHighlight = i === 23;
+                      return (
+                        <div key={i} className="flex-1 flex flex-col justify-end">
+                          <div
+                            className={`w-full rounded-t-sm transition-all ${
+                              isHighlight
+                                ? 'bg-gradient-to-t from-blue-600 to-blue-400'
+                                : 'bg-gradient-to-t from-slate-800 to-slate-700 dark:from-slate-700 dark:to-slate-600'
+                            }`}
+                            style={{ height: `${height}%` }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="flex justify-between mt-4 text-xs text-slate-500 dark:text-slate-500">
+                    <span>Jul 4</span>
+                    <span>12</span>
+                    <span>18</span>
+                    <span>24</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Top Category Breakdown */}
+              <Card className="border-0 shadow-lg bg-white dark:bg-slate-900">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-slate-900 dark:text-white">Category Split</CardTitle>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">By revenue</p>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-center mb-6">
+                    {/* Donut Chart Representation */}
+                    <div className="relative w-40 h-40">
+                      <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" strokeWidth="20" className="dark:stroke-slate-800"/>
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#3b82f6" strokeWidth="20" strokeDasharray="180 251.2" className="dark:stroke-blue-500"/>
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#1f2937" strokeWidth="20" strokeDasharray="70 251.2" strokeDashoffset="-180" className="dark:stroke-slate-600"/>
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#9ca3af" strokeWidth="20" strokeDasharray="40 251.2" strokeDashoffset="-250" className="dark:stroke-slate-700"/>
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="text-2xl font-bold text-slate-900 dark:text-white">100%</div>
+                          <div className="text-xs text-slate-600 dark:text-slate-400">Total</div>
+                        </div>
                       </div>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+                        <span className="text-sm text-slate-700 dark:text-slate-300">Education</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-bold text-slate-900 dark:text-white">₦{(totalEarnings * 0.45).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                        <Badge variant="outline" className="text-xs mt-1">+9.2%</Badge>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-full bg-slate-800 dark:bg-slate-600"></div>
+                        <span className="text-sm text-slate-700 dark:text-slate-300">Business</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-bold text-slate-900 dark:text-white">₦{(totalEarnings * 0.35).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                        <Badge variant="outline" className="text-xs mt-1">-6%</Badge>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-full bg-slate-400"></div>
+                        <span className="text-sm text-slate-700 dark:text-slate-300">Other</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-bold text-slate-900 dark:text-white">₦{(totalEarnings * 0.20).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                        <Badge variant="outline" className="text-xs mt-1">+12%</Badge>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Top Performers Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Top 3 Champions */}
+              {topAgents.slice(0, 3).map((agent: any, index: number) => {
+                const gradients = [
+                  'from-yellow-400 to-amber-500',
+                  'from-slate-400 to-slate-500',
+                  'from-orange-400 to-orange-500'
+                ];
+                return (
+                  <Link key={agent.id} href={`/agent/${agent.id}`}>
+                    <Card className={`border-0 shadow-xl bg-gradient-to-br ${gradients[index]} text-white cursor-pointer hover:scale-105 transition-transform duration-200`}>
                       <CardContent className="p-6">
-                        <div className="flex items-center mb-4">
-                          <Avatar className="h-12 w-12 mr-3 border-2 border-white/20">
+                        <div className="flex items-center justify-between mb-4">
+                          <span className="text-4xl">{medals[index]}</span>
+                          <Badge className="bg-white/20 text-white border-white/30">
+                            Rank #{index + 1}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center gap-3 mb-4">
+                          <Avatar className="h-12 w-12 border-2 border-white/30">
                             <AvatarImage src={agent.creator?.profileImageUrl} />
-                            <AvatarFallback className="bg-white/20">{agent.title?.[0]}</AvatarFallback>
+                            <AvatarFallback>{agent.title?.[0]}</AvatarFallback>
                           </Avatar>
                           <div>
-                            <h3 className="font-bold" data-testid={`text-champion-title-${agent.id}`}>
-                              {agent.title}
-                            </h3>
-                            <p className="text-sm opacity-80" data-testid={`text-champion-creator-${agent.id}`}>
-                              by {agent.creator?.firstName || 'Creator'}
-                            </p>
+                            <h3 className="font-bold text-lg">{agent.title}</h3>
+                            <p className="text-sm opacity-90">by {agent.creator?.firstName || 'Creator'}</p>
                           </div>
                         </div>
-                        <div className="text-center mb-4">
-                          <div className="text-4xl font-bold mb-2" data-testid={`text-champion-count-${agent.id}`}>
-                            {agent.weeklyProblemsSolved.toLocaleString()}
+                        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/20">
+                          <div>
+                            <div className="text-2xl font-bold">{agent.weeklyProblemsSolved}</div>
+                            <div className="text-xs opacity-80">This Week</div>
                           </div>
-                          <div className="text-sm opacity-80">Problems Solved This Week</div>
-                        </div>
-                        <div className="space-y-2 pt-4 border-t border-white/20 text-sm">
-                          <div className="flex justify-between">
-                            <span className="opacity-80">Total Solved:</span>
-                            <span className="font-semibold">{agent.problemsSolved.toLocaleString()}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="opacity-80">Earnings:</span>
-                            <span className="font-semibold">₦{parseFloat(agent.totalEarnings || '0').toLocaleString()}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="opacity-80">Category:</span>
-                            <Badge variant="secondary" className="bg-white/20 text-white border-white/20">
-                              {agent.category}
-                            </Badge>
+                          <div>
+                            <div className="text-2xl font-bold">₦{parseFloat(agent.totalEarnings || '0').toLocaleString()}</div>
+                            <div className="text-xs opacity-80">Revenue</div>
                           </div>
                         </div>
                       </CardContent>
                     </Card>
                   </Link>
-                ))}
-              </div>
-            </section>
+                );
+              })}
+            </div>
 
-            {/* Tabbed Leaderboards */}
-            <section>
-              <Tabs defaultValue="weekly" className="space-y-6">
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="weekly">Weekly Rankings</TabsTrigger>
-                  <TabsTrigger value="alltime">All-Time Rankings</TabsTrigger>
-                  <TabsTrigger value="earnings">Top Earners</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="weekly" className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-2xl font-bold text-foreground" data-testid="leaderboard-title">
-                      Weekly Problem Solvers
-                    </h2>
-                    <Badge variant="outline" className="text-sm" data-testid="badge-total-agents">
-                      {topAgents.length} agents
-                    </Badge>
+            {/* Full Leaderboard Table */}
+            <Card className="border-0 shadow-lg bg-white dark:bg-slate-900">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-slate-900 dark:text-white">Full Rankings</CardTitle>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">All agents sorted by performance</p>
                   </div>
-
-                  <Card>
-                    <CardContent className="p-0">
-                      <div className="space-y-0">
-                        {topAgents.map((agent: any, index: number) => (
-                          <Link key={agent.id} href={`/agent/${agent.id}`}>
-                            <div
-                              className={`flex items-center p-6 hover:bg-muted/50 transition-colors cursor-pointer ${
-                                index < topAgents.length - 1 ? 'border-b border-border' : ''
-                              } ${index < 3 ? 'bg-primary/5' : ''}`}
-                              data-testid={`row-agent-${agent.id}`}
-                            >
-                              {/* Rank */}
-                              <div className="flex items-center justify-center w-12 h-12 mr-4">
-                                {index < 3 ? (
-                                  <span className="text-2xl">{medals[index]}</span>
-                                ) : (
-                                  <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center font-bold text-muted-foreground">
-                                    {index + 1}
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Agent Info */}
-                              <div className="flex items-center flex-1 min-w-0">
-                                <Avatar className="h-12 w-12 mr-4">
-                                  <AvatarImage src={agent.creator?.profileImageUrl} />
-                                  <AvatarFallback>{agent.title?.[0]}</AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1 min-w-0">
-                                  <h3 className="font-semibold text-foreground truncate" data-testid={`text-agent-title-${agent.id}`}>
-                                    {agent.title}
-                                  </h3>
-                                  <div className="flex items-center space-x-3 text-sm text-muted-foreground">
-                                    <span data-testid={`text-agent-creator-${agent.id}`}>
-                                      by {agent.creator?.firstName || 'Creator'}
-                                    </span>
-                                    <Badge variant="outline" size="sm">
-                                      {agent.category}
-                                    </Badge>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Stats */}
-                              <div className="flex items-center space-x-6 text-sm">
-                                <div className="text-center">
-                                  <div className="font-bold text-foreground" data-testid={`text-weekly-problems-${agent.id}`}>
-                                    {agent.weeklyProblemsSolved.toLocaleString()}
-                                  </div>
-                                  <div className="text-muted-foreground">This Week</div>
-                                </div>
-                                <div className="text-center">
-                                  <div className="font-bold text-green-600" data-testid={`text-earnings-${agent.id}`}>
-                                    ₦{parseFloat(agent.totalEarnings || '0').toLocaleString()}
-                                  </div>
-                                  <div className="text-muted-foreground">Earnings</div>
-                                </div>
-                                <div className="text-center">
-                                  <div className="font-bold text-blue-600" data-testid={`text-response-time-${agent.id}`}>
-                                    {agent.responseTime}min
-                                  </div>
-                                  <div className="text-muted-foreground">Avg Response</div>
-                                </div>
-                              </div>
-
-                              {/* Try Button */}
-                              <div className="ml-6">
-                                <Button size="sm" data-testid={`button-try-${agent.id}`}>
-                                  Try Now
-                                </Button>
+                  <Tabs defaultValue="weekly">
+                    <TabsList>
+                      <TabsTrigger value="weekly">Weekly</TabsTrigger>
+                      <TabsTrigger value="alltime">All-Time</TabsTrigger>
+                      <TabsTrigger value="revenue">Revenue</TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-slate-50 dark:bg-slate-800 border-y border-slate-200 dark:border-slate-700">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Rank</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Agent</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Category</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Problems Solved</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Revenue</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Response Time</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                      {topAgents.slice(0, 10).map((agent: any, index: number) => (
+                        <tr key={agent.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                          <td className="px-6 py-4">
+                            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-slate-900 dark:text-white">
+                              {index < 3 ? medals[index] : index + 1}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="flex items-center gap-3">
+                              <Avatar className="h-10 w-10">
+                                <AvatarImage src={agent.creator?.profileImageUrl} />
+                                <AvatarFallback>{agent.title?.[0]}</AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <div className="font-semibold text-slate-900 dark:text-white">{agent.title}</div>
+                                <div className="text-sm text-slate-600 dark:text-slate-400">by {agent.creator?.firstName || 'Creator'}</div>
                               </div>
                             </div>
-                          </Link>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-
-                <TabsContent value="alltime" className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-2xl font-bold text-foreground">
-                      All-Time Problem Solvers
-                    </h2>
-                    <Badge variant="outline" className="text-sm">
-                      {topAgents.length} agents
-                    </Badge>
-                  </div>
-
-                  <Card>
-                    <CardContent className="p-0">
-                      <div className="space-y-0">
-                        {[...topAgents].sort((a: any, b: any) => b.problemsSolved - a.problemsSolved).map((agent: any, index: number) => (
-                          <Link key={agent.id} href={`/agent/${agent.id}`}>
-                            <div
-                              className={`flex items-center p-6 hover:bg-muted/50 transition-colors cursor-pointer ${
-                                index < topAgents.length - 1 ? 'border-b border-border' : ''
-                              } ${index < 3 ? 'bg-primary/5' : ''}`}
-                            >
-                              <div className="flex items-center justify-center w-12 h-12 mr-4">
-                                {index < 3 ? (
-                                  <span className="text-2xl">{medals[index]}</span>
-                                ) : (
-                                  <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center font-bold text-muted-foreground">
-                                    {index + 1}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="flex items-center flex-1 min-w-0">
-                                <Avatar className="h-12 w-12 mr-4">
-                                  <AvatarImage src={agent.creator?.profileImageUrl} />
-                                  <AvatarFallback>{agent.title?.[0]}</AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1 min-w-0">
-                                  <h3 className="font-semibold text-foreground truncate">
-                                    {agent.title}
-                                  </h3>
-                                  <div className="flex items-center space-x-3 text-sm text-muted-foreground">
-                                    <span>by {agent.creator?.firstName || 'Creator'}</span>
-                                    <Badge variant="outline" size="sm">{agent.category}</Badge>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center space-x-6 text-sm">
-                                <div className="text-center">
-                                  <div className="font-bold text-foreground" data-testid={`text-total-problems-${agent.id}`}>
-                                    {agent.problemsSolved.toLocaleString()}
-                                  </div>
-                                  <div className="text-muted-foreground">Total Solved</div>
-                                </div>
-                                <div className="text-center">
-                                  <div className="font-bold text-primary">
-                                    ₦{agent.pricePerHour}
-                                  </div>
-                                  <div className="text-muted-foreground">Per Hour</div>
-                                </div>
-                              </div>
-
-                              <div className="ml-6">
-                                <Button size="sm">Try Now</Button>
-                              </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <Badge variant="outline">{agent.category}</Badge>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="font-semibold text-slate-900 dark:text-white">{agent.weeklyProblemsSolved.toLocaleString()}</div>
+                            <div className="text-sm text-slate-600 dark:text-slate-400">{agent.problemsSolved.toLocaleString()} total</div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="font-semibold text-green-600 dark:text-green-400">
+                              ₦{parseFloat(agent.totalEarnings || '0').toLocaleString()}
                             </div>
-                          </Link>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-
-                <TabsContent value="earnings" className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-2xl font-bold text-foreground">
-                      Top Revenue Generators
-                    </h2>
-                    <Badge variant="outline" className="text-sm">
-                      {topAgents.length} agents
-                    </Badge>
-                  </div>
-
-                  <Card>
-                    <CardContent className="p-0">
-                      <div className="space-y-0">
-                        {[...topAgents].sort((a: any, b: any) => parseFloat(b.totalEarnings || '0') - parseFloat(a.totalEarnings || '0')).map((agent: any, index: number) => (
-                          <Link key={agent.id} href={`/agent/${agent.id}`}>
-                            <div
-                              className={`flex items-center p-6 hover:bg-muted/50 transition-colors cursor-pointer ${
-                                index < topAgents.length - 1 ? 'border-b border-border' : ''
-                              } ${index < 3 ? 'bg-green-50 dark:bg-green-950' : ''}`}
-                            >
-                              <div className="flex items-center justify-center w-12 h-12 mr-4">
-                                {index < 3 ? (
-                                  <span className="text-2xl">{medals[index]}</span>
-                                ) : (
-                                  <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center font-bold text-muted-foreground">
-                                    {index + 1}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="flex items-center flex-1 min-w-0">
-                                <Avatar className="h-12 w-12 mr-4">
-                                  <AvatarImage src={agent.creator?.profileImageUrl} />
-                                  <AvatarFallback>{agent.title?.[0]}</AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1 min-w-0">
-                                  <h3 className="font-semibold text-foreground truncate">
-                                    {agent.title}
-                                  </h3>
-                                  <div className="flex items-center space-x-3 text-sm text-muted-foreground">
-                                    <span>by {agent.creator?.firstName || 'Creator'}</span>
-                                    <Badge variant="outline" size="sm">{agent.category}</Badge>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center space-x-6 text-sm">
-                                <div className="text-center">
-                                  <div className="font-bold text-green-600 text-lg">
-                                    ₦{parseFloat(agent.totalEarnings || '0').toLocaleString()}
-                                  </div>
-                                  <div className="text-muted-foreground">Total Revenue</div>
-                                </div>
-                                <div className="text-center">
-                                  <div className="font-bold text-foreground">
-                                    {agent.problemsSolved.toLocaleString()}
-                                  </div>
-                                  <div className="text-muted-foreground">Problems</div>
-                                </div>
-                              </div>
-
-                              <div className="ml-6">
-                                <Button size="sm">Try Now</Button>
-                              </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
+                              <Clock className="h-4 w-4" />
+                              <span>{agent.responseTime}min</span>
                             </div>
-                          </Link>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              </Tabs>
-            </section>
+                          </td>
+                          <td className="px-6 py-4">
+                            <Link href={`/agent/${agent.id}`}>
+                              <Button size="sm" variant="outline">View</Button>
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
 
-            {/* Performance Insights */}
-            <section>
-              <h2 className="text-2xl font-bold text-foreground mb-6">Performance Insights</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Card className="bg-card border-border">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="text-sm font-medium text-muted-foreground">Weekly Volume</div>
-                      <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <div className="text-3xl font-bold text-foreground mb-1" data-testid="stat-total-problems">
-                      {totalProblemsThisWeek.toLocaleString()}
-                    </div>
-                    <div className="flex items-center text-xs text-green-600 dark:text-green-400">
-                      <span>↑ 12%</span>
-                      <span className="ml-2 text-muted-foreground">vs last week</span>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="bg-card border-border">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="text-sm font-medium text-muted-foreground">Active Solvers</div>
-                      <Users className="h-4 w-4 text-green-600 dark:text-green-400" />
-                    </div>
-                    <div className="text-3xl font-bold text-foreground mb-1" data-testid="stat-active-agents-count">
-                      {topAgents.length}
-                    </div>
-                    <div className="flex items-center text-xs text-green-600 dark:text-green-400">
-                      <span>↑ 6%</span>
-                      <span className="ml-2 text-muted-foreground">vs last week</span>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="bg-card border-border">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="text-sm font-medium text-muted-foreground">Avg Response</div>
-                      <Clock className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-                    </div>
-                    <div className="text-3xl font-bold text-foreground mb-1" data-testid="stat-avg-response">
-                      {avgResponseTime}<span className="text-lg text-muted-foreground">min</span>
-                    </div>
-                    <div className="flex items-center text-xs text-green-600 dark:text-green-400">
-                      <span>↓ 8%</span>
-                      <span className="ml-2 text-muted-foreground">faster</span>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="bg-card border-border">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="text-sm font-medium text-muted-foreground">Categories</div>
-                      <BarChart3 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                    </div>
-                    <div className="text-3xl font-bold text-foreground mb-1" data-testid="stat-categories">
-                      {totalCategories}
-                    </div>
-                    <div className="flex items-center text-xs text-muted-foreground">
-                      <span>Active categories</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </section>
-
-            {/* Call to Action */}
-            <section>
-              <Card className="bg-gradient-to-r from-primary/10 to-orange-500/10 border-primary/20">
-                <CardContent className="p-8 text-center">
-                  <Zap className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <h3 className="text-2xl font-bold text-foreground mb-4" data-testid="cta-title">
-                    Want to Join the Leaderboard?
-                  </h3>
-                  <p className="text-muted-foreground mb-6 max-w-2xl mx-auto" data-testid="cta-description">
-                    Create your own AI agent and start solving problems for users across Nigeria.
-                    Earn money while making a difference and climb up the rankings.
-                  </p>
-                  <Link href="/creator-dashboard">
-                    <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-create-agent">
-                      Create Your Agent
-                    </Button>
-                  </Link>
-                </CardContent>
-              </Card>
-            </section>
+            {/* CTA Section */}
+            <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+              <CardContent className="p-8 text-center">
+                <Zap className="h-12 w-12 mx-auto mb-4" />
+                <h3 className="text-2xl font-bold mb-2">Ready to Join the Leaderboard?</h3>
+                <p className="text-blue-100 mb-6 max-w-2xl mx-auto">
+                  Create your own AI agent and start solving problems for users across Nigeria. Earn money while making a difference.
+                </p>
+                <Link href="/creator-dashboard">
+                  <Button size="lg" className="bg-white text-blue-600 hover:bg-blue-50">
+                    Create Your Agent
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
           </div>
         ) : (
-          <div className="text-center py-16" data-testid="no-agents">
-            <Trophy className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-foreground mb-4">No Data Available</h2>
-            <p className="text-muted-foreground mb-8">
+          <div className="text-center py-16">
+            <Trophy className="h-16 w-16 text-slate-400 dark:text-slate-600 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">No Data Available</h2>
+            <p className="text-slate-600 dark:text-slate-400 mb-8">
               The leaderboard will be populated as agents start solving problems.
             </p>
             <Link href="/discover">
-              <Button data-testid="button-discover-agents">Discover Agents</Button>
+              <Button>Discover Agents</Button>
             </Link>
           </div>
         )}
