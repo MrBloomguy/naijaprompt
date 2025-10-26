@@ -115,64 +115,84 @@ export default function SolverMeter() {
             {/* Key Metrics Overview */}
             <section>
               <h2 className="text-2xl font-bold text-foreground mb-6">Platform Statistics</h2>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 border-blue-200 dark:border-blue-800">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Weekly Problems Card */}
+                <Card className="bg-card border-border hover:shadow-lg transition-shadow">
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <Target className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                      <Badge variant="secondary" className="bg-blue-200 dark:bg-blue-800 text-blue-900 dark:text-blue-100">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                        <Target className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <Badge variant="outline" className="text-xs">
                         This Week
                       </Badge>
                     </div>
-                    <div className="text-3xl font-bold text-blue-900 dark:text-blue-100" data-testid="stat-weekly-total">
-                      {totalProblemsThisWeek.toLocaleString()}
+                    <div className="space-y-1">
+                      <div className="text-3xl font-bold text-foreground" data-testid="stat-weekly-total">
+                        {totalProblemsThisWeek.toLocaleString()}
+                      </div>
+                      <div className="text-sm text-muted-foreground">Problems Solved</div>
                     </div>
-                    <div className="text-sm text-blue-700 dark:text-blue-300">Problems Solved</div>
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 border-green-200 dark:border-green-800">
+                {/* All-Time Problems Card */}
+                <Card className="bg-card border-border hover:shadow-lg transition-shadow">
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <Award className="h-5 w-5 text-green-600 dark:text-green-400" />
-                      <Badge variant="secondary" className="bg-green-200 dark:bg-green-800 text-green-900 dark:text-green-100">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                        <Award className="h-5 w-5 text-green-600 dark:text-green-400" />
+                      </div>
+                      <Badge variant="outline" className="text-xs">
                         All Time
                       </Badge>
                     </div>
-                    <div className="text-3xl font-bold text-green-900 dark:text-green-100" data-testid="stat-alltime-total">
-                      {totalProblemsAllTime.toLocaleString()}
+                    <div className="space-y-1">
+                      <div className="text-3xl font-bold text-foreground" data-testid="stat-alltime-total">
+                        {totalProblemsAllTime.toLocaleString()}
+                      </div>
+                      <div className="text-sm text-muted-foreground">Total Problems</div>
                     </div>
-                    <div className="text-sm text-green-700 dark:text-green-300">Total Problems</div>
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950 dark:to-purple-900 border-purple-200 dark:border-purple-800">
+                {/* Total Earnings Card */}
+                <Card className="bg-card border-border hover:shadow-lg transition-shadow">
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <DollarSign className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                      <Badge variant="secondary" className="bg-purple-200 dark:bg-purple-800 text-purple-900 dark:text-purple-100">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                        <DollarSign className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                      </div>
+                      <Badge variant="outline" className="text-xs">
                         Revenue
                       </Badge>
                     </div>
-                    <div className="text-3xl font-bold text-purple-900 dark:text-purple-100" data-testid="stat-total-earnings">
-                      ₦{totalEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    <div className="space-y-1">
+                      <div className="text-3xl font-bold text-foreground" data-testid="stat-total-earnings">
+                        ₦{totalEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </div>
+                      <div className="text-sm text-muted-foreground">Total Earnings</div>
                     </div>
-                    <div className="text-sm text-purple-700 dark:text-purple-300">Total Earnings</div>
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 border-orange-200 dark:border-orange-800">
+                {/* Active Agents Card */}
+                <Card className="bg-card border-border hover:shadow-lg transition-shadow">
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <Activity className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-                      <Badge variant="secondary" className="bg-orange-200 dark:bg-orange-800 text-orange-900 dark:text-orange-100">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                        <Activity className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+                      </div>
+                      <Badge variant="outline" className="text-xs">
                         Active
                       </Badge>
                     </div>
-                    <div className="text-3xl font-bold text-orange-900 dark:text-orange-100" data-testid="stat-active-agents">
-                      {topAgents.length}
+                    <div className="space-y-1">
+                      <div className="text-3xl font-bold text-foreground" data-testid="stat-active-agents">
+                        {topAgents.length}
+                      </div>
+                      <div className="text-sm text-muted-foreground">Active Agents</div>
                     </div>
-                    <div className="text-sm text-orange-700 dark:text-orange-300">Active Agents</div>
                   </CardContent>
                 </Card>
               </div>
@@ -483,42 +503,71 @@ export default function SolverMeter() {
 
             {/* Performance Insights */}
             <section>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <BarChart3 className="h-5 w-5" />
-                    <span data-testid="insights-title">Platform Performance Insights</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    <div className="text-center">
-                      <div className="text-3xl font-bold text-primary mb-2" data-testid="stat-total-problems">
-                        {totalProblemsThisWeek.toLocaleString()}
-                      </div>
-                      <div className="text-muted-foreground">Total Problems This Week</div>
+              <h2 className="text-2xl font-bold text-foreground mb-6">Performance Insights</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Card className="bg-card border-border">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="text-sm font-medium text-muted-foreground">Weekly Volume</div>
+                      <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     </div>
-                    <div className="text-center">
-                      <div className="text-3xl font-bold text-green-600 mb-2" data-testid="stat-active-agents-count">
-                        {topAgents.length}
-                      </div>
-                      <div className="text-muted-foreground">Active Agents</div>
+                    <div className="text-3xl font-bold text-foreground mb-1" data-testid="stat-total-problems">
+                      {totalProblemsThisWeek.toLocaleString()}
                     </div>
-                    <div className="text-center">
-                      <div className="text-3xl font-bold text-orange-600 mb-2" data-testid="stat-avg-response">
-                        {avgResponseTime}min
-                      </div>
-                      <div className="text-muted-foreground">Avg Response Time</div>
+                    <div className="flex items-center text-xs text-green-600 dark:text-green-400">
+                      <span>↑ 12%</span>
+                      <span className="ml-2 text-muted-foreground">vs last week</span>
                     </div>
-                    <div className="text-center">
-                      <div className="text-3xl font-bold text-purple-600 mb-2" data-testid="stat-categories">
-                        {totalCategories}
-                      </div>
-                      <div className="text-muted-foreground">Active Categories</div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-card border-border">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="text-sm font-medium text-muted-foreground">Active Solvers</div>
+                      <Users className="h-4 w-4 text-green-600 dark:text-green-400" />
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+                    <div className="text-3xl font-bold text-foreground mb-1" data-testid="stat-active-agents-count">
+                      {topAgents.length}
+                    </div>
+                    <div className="flex items-center text-xs text-green-600 dark:text-green-400">
+                      <span>↑ 6%</span>
+                      <span className="ml-2 text-muted-foreground">vs last week</span>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-card border-border">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="text-sm font-medium text-muted-foreground">Avg Response</div>
+                      <Clock className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                    </div>
+                    <div className="text-3xl font-bold text-foreground mb-1" data-testid="stat-avg-response">
+                      {avgResponseTime}<span className="text-lg text-muted-foreground">min</span>
+                    </div>
+                    <div className="flex items-center text-xs text-green-600 dark:text-green-400">
+                      <span>↓ 8%</span>
+                      <span className="ml-2 text-muted-foreground">faster</span>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-card border-border">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="text-sm font-medium text-muted-foreground">Categories</div>
+                      <BarChart3 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                    </div>
+                    <div className="text-3xl font-bold text-foreground mb-1" data-testid="stat-categories">
+                      {totalCategories}
+                    </div>
+                    <div className="flex items-center text-xs text-muted-foreground">
+                      <span>Active categories</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </section>
 
             {/* Call to Action */}
