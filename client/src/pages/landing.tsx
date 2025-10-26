@@ -15,6 +15,8 @@ export default function Landing() {
   const [displayedText, setDisplayedText] = useState("");
   const [showCursor, setShowCursor] = useState(true);
   const fullText = "solve problems";
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
 
   const handleLearnMore = () => {
     const element = document.getElementById("services");
@@ -62,11 +64,35 @@ export default function Landing() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              {/* Mobile Theme Toggle */}
-              <div className="md:hidden">
-                <ThemeToggle />
-              </div>
-
+              {/* Mobile Menu Button */}
+              <button
+                className="md:hidden text-foreground"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                data-testid="mobile-menu-toggle"
+              >
+                <svg
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  {mobileMenuOpen ? (
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  ) : (
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
+                  )}
+                </svg>
+              </button>
               {/* Desktop Navigation */}
               <div className="hidden md:flex items-center space-x-8">
                 <a
@@ -124,6 +150,67 @@ export default function Landing() {
           </div>
         </div>
       </nav>
+
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-card border-t border-border" data-testid="mobile-menu">
+          <div className="px-4 py-3 space-y-3">
+            <a
+              href="#hero"
+              className="block text-foreground hover:text-muted-foreground transition-colors"
+              data-testid="mobile-nav-home"
+            >
+              Home
+            </a>
+            <a
+              href="#services"
+              className="block text-muted-foreground hover:text-foreground transition-colors"
+              data-testid="mobile-nav-about"
+            >
+              About
+            </a>
+            <a
+              href="#clients"
+              className="block text-muted-foreground hover:text-foreground transition-colors"
+              data-testid="mobile-nav-work"
+            >
+              Work
+            </a>
+            <a
+              href="#cta"
+              className="block text-muted-foreground hover:text-foreground transition-colors"
+              data-testid="mobile-nav-blog"
+            >
+              Blog
+            </a>
+            <a
+              href="#footer"
+              className="block text-muted-foreground hover:text-foreground transition-colors"
+              data-testid="mobile-nav-contact"
+            >
+              Contact
+            </a>
+            <div className="flex items-center justify-between py-2">
+              <span className="text-muted-foreground">Theme</span>
+              <ThemeToggle />
+            </div>
+            <a
+              href="/discover"
+              className="block bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-md transition-colors text-center"
+              data-testid="mobile-nav-marketplace"
+            >
+              Marketplace
+            </a>
+            <button
+              onClick={() => setSignInModalOpen(true)}
+              className="w-full border border-border text-muted-foreground hover:bg-muted px-4 py-2 rounded-md transition-colors"
+              data-testid="mobile-nav-signin"
+            >
+              Sign In
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Hero Section with Floating Elements */}
       <section
@@ -751,8 +838,8 @@ export default function Landing() {
                 <form className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-2">Name</label>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                       placeholder="Your name"
                       data-testid="input-contact-name"
@@ -760,8 +847,8 @@ export default function Landing() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-2">Email</label>
-                    <input 
-                      type="email" 
+                    <input
+                      type="email"
                       className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                       placeholder="your@email.com"
                       data-testid="input-contact-email"
@@ -769,15 +856,15 @@ export default function Landing() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-2">Message</label>
-                    <textarea 
+                    <textarea
                       rows={4}
                       className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary resize-none"
                       placeholder="Tell us how we can help..."
                       data-testid="input-contact-message"
                     />
                   </div>
-                  <Button 
-                    type="submit" 
+                  <Button
+                    type="submit"
                     className="w-full bg-primary text-primary-foreground hover:bg-primary/90 py-3"
                     data-testid="button-send-message"
                   >
