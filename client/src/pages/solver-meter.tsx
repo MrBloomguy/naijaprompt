@@ -97,9 +97,9 @@ export default function SolverMeter() {
         {topAgents && topAgents.length > 0 ? (
           <div className="space-y-6">
             {/* Key Metrics Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Total Sales Card */}
-              <Card className="border-0 shadow-lg bg-white dark:bg-slate-900 overflow-hidden">
+              <Card className="border-0 bg-white dark:bg-slate-900 overflow-hidden">
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
@@ -134,7 +134,7 @@ export default function SolverMeter() {
               </Card>
 
               {/* Problems Solved This Week */}
-              <Card className="border-0 shadow-lg bg-white dark:bg-slate-900">
+              <Card className="border-0 bg-white dark:bg-slate-900">
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
@@ -161,7 +161,7 @@ export default function SolverMeter() {
               </Card>
 
               {/* Active Agents */}
-              <Card className="border-0 shadow-lg bg-white dark:bg-slate-900">
+              <Card className="border-0 bg-white dark:bg-slate-900">
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
@@ -193,7 +193,7 @@ export default function SolverMeter() {
               </Card>
 
               {/* Average Response Time */}
-              <Card className="border-0 shadow-lg bg-white dark:bg-slate-900">
+              <Card className="border-0 bg-white dark:bg-slate-900">
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div className="w-10 h-10 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
@@ -219,9 +219,9 @@ export default function SolverMeter() {
             </div>
 
             {/* Charts and Visualization */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Weekly Performance Chart */}
-              <Card className="lg:col-span-2 border-0 shadow-lg bg-white dark:bg-slate-900">
+              <Card className="border-0 bg-white dark:bg-slate-900">
                 <CardHeader className="pb-4">
                   <div className="flex items-center justify-between">
                     <div>
@@ -269,15 +269,15 @@ export default function SolverMeter() {
               </Card>
 
               {/* Top Category Breakdown */}
-              <Card className="border-0 shadow-lg bg-white dark:bg-slate-900">
+              <Card className="border-0 bg-white dark:bg-slate-900">
                 <CardHeader className="pb-4">
                   <CardTitle className="text-slate-900 dark:text-white">Category Split</CardTitle>
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">By revenue</p>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex items-center justify-center mb-6">
+                  <div className="flex items-center justify-center mb-4">
                     {/* Donut Chart Representation */}
-                    <div className="relative w-40 h-40">
+                    <div className="relative w-32 h-32">
                       <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                         <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" strokeWidth="20" className="dark:stroke-slate-800"/>
                         <circle cx="50" cy="50" r="40" fill="none" stroke="#3b82f6" strokeWidth="20" strokeDasharray="180 251.2" className="dark:stroke-blue-500"/>
@@ -329,7 +329,7 @@ export default function SolverMeter() {
             </div>
 
             {/* Top Performers Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Top 3 Champions */}
               {topAgents.slice(0, 3).map((agent: any, index: number) => {
                 const gradients = [
@@ -375,7 +375,7 @@ export default function SolverMeter() {
             </div>
 
             {/* Full Leaderboard Table */}
-            <Card className="border-0 shadow-lg bg-white dark:bg-slate-900">
+            <Card className="border-0 bg-white dark:bg-slate-900">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
@@ -457,7 +457,7 @@ export default function SolverMeter() {
             </Card>
 
             {/* CTA Section */}
-            <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+            <Card className="border-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
               <CardContent className="p-8 text-center">
                 <Zap className="h-12 w-12 mx-auto mb-4" />
                 <h3 className="text-2xl font-bold mb-2">Ready to Join the Leaderboard?</h3>
