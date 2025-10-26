@@ -328,52 +328,6 @@ export default function SolverMeter() {
               </Card>
             </div>
 
-            {/* Top Performers Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Top 3 Champions */}
-              {topAgents.slice(0, 3).map((agent: any, index: number) => {
-                const gradients = [
-                  'from-yellow-400 to-amber-500',
-                  'from-slate-400 to-slate-500',
-                  'from-orange-400 to-orange-500'
-                ];
-                return (
-                  <Link key={agent.id} href={`/agent/${agent.id}`}>
-                    <Card className={`border-0 shadow-xl bg-gradient-to-br ${gradients[index]} text-white cursor-pointer hover:scale-105 transition-transform duration-200`}>
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between mb-4">
-                          <span className="text-4xl">{medals[index]}</span>
-                          <Badge className="bg-white/20 text-white border-white/30">
-                            Rank #{index + 1}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center gap-3 mb-4">
-                          <Avatar className="h-12 w-12 border-2 border-white/30">
-                            <AvatarImage src={agent.creator?.profileImageUrl} />
-                            <AvatarFallback>{agent.title?.[0]}</AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <h3 className="font-bold text-lg">{agent.title}</h3>
-                            <p className="text-sm opacity-90">by {agent.creator?.firstName || 'Creator'}</p>
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/20">
-                          <div>
-                            <div className="text-2xl font-bold">{agent.weeklyProblemsSolved}</div>
-                            <div className="text-xs opacity-80">This Week</div>
-                          </div>
-                          <div>
-                            <div className="text-2xl font-bold">₦{parseFloat(agent.totalEarnings || '0').toLocaleString()}</div>
-                            <div className="text-xs opacity-80">Revenue</div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                );
-              })}
-            </div>
-
             {/* Full Leaderboard Table */}
             <Card className="border-0 bg-white dark:bg-slate-900">
               <CardHeader>
