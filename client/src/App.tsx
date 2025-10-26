@@ -28,6 +28,7 @@ import PrivacyPolicy from "@/pages/privacy-policy";
 import CookiePolicy from "@/pages/cookie-policy";
 import GDPR from "@/pages/gdpr";
 import Settings from "@/pages/settings";
+import AuthCallback from "@/pages/auth-callback";
 import { lazy } from "react";
 
 function Router() {
@@ -35,6 +36,9 @@ function Router() {
 
   return (
     <Switch>
+      {/* Auth callback route */}
+      <Route path="/auth/callback" component={AuthCallback} />
+      
       {/* Routes available to everyone */}
       <Route path="/discover" component={Discover} />
       <Route path="/agent/:id" component={AgentDetail} />

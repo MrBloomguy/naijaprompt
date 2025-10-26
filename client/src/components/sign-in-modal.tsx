@@ -87,7 +87,8 @@ export default function SignInModal({ open, onOpenChange }: SignInModalProps) {
           data: {
             first_name: firstName,
             last_name: lastName,
-          }
+          },
+          emailRedirectTo: `${window.location.origin}/auth/callback`
         }
       });
 
@@ -115,7 +116,7 @@ export default function SignInModal({ open, onOpenChange }: SignInModalProps) {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin
+          redirectTo: `${window.location.origin}/auth/callback`
         }
       });
 
