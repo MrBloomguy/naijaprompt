@@ -665,7 +665,25 @@ export default function AdminDashboard() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div>
-                  <h3 className="font-semibold mb-4">Broadcast Notification</h3>
+                  <h3 className="font-semibold mb-4">Quick Test Notification</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Send a test notification to all users to verify the notification system is working
+                  </p>
+                  <Button
+                    onClick={() => broadcastMutation.mutate({ 
+                      title: '🔔 Test Notification', 
+                      message: 'This is a test notification from the admin. If you can see this, notifications are working correctly!' 
+                    })}
+                    variant="outline"
+                    data-testid="button-test-notification"
+                  >
+                    <Bell className="h-4 w-4 mr-2" />
+                    Send Test Notification
+                  </Button>
+                </div>
+
+                <div className="border-t pt-6">
+                  <h3 className="font-semibold mb-4">Broadcast Custom Notification</h3>
                   <div className="space-y-4">
                     <div>
                       <Label>Title</Label>
@@ -673,6 +691,7 @@ export default function AdminDashboard() {
                         value={broadcastTitle}
                         onChange={(e) => setBroadcastTitle(e.target.value)}
                         placeholder="Notification title"
+                        data-testid="input-broadcast-title"
                       />
                     </div>
                     <div>
@@ -682,10 +701,13 @@ export default function AdminDashboard() {
                         onChange={(e) => setBroadcastMessage(e.target.value)}
                         placeholder="Notification message"
                         rows={4}
+                        data-testid="input-broadcast-message"
                       />
                     </div>
                     <Button
                       onClick={() => broadcastMutation.mutate({ title: broadcastTitle, message: broadcastMessage })}
+                      disabled={!broadcastTitle || !broadcastMessage}
+                      data-testid="button-broadcast-notification"
                     >
                       <Bell className="h-4 w-4 mr-2" />
                       Send to All Users
