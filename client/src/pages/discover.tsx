@@ -468,7 +468,7 @@ export default function Discover() {
           </TabsList>
 
           <TabsContent value="all" className="mt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {filteredAgents?.map((agent: any) => (
                 <AgentCard key={agent.id} agent={agent} />
               ))}
@@ -477,7 +477,7 @@ export default function Discover() {
 
           {["Personal", "Work", "Investment", "Gaming", "Writing", "Education", "Health", "Business"].map(category => (
             <TabsContent key={category} value={category} className="mt-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {filteredAgents?.filter((agent: any) => agent.category === category).map((agent: any) => (
                   <AgentCard key={agent.id} agent={agent} />
                 ))}
