@@ -29,6 +29,7 @@ import CookiePolicy from "@/pages/cookie-policy";
 import GDPR from "@/pages/gdpr";
 import Settings from "@/pages/settings";
 import AuthCallback from "@/pages/auth-callback";
+import AdminLogin from "@/pages/admin-login";
 import { lazy } from "react";
 
 function Router() {
@@ -38,6 +39,9 @@ function Router() {
     <Switch>
       {/* Auth callback route */}
       <Route path="/auth/callback" component={AuthCallback} />
+      
+      {/* Admin login route */}
+      <Route path="/admin-login" component={AdminLogin} />
       
       {/* Routes available to everyone */}
       <Route path="/discover" component={Discover} />
