@@ -2,7 +2,7 @@ import express, { Request, Response, Express } from 'express';
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, requireAuth } from "./supabaseAuth";
-import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema, users, agents, agentInteractions, agentReviews, agentComments, agentUpvotes, agentRequests, notifications, admins, adminActions, pinnedAgents } from "@shared/schema";
+import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema, users, agents, agentInteractions, agentReviews, agentComments, agentUpvotes, agentRequests, notifications, admins, adminActions, pinnedAgents, walletTransactions, agentSessions } from "@shared/schema";
 import { upload, processImage, getFileUrl } from "./upload";
 import { sendNotificationToUser } from "./websocket";
 import { analyticsService } from "./analytics";
@@ -1229,20 +1229,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { points, reason } = req.body;
       
+      // Update user points (separate from balance)
       await db
         .update(users)
         .set({
-          balance: sql`${users.balance} + ${points}`,
+          points: sql`${users.points} + ${points}`,
         })
         .where(eq(users.id, req.params.id));
 
-      await db.insert(walletTransactions).values({
+      // Create notification for the user
+      await db.insert(notifications).values({
         id: crypto.randomUUID(),
         userId: req.params.id,
-        type: 'bonus',
-        amount: points,
-        description: `Admin bonus: ${reason || 'Points awarded by admin'}`,
-        reference: `ADMIN_${Date.now()}`,
+        type: 'system',
+        title: '🎁 Points Awarded!',
+        message: `You received ${points} points from admin. ${reason ? `Reason: ${reason}` : ''}`,
+        isRead: false,
+        createdAt: new Date(),
       });
 
       await db.insert(adminActions).values({

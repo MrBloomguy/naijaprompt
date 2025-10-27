@@ -68,7 +68,8 @@ export const users: any = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"),
+  balance: decimal("balance", { precision: 10, scale: 2 }).default("0.00"), // Naira balance (fiat money)
+  points: integer("points").default(0), // Reward points (separate from balance)
   referralCode: varchar("referral_code").unique(),
   referredBy: varchar("referred_by").references((): any => users.id),
   isCreator: boolean("is_creator").default(false),

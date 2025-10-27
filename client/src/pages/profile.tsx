@@ -137,6 +137,10 @@ export default function Profile() {
                 {user?.email}
               </p>
               <div className="flex items-center space-x-4">
+                <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
+                  <Star className="h-3 w-3 mr-1" />
+                  {user?.points || 0} Points
+                </Badge>
                 <Badge variant="secondary" className="bg-green-100 text-green-800">
                   <Wallet className="h-3 w-3 mr-1" />
                   ₦{user?.balance || '0.00'}

@@ -95,6 +95,14 @@ export default function Navbar() {
             <div className="flex items-center space-x-4">
               {isAuthenticated ? (
                 <>
+                  {/* Points Display */}
+                  <div className="hidden md:flex items-center space-x-2 bg-primary/10 px-3 py-2 rounded-lg">
+                    <Badge className="h-4 w-4 bg-yellow-500" />
+                    <span className="text-sm font-medium text-foreground" data-testid="user-points">
+                      {user?.points || 0} pts
+                    </span>
+                  </div>
+
                   {/* Balance Display */}
                   <Link href="/wallet">
                     <div className="hidden md:flex items-center space-x-2 bg-muted px-3 py-2 rounded-lg cursor-pointer hover:bg-muted/80 transition-colors">
