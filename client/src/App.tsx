@@ -30,6 +30,7 @@ import GDPR from "@/pages/gdpr";
 import Settings from "@/pages/settings";
 import AuthCallback from "@/pages/auth-callback";
 import AdminLogin from "@/pages/admin-login";
+import AdminDashboard from "@/pages/admin-dashboard";
 import { lazy } from "react";
 
 function Router() {
@@ -64,7 +65,7 @@ function Router() {
       <Route path="/gdpr" component={GDPR} />
 
       {/* Admin Dashboard - accessible with admin token */}
-      <Route path="/admin-dashboard" component={lazy(() => import("@/pages/admin-dashboard"))} />
+      <Route path="/admin-dashboard" component={AdminDashboard} />
 
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
