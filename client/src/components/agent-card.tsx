@@ -179,21 +179,21 @@ export default function AgentCard({ agent, showInteractions = true }: AgentCardP
           </div>
 
           {/* Agent cover image */}
-          <div className="w-full h-32 bg-gradient-to-br from-primary/10 to-accent/10 rounded-lg mb-3 overflow-hidden relative flex items-center justify-center">
+          <div className="w-full h-48 bg-gradient-to-br from-primary/10 to-accent/10 rounded-xl mb-3 overflow-hidden relative flex items-center justify-center p-4">
             {agent.imageUrl ? (
               <img 
                 src={agent.imageUrl.startsWith('/') ? agent.imageUrl : `/uploads/${agent.imageUrl}`} 
                 alt={`${agent.title} cover`}
-                className="max-w-full max-h-full object-contain"
+                className="max-w-full max-h-full object-contain rounded-lg"
                 onError={(e) => {
                   // Fallback to gradient if image fails to load
                   e.currentTarget.style.display = 'none';
                 }}
               />
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                <div className="w-12 h-12 bg-gradient-to-r from-primary to-orange-500 rounded-full flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">{agent.title.charAt(0)}</span>
+              <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center rounded-lg">
+                <div className="w-16 h-16 bg-gradient-to-r from-primary to-orange-500 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-2xl">{agent.title.charAt(0)}</span>
                 </div>
               </div>
             )}
