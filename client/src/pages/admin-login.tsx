@@ -20,15 +20,26 @@ export default function AdminLogin() {
   const [isLoading, setIsLoading] = useState(false);
   const [setupNeeded, setSetupNeeded] = useState<boolean | null>(null);
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [checkingSetup, setCheckingSetup] = useState(true);
 
   // Check if setup is needed
   useEffect(() => {
     const checkSetup = async () => {
+      setCheckingSetup(true);
       try {
         const response = await apiRequest("/api/admin/setup-needed");
         setSetupNeeded(response.setupNeeded);
       } catch (error) {
         console.error("Failed to check setup status:", error);
+        // Default to login form if check fails
+        setSetupNeeded(false);
+        toast({
+          title: "Connection Issue",
+          description: "Defaulting to login. If you need to create an account, refresh the page.",
+          variant: "default",
+        });
+      } finally {
+        setCheckingSetup(false);
       }
     };
     checkSetup();
@@ -164,8 +175,11 @@ export default function AdminLogin() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {setupNeeded === null ? (
-            <div className="text-center py-4">Loading...</div>
+          {checkingSetup ? (
+            <div className="text-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+              <p className="text-sm text-muted-foreground">Checking setup status...</p>
+            </div>
           ) : setupNeeded ? (
             <>
               <p className="text-sm text-muted-foreground mb-4">
