@@ -179,12 +179,12 @@ export default function AgentCard({ agent, showInteractions = true }: AgentCardP
           </div>
 
           {/* Agent cover image */}
-          <div className="w-full h-32 bg-gradient-to-br from-primary/10 to-accent/10 rounded-lg mb-3 overflow-hidden relative">
+          <div className="w-full h-32 bg-gradient-to-br from-primary/10 to-accent/10 rounded-lg mb-3 overflow-hidden relative flex items-center justify-center">
             {agent.imageUrl ? (
               <img 
                 src={agent.imageUrl.startsWith('/') ? agent.imageUrl : `/uploads/${agent.imageUrl}`} 
                 alt={`${agent.title} cover`}
-                className="w-full h-full object-cover"
+                className="max-w-full max-h-full object-contain"
                 onError={(e) => {
                   // Fallback to gradient if image fails to load
                   e.currentTarget.style.display = 'none';

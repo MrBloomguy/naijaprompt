@@ -445,12 +445,12 @@ export default function AgentDetail() {
             <Card>
               <CardHeader className="p-0">
                 {/* Agent Cover Image/Banner */}
-                <div className="w-full h-64 bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-lg overflow-hidden relative">
+                <div className="w-full h-64 bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-lg overflow-hidden relative flex items-center justify-center">
                   {agent.imageUrl ? (
                     <img
                       src={agent.imageUrl.startsWith('/') ? agent.imageUrl : `/uploads/${agent.imageUrl}`}
                       alt={`${agent.title} cover`}
-                      className="w-full h-full object-cover"
+                      className="max-w-full max-h-full object-contain"
                     />
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-primary/30 to-orange-500/30 flex items-center justify-center">
