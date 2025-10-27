@@ -39,10 +39,10 @@ function Router() {
     <Switch>
       {/* Auth callback route */}
       <Route path="/auth/callback" component={AuthCallback} />
-      
+
       {/* Admin login route */}
       <Route path="/admin-login" component={AdminLogin} />
-      
+
       {/* Routes available to everyone */}
       <Route path="/discover" component={Discover} />
       <Route path="/agent/:id" component={AgentDetail} />
@@ -62,7 +62,7 @@ function Router() {
       <Route path="/cookies" component={CookiePolicy} />
       <Route path="/cookie-policy" component={CookiePolicy} />
       <Route path="/gdpr" component={GDPR} />
-      
+
       {/* Admin Dashboard - accessible with admin token */}
       <Route path="/admin-dashboard" component={lazy(() => import("@/pages/admin-dashboard"))} />
 
