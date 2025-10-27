@@ -37,6 +37,21 @@ export default function NotificationsPage() {
     },
   });
 
+  const markAllAsReadMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/notifications/read-all', {
+        method: "PUT",
+        credentials: "include",
+      });
+      
+      if (!response.ok) throw new Error("Failed to mark all as read");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+    },
+  });
+
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "review":
@@ -70,8 +85,14 @@ export default function NotificationsPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Recent Notifications</CardTitle>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm">Mark All Read</Button>
-              <Button variant="outline" size="sm">Clear All</Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => markAllAsReadMutation.mutate()}
+                disabled={markAllAsReadMutation.isPending || !notifications || notifications.length === 0}
+              >
+                Mark All Read
+              </Button>
             </div>
           </CardHeader>
           <CardContent>

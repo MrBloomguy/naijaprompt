@@ -17,7 +17,8 @@ import {
   CreditCard, 
   ArrowUpRight, 
   ArrowDownLeft,
-  Clock
+  Clock,
+  Award as Badge
 } from "lucide-react";
 
 export default function WalletPage() {
@@ -198,17 +199,45 @@ export default function WalletPage() {
         </div>
 
         {/* Balance Card */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Wallet className="h-5 w-5" />
+                Wallet Balance
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-bold text-primary mb-4">
+                ₦{user?.balance || "0"}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Badge className="h-5 w-5 bg-yellow-500" />
+                Points Balance
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-4xl font-bold text-yellow-600 mb-4">
+                {user?.points || 0} pts
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Earn points through daily logins, referrals, and activities
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Deposit Card */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Wallet className="h-5 w-5" />
-              Current Balance
-            </CardTitle>
+            <CardTitle>Add Funds to Wallet</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold text-primary mb-4">
-              ₦{user?.balance || "0"}
-            </div>
             <div className="space-y-4">
               <div>
                 <Label htmlFor="deposit-amount">Deposit Amount</Label>
