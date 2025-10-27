@@ -159,6 +159,10 @@ export interface IStorage {
 
   // Mock agent removal
   removeMockAgents(): Promise<{ message: string }>;
+
+  // Login tracking and rewards
+  processLogin(userId: string): Promise<{ reward: number; streak: number; notification?: Notification }>;
+  sendNotificationToUser(userId: string, notification: Notification): void;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1027,6 +1031,128 @@ export class DatabaseStorage implements IStorage {
       console.error("Error removing mock agents:", error);
       return { message: "Failed to clean mock data: " + (error as Error).message };
     }
+  }
+
+  async processLogin(userId: string): Promise<{ reward: number; streak: number; notification?: Notification }> {
+    const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+    
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    const now = new Date();
+    const lastLogin = user.lastLoginAt ? new Date(user.lastLoginAt) : null;
+    const lastReward = user.lastRewardDate ? new Date(user.lastRewardDate) : null;
+
+    // Calculate if this is a consecutive day login
+    let newStreak = user.loginStreak || 0;
+    let reward = 0;
+
+    // Check if last login was yesterday
+    const isConsecutiveDay = lastLogin && this.isYesterday(lastLogin, now);
+    const isToday = lastLogin && this.isToday(lastLogin, now);
+
+    // Don't process if already logged in today
+    if (!isToday) {
+      if (isConsecutiveDay) {
+        newStreak += 1;
+      } else if (lastLogin) {
+        newStreak = 1;
+      } else {
+        newStreak = 1;
+      }
+
+      // Check if user should get daily reward
+      const shouldGetReward = !lastReward || !this.isToday(lastReward, now);
+
+      if (shouldGetReward) {
+        // Calculate reward based on streak
+        reward = this.calculateLoginReward(newStreak);
+        
+        // Update user with new login data and reward
+        await db
+          .update(users)
+          .set({
+            lastLoginAt: now,
+            loginStreak: newStreak,
+            lastRewardDate: now,
+            totalLogins: sql`${users.totalLogins} + 1`,
+            balance: sql`${users.balance} + ${reward}`,
+            updatedAt: now,
+          })
+          .where(eq(users.id, userId));
+
+        // Create wallet transaction
+        await this.addWalletTransaction({
+          userId,
+          type: 'bonus',
+          amount: reward.toString(),
+          status: 'completed',
+          description: `Daily login reward (${newStreak} day streak)`,
+          reference: `LOGIN-${Date.now()}`,
+        });
+
+        // Create notification
+        const notification = await this.addNotification({
+          userId,
+          type: 'system',
+          title: '🎉 Daily Login Reward!',
+          message: `Welcome back! You earned ₦${reward} for logging in${newStreak > 1 ? ` (${newStreak} day streak!)` : ''}`,
+          isRead: false,
+        });
+
+        // Send real-time notification
+        this.sendNotificationToUser(userId, notification);
+
+        return { reward, streak: newStreak, notification };
+      } else {
+        // Just update login time
+        await db
+          .update(users)
+          .set({
+            lastLoginAt: now,
+            totalLogins: sql`${users.totalLogins} + 1`,
+            updatedAt: now,
+          })
+          .where(eq(users.id, userId));
+      }
+    }
+
+    return { reward: 0, streak: newStreak };
+  }
+
+  sendNotificationToUser(userId: string, notification: Notification): void {
+    // Import at the top to avoid circular dependency
+    const { sendNotificationToUser: sendWs } = require('./websocket');
+    sendWs(userId, notification);
+  }
+
+  private isToday(date: Date, now: Date): boolean {
+    return date.getDate() === now.getDate() &&
+           date.getMonth() === now.getMonth() &&
+           date.getFullYear() === now.getFullYear();
+  }
+
+  private isYesterday(date: Date, now: Date): boolean {
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    
+    return date.getDate() === yesterday.getDate() &&
+           date.getMonth() === yesterday.getMonth() &&
+           date.getFullYear() === yesterday.getFullYear();
+  }
+
+  private calculateLoginReward(streak: number): number {
+    // Base reward of 50 points
+    const baseReward = 50;
+    
+    // Bonus for streaks (up to 7 days)
+    const streakBonus = Math.min(streak - 1, 6) * 10;
+    
+    // Special bonus for 7+ day streak
+    const specialBonus = streak >= 7 ? 100 : 0;
+    
+    return baseReward + streakBonus + specialBonus;
   }
 }
 

@@ -12,6 +12,7 @@ import { eq, and, desc, or, sql } from "drizzle-orm";
 import path from "path";
 import { z } from "zod";
 import crypto from "crypto";
+import bcrypt from "bcrypt";
 
 // Admin middleware
 const requireAdmin = async (req: any, res: any, next: any) => {
@@ -1774,6 +1775,134 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching agent metrics:", error);
       res.status(500).json({ message: "Failed to fetch agent metrics" });
+    }
+  });
+
+  // Admin Authentication Routes (No Email Confirmation Required)
+  app.post('/api/admin/signup', async (req, res) => {
+    try {
+      const { email, password, role } = req.body;
+
+      // Only allow specific email to create admin accounts
+      if (email !== 'bloombetgaming@gmail.com') {
+        return res.status(403).json({ message: 'Admin signup restricted to authorized emails only' });
+      }
+
+      // Check if admin already exists
+      const existingAdmin = await db
+        .select()
+        .from(admins)
+        .where(eq(admins.email, email))
+        .limit(1);
+
+      if (existingAdmin.length > 0) {
+        return res.status(400).json({ message: 'Admin account already exists' });
+      }
+
+      // Hash the password
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // Create or get user first
+      let user = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, email))
+        .limit(1);
+
+      let userId: string;
+      if (user.length === 0) {
+        const [newUser] = await db.insert(users).values({
+          id: crypto.randomUUID(),
+          email,
+          firstName: 'Admin',
+          lastName: 'User',
+          emailConfirmed: true,
+          balance: '0',
+        }).returning();
+        userId = newUser.id;
+      } else {
+        userId = user[0].id;
+      }
+
+      // Create admin record
+      const [newAdmin] = await db.insert(admins).values({
+        id: crypto.randomUUID(),
+        userId,
+        email,
+        password: hashedPassword,
+        role: role || 'super_admin',
+        permissions: null,
+        createdBy: null,
+      }).returning();
+
+      res.status(201).json({
+        message: 'Admin account created successfully',
+        admin: {
+          id: newAdmin.id,
+          email: newAdmin.email,
+          role: newAdmin.role,
+        }
+      });
+    } catch (error) {
+      console.error('Admin signup error:', error);
+      res.status(500).json({ message: 'Failed to create admin account' });
+    }
+  });
+
+  app.post('/api/admin/signin', async (req, res) => {
+    try {
+      const { email, password } = req.body;
+
+      // Find admin by email
+      const [admin] = await db
+        .select()
+        .from(admins)
+        .where(eq(admins.email, email))
+        .limit(1);
+
+      if (!admin) {
+        return res.status(401).json({ message: 'Invalid credentials' });
+      }
+
+      // Verify password
+      const isValidPassword = await bcrypt.compare(password, admin.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: 'Invalid credentials' });
+      }
+
+      // Get user data
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, admin.userId))
+        .limit(1);
+
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      // Create a session token (simplified - in production use JWT or proper session management)
+      const sessionToken = crypto.randomBytes(32).toString('hex');
+
+      res.json({
+        message: 'Admin login successful',
+        admin: {
+          id: admin.id,
+          email: admin.email,
+          role: admin.role,
+          userId: admin.userId,
+        },
+        user: {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+        },
+        token: sessionToken,
+      });
+    } catch (error) {
+      console.error('Admin signin error:', error);
+      res.status(500).json({ message: 'Failed to sign in' });
     }
   });
 

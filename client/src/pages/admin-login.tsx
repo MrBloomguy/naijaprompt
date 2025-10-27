@@ -7,14 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Shield, Mail } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { Shield, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function AdminLogin() {
   const [, navigate] = useLocation();
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   // If already authenticated, check if admin and redirect
@@ -32,7 +34,7 @@ export default function AdminLogin() {
     }
   }, [isAuthenticated, user, navigate, toast]);
 
-  const handleAdminAccess = async () => {
+  const handleAdminLogin = async () => {
     if (email !== "bloombetgaming@gmail.com") {
       toast({
         title: "Access Denied",
@@ -42,28 +44,38 @@ export default function AdminLogin() {
       return;
     }
 
-    setIsLoading(true);
-    try {
-      // Trigger Supabase magic link authentication
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email,
-        options: {
-          emailRedirectTo: `${window.location.origin}/admin-dashboard`,
-        },
-      });
-
-      if (error) {
-        throw error;
-      }
-
-      toast({
-        title: "Check Your Email",
-        description: "We've sent you a magic link to sign in. Please check your email.",
-      });
-    } catch (error) {
+    if (!password) {
       toast({
         title: "Error",
-        description: "Failed to send login email. Please try again.",
+        description: "Please enter your password.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await apiRequest("/api/admin/signin", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (response.message === 'Admin login successful') {
+        toast({
+          title: "Success",
+          description: "Welcome back, Admin!",
+        });
+        
+        // Store admin session
+        localStorage.setItem('adminToken', response.token);
+        localStorage.setItem('adminData', JSON.stringify(response.admin));
+        
+        navigate("/admin-dashboard");
+      }
+    } catch (error: any) {
+      toast({
+        title: "Login Failed",
+        description: error.message || "Invalid credentials. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -80,7 +92,7 @@ export default function AdminLogin() {
           </div>
           <CardTitle className="text-2xl font-bold">Admin Access</CardTitle>
           <CardDescription>
-            Enter the authorized admin email to continue
+            Sign in with your admin credentials
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -95,21 +107,47 @@ export default function AdminLogin() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="pl-10"
-                onKeyDown={(e) => e.key === "Enter" && handleAdminAccess()}
+                data-testid="input-admin-email"
               />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pl-10 pr-10"
+                onKeyDown={(e) => e.key === "Enter" && handleAdminLogin()}
+                data-testid="input-admin-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                data-testid="button-toggle-password"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
 
           <Button 
             className="w-full" 
-            onClick={handleAdminAccess}
-            disabled={isLoading || !email}
+            onClick={handleAdminLogin}
+            disabled={isLoading || !email || !password}
+            data-testid="button-admin-login"
           >
-            {isLoading ? "Sending..." : "Send Login Link"}
+            {isLoading ? "Signing in..." : "Sign In"}
           </Button>
 
           <p className="text-xs text-center text-muted-foreground">
-            Only authorized personnel with the designated admin email can access this area.
+            Only authorized personnel can access this area. No email confirmation required.
           </p>
         </CardContent>
       </Card>
