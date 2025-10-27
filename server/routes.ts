@@ -17,7 +17,6 @@ import jwt from "jsonwebtoken";
 
 // JWT secret for admin tokens - generate random secret if not provided
 const JWT_SECRET = process.env.JWT_SECRET || (() => {
-  const crypto = require('crypto');
   const secret = crypto.randomBytes(64).toString('hex');
   console.warn('WARNING: JWT_SECRET not set in environment. Generated temporary secret. Set JWT_SECRET in production for persistent sessions.');
   return secret;
