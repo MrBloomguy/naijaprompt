@@ -1,4 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { supabase } from "./supabase";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -7,20 +8,32 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-export async function apiRequest(
-  method: string,
-  url: string,
-  data?: unknown | undefined,
-): Promise<Response> {
+async function getAuthHeaders(url: string): Promise<Record<string, string>> {
   const headers: Record<string, string> = {};
 
-  // Only include admin token for admin-specific routes
+  // For admin routes, use admin token
   if (url.startsWith('/api/admin')) {
     const adminToken = localStorage.getItem('adminToken');
     if (adminToken) {
       headers['Authorization'] = `Bearer ${adminToken}`;
     }
+  } else {
+    // For regular authenticated routes, use Supabase session token
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.access_token) {
+      headers['Authorization'] = `Bearer ${session.access_token}`;
+    }
   }
+
+  return headers;
+}
+
+export async function apiRequest(
+  method: string,
+  url: string,
+  data?: unknown | undefined,
+): Promise<Response> {
+  const headers = await getAuthHeaders(url);
 
   // Set Content-Type if data is provided
   if (data) {
@@ -75,15 +88,7 @@ export const queryClient = new QueryClient({
           }
         }
 
-        const headers: Record<string, string> = {};
-        
-        // Include admin token for admin routes
-        if (url.startsWith('/api/admin')) {
-          const adminToken = localStorage.getItem('adminToken');
-          if (adminToken) {
-            headers['Authorization'] = `Bearer ${adminToken}`;
-          }
-        }
+        const headers = await getAuthHeaders(url);
 
         const res = await fetch(url, {
           headers,
