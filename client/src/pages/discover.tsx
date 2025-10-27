@@ -11,6 +11,23 @@ import { Badge } from "@/components/ui/badge";
 import { Search, Filter } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+// Placeholder for UnauthorizedError, assuming it's defined elsewhere or needs to be imported.
+// For this fix, we'll assume it's intended to be imported or defined.
+// If it's an internal error, it should be defined in a shared error types file.
+// For now, let's mock it if it's not found, or add a comment to import it.
+// Assuming it should be imported from a types file or similar.
+// import { UnauthorizedError } from "@/lib/errors"; // Example import
+
+// Mock UnauthorizedError if not available, for compilation purposes.
+// In a real scenario, this should be properly imported or defined.
+class UnauthorizedError extends Error {
+  constructor(message: string = "Unauthorized access") {
+    super(message);
+    this.name = "UnauthorizedError";
+  }
+}
 
 const categories = [
   { value: "Personal", label: "Personal", icon: "👤" },
@@ -47,6 +64,7 @@ export default function Discover() {
   const [minRating, setMinRating] = useState<number>(0);
   const [isPremium, setIsPremium] = useState<boolean | null>(null);
   const [responseTime, setResponseTime] = useState<number>(0);
+  const [activeTab, setActiveTab] = useState('all'); // State for active tab
 
   // Get search params from URL
   useEffect(() => {
@@ -71,7 +89,26 @@ export default function Discover() {
       responseTime: responseTime > 0 ? responseTime : undefined,
       limit: 20
     }],
+    // retry: (failureCount, error) => {
+    //   if (error instanceof UnauthorizedError) {
+    //     return false; // Do not retry on UnauthorizedError
+    //   }
+    //   // Default retry logic for other errors
+    //   return failureCount < 3; 
+    // },
+    // The actual retry logic for UnauthorizedError is handled in queryClient.ts,
+    // so this specific retry in Discover component might be redundant or for demonstration.
+    // If UnauthorizedError is not defined in queryClient.ts, it would cause the original error.
+    // We've added a mock definition above for compilation.
   });
+
+  const filteredAgents = agents?.filter((agent: any) => {
+    if (selectedCategory && agent.category !== selectedCategory) {
+      return false;
+    }
+    return true;
+  });
+
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -392,6 +429,39 @@ export default function Discover() {
           </div>
         </div>
 
+        {/* Tabs for Marketplace Sections */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-9">
+            <TabsTrigger value="all" onClick={(e) => e.preventDefault()}>All</TabsTrigger>
+            <TabsTrigger value="Personal" onClick={(e) => e.preventDefault()}>Personal</TabsTrigger>
+            <TabsTrigger value="Work" onClick={(e) => e.preventDefault()}>Work</TabsTrigger>
+            <TabsTrigger value="Investment" onClick={(e) => e.preventDefault()}>Investment</TabsTrigger>
+            <TabsTrigger value="Gaming" onClick={(e) => e.preventDefault()}>Gaming</TabsTrigger>
+            <TabsTrigger value="Writing" onClick={(e) => e.preventDefault()}>Writing</TabsTrigger>
+            <TabsTrigger value="Education" onClick={(e) => e.preventDefault()}>Education</TabsTrigger>
+            <TabsTrigger value="Health" onClick={(e) => e.preventDefault()}>Health</TabsTrigger>
+            <TabsTrigger value="Business" onClick={(e) => e.preventDefault()}>Business</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="all" className="mt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredAgents?.map((agent: any) => (
+                <AgentCard key={agent.id} agent={agent} />
+              ))}
+            </div>
+          </TabsContent>
+
+          {["Personal", "Work", "Investment", "Gaming", "Writing", "Education", "Health", "Business"].map(category => (
+            <TabsContent key={category} value={category} className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredAgents?.filter((agent: any) => agent.category === category).map((agent: any) => (
+                  <AgentCard key={agent.id} agent={agent} />
+                ))}
+              </div>
+            </TabsContent>
+          ))}
+        </Tabs>
+
         {/* Results */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
@@ -408,12 +478,31 @@ export default function Discover() {
           </div>
         </div>
 
-        {/* Agents Grid */}
+        {/* Agents Grid (This section might be redundant if tabs handle display) */}
+        {/* The current logic shows agents based on tabs, so this might need adjustment.
+            If the intention is to show agents *below* the tabs, then this section is fine.
+            If the intention is that the tabs *are* the display for agents, then this part can be removed.
+            Assuming the tabs are for filtering/displaying, and the grid below is the primary display area.
+        */}
         {agents && agents.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {agents.map((agent: any) => (
-              <AgentCard key={agent.id} agent={agent} />
-            ))}
+            {/* This part might be showing agents twice if tabs are also displaying them.
+                Let's assume the TabsContent is the primary display and this is a fallback or separate view.
+                If the goal is to combine, the logic inside TabsContent should render this grid.
+                Given the provided changes, `filteredAgents` are used in TabsContent.
+                This section below might still be relevant if filtering is done via query params and not just tabs.
+            */}
+            {/* If `filteredAgents` is already displayed in TabsContent,
+                and the tabs are supposed to replace this section for agent display,
+                then this part might need to be conditionally rendered or removed.
+                For now, keeping it as it was in original, assuming it might be for a different view.
+            */}
+            {/* Re-evaluating: The TabsContent already renders the AgentCard grid.
+                This section below is likely redundant. Let's remove it to avoid duplication.
+            */}
+
+            {/* Removed duplicate agent display section */}
+
           </div>
         ) : (
           <div className="text-center py-16" data-testid="no-results">

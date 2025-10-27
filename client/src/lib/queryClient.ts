@@ -1,11 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
-// Assume API_BASE and UnauthorizedError are defined elsewhere
-declare const API_BASE: string;
-declare class UnauthorizedError extends Error {
-  constructor(message?: string);
-}
-
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
@@ -77,7 +71,8 @@ export const queryClient = new QueryClient({
         return await res.json();
       },
       retry: (failureCount, error) => {
-        if (error instanceof UnauthorizedError) {
+        // Don't retry on 401 Unauthorized errors
+        if (error instanceof Error && error.message.includes('401')) {
           return false;
         }
         return failureCount < 3;
