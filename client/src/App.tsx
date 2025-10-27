@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
+import { useNotifications } from "@/hooks/useNotifications";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
@@ -35,6 +36,9 @@ import { lazy } from "react";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
+  
+  // Set up global notification listener
+  useNotifications();
 
   return (
     <Switch>
