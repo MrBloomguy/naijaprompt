@@ -38,7 +38,7 @@ export default function AuthCallback() {
           });
 
           setTimeout(() => {
-            window.location.href = '/';
+            window.location.href = '/dashboard'; // Redirect to dashboard
           }, 1500);
         } else {
           window.location.href = '/';

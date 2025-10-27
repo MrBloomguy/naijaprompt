@@ -59,11 +59,13 @@ export default function SignInModal({ open, onOpenChange }: SignInModalProps) {
 
       toast({
         title: "Success",
-        description: "Signed in successfully",
+        description: "Signed in successfully!",
       });
 
       onOpenChange(false);
-      window.location.reload();
+
+      // Redirect to dashboard
+      window.location.href = "/";
     } catch (error: any) {
       toast({
         title: "Error",
@@ -100,6 +102,9 @@ export default function SignInModal({ open, onOpenChange }: SignInModalProps) {
       });
 
       onOpenChange(false);
+
+      // Redirect to dashboard after signup
+      window.location.href = "/";
     } catch (error: any) {
       toast({
         title: "Error",
