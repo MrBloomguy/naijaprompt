@@ -43,6 +43,13 @@ export default function AdminDashboard() {
   const [pointsReason, setPointsReason] = useState("");
   const [newAdminUserId, setNewAdminUserId] = useState("");
   const [pinPosition, setPinPosition] = useState(1);
+  
+  // Agent form state
+  const [agentTitle, setAgentTitle] = useState("");
+  const [agentDescription, setAgentDescription] = useState("");
+  const [agentCategory, setAgentCategory] = useState("");
+  const [agentPricePerHour, setAgentPricePerHour] = useState("");
+  const [agentImageUrl, setAgentImageUrl] = useState("");
 
   // Check for admin token in localStorage
   useEffect(() => {
@@ -284,6 +291,39 @@ export default function AdminDashboard() {
     },
   });
 
+  const createAgentMutation = useMutation({
+    mutationFn: async (agentData: any) => {
+      const adminToken = localStorage.getItem('adminToken');
+      const response = await fetch("/api/agents", {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${adminToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(agentData),
+      });
+      if (!response.ok) throw new Error('Failed to create agent');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/agents"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/agents"] });
+      setAgentTitle("");
+      setAgentDescription("");
+      setAgentCategory("");
+      setAgentPricePerHour("");
+      setAgentImageUrl("");
+      toast({ title: "Agent created successfully" });
+    },
+    onError: () => {
+      toast({ 
+        title: "Error", 
+        description: "Failed to create agent",
+        variant: "destructive"
+      });
+    },
+  });
+
   if (!isAdminAuthenticated) {
     return <div className="min-h-screen bg-background flex items-center justify-center">Loading...</div>;
   }
@@ -345,6 +385,7 @@ export default function AdminDashboard() {
           <TabsList>
             <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="agents">Agents</TabsTrigger>
+            <TabsTrigger value="add-agent">Add Agent</TabsTrigger>
             <TabsTrigger value="earnings">Earnings</TabsTrigger>
             <TabsTrigger value="problems">Problems</TabsTrigger>
             <TabsTrigger value="pinned">Pinned Agents</TabsTrigger>
@@ -424,6 +465,109 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                   ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Add Agent Tab */}
+          <TabsContent value="add-agent">
+            <Card>
+              <CardHeader>
+                <CardTitle>Add New Agent</CardTitle>
+                <CardDescription>Create a new AI agent for the marketplace</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="agent-title">Agent Title</Label>
+                    <Input
+                      id="agent-title"
+                      placeholder="Enter agent title"
+                      value={agentTitle}
+                      onChange={(e) => setAgentTitle(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="agent-description">Description</Label>
+                    <Textarea
+                      id="agent-description"
+                      placeholder="Describe what this agent does..."
+                      rows={4}
+                      value={agentDescription}
+                      onChange={(e) => setAgentDescription(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="agent-category">Category</Label>
+                    <Select value={agentCategory} onValueChange={setAgentCategory}>
+                      <SelectTrigger id="agent-category">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Personal">Personal</SelectItem>
+                        <SelectItem value="Work">Work</SelectItem>
+                        <SelectItem value="Investment">Investment</SelectItem>
+                        <SelectItem value="Game">Game</SelectItem>
+                        <SelectItem value="Writing">Writing</SelectItem>
+                        <SelectItem value="Education">Education</SelectItem>
+                        <SelectItem value="Health">Health</SelectItem>
+                        <SelectItem value="Business">Business</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="agent-price">Price per Hour (₦)</Label>
+                    <Input
+                      id="agent-price"
+                      type="number"
+                      placeholder="1000"
+                      value={agentPricePerHour}
+                      onChange={(e) => setAgentPricePerHour(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="agent-image">Image URL (optional)</Label>
+                    <Input
+                      id="agent-image"
+                      placeholder="/uploads/agents/image.jpg"
+                      value={agentImageUrl}
+                      onChange={(e) => setAgentImageUrl(e.target.value)}
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Upload image to /public/uploads/agents/ first, then enter the path
+                    </p>
+                  </div>
+
+                  <Button
+                    onClick={() => {
+                      if (!agentTitle || !agentDescription || !agentCategory || !agentPricePerHour) {
+                        toast({
+                          title: "Missing fields",
+                          description: "Please fill in all required fields",
+                          variant: "destructive"
+                        });
+                        return;
+                      }
+                      createAgentMutation.mutate({
+                        title: agentTitle,
+                        description: agentDescription,
+                        category: agentCategory,
+                        pricePerHour: agentPricePerHour,
+                        imageUrl: agentImageUrl || undefined,
+                        isActive: true,
+                        isFeatured: false,
+                      });
+                    }}
+                    disabled={createAgentMutation.isPending}
+                    className="w-full"
+                  >
+                    {createAgentMutation.isPending ? "Creating..." : "Create Agent"}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
