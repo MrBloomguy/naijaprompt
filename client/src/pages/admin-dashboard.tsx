@@ -1,5 +1,5 @@
+
 import { useEffect, useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -30,11 +30,11 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 
-
 export default function AdminDashboard() {
-  const { user, isAuthenticated, login } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [selectedAgent, setSelectedAgent] = useState<any>(null);
   const [broadcastTitle, setBroadcastTitle] = useState("");
@@ -43,61 +43,94 @@ export default function AdminDashboard() {
   const [pointsReason, setPointsReason] = useState("");
   const [newAdminUserId, setNewAdminUserId] = useState("");
   const [pinPosition, setPinPosition] = useState(1);
-  const [adminEmail, setAdminEmail] = useState("");
-  const [, setLocation] = useLocation();
 
-  const adminCheckQuery = useQuery({
-    queryKey: ["/api/admin/check"],
-    queryFn: async () => apiRequest("GET", "/api/admin/check"),
-    enabled: isAuthenticated,
-    retry: false, 
-  });
+  // Check for admin token in localStorage
+  useEffect(() => {
+    const adminToken = localStorage.getItem('adminToken');
+    if (!adminToken) {
+      setLocation('/admin-login');
+    } else {
+      setIsAdminAuthenticated(true);
+    }
+  }, [setLocation]);
 
-  const { data: adminCheck, isLoading: checkingAdmin, isError: adminCheckError } = adminCheckQuery;
+  // Fetch data with admin token
+  const fetchWithAdminToken = async (endpoint: string) => {
+    const adminToken = localStorage.getItem('adminToken');
+    const response = await fetch(endpoint, {
+      headers: {
+        'Authorization': `Bearer ${adminToken}`,
+      },
+    });
+    if (!response.ok) {
+      if (response.status === 401) {
+        localStorage.removeItem('adminToken');
+        localStorage.removeItem('adminData');
+        setLocation('/admin-login');
+        throw new Error('Session expired');
+      }
+      throw new Error('Failed to fetch');
+    }
+    return response.json();
+  };
 
   const { data: stats } = useQuery({
     queryKey: ["/api/admin/stats"],
-    enabled: adminCheck?.isAdmin === true,
+    queryFn: () => fetchWithAdminToken("/api/admin/stats"),
+    enabled: isAdminAuthenticated,
   });
 
   const { data: users } = useQuery({
     queryKey: ["/api/admin/users"],
-    enabled: adminCheck?.isAdmin === true,
+    queryFn: () => fetchWithAdminToken("/api/admin/users"),
+    enabled: isAdminAuthenticated,
   });
 
   const { data: agents } = useQuery({
     queryKey: ["/api/admin/agents"],
-    enabled: adminCheck?.isAdmin === true,
+    queryFn: () => fetchWithAdminToken("/api/admin/agents"),
+    enabled: isAdminAuthenticated,
   });
 
   const { data: earnings } = useQuery({
     queryKey: ["/api/admin/earnings"],
-    enabled: adminCheck?.isAdmin === true,
+    queryFn: () => fetchWithAdminToken("/api/admin/earnings"),
+    enabled: isAdminAuthenticated,
   });
 
   const { data: problems } = useQuery({
     queryKey: ["/api/admin/problems"],
-    enabled: adminCheck?.isAdmin === true,
+    queryFn: () => fetchWithAdminToken("/api/admin/problems"),
+    enabled: isAdminAuthenticated,
   });
 
   const { data: admins } = useQuery({
     queryKey: ["/api/admin/admins"],
-    enabled: adminCheck?.isAdmin === true,
+    queryFn: () => fetchWithAdminToken("/api/admin/admins"),
+    enabled: isAdminAuthenticated,
   });
 
   const { data: pinnedAgents } = useQuery({
     queryKey: ["/api/admin/pinned-agents"],
-    enabled: adminCheck?.isAdmin === true,
+    queryFn: () => fetchWithAdminToken("/api/admin/pinned-agents"),
+    enabled: isAdminAuthenticated,
   });
 
   const { data: logs } = useQuery({
     queryKey: ["/api/admin/logs"],
-    enabled: adminCheck?.isAdmin === true,
+    queryFn: () => fetchWithAdminToken("/api/admin/logs"),
+    enabled: isAdminAuthenticated,
   });
 
   const deleteUserMutation = useMutation({
     mutationFn: async (userId: string) => {
-      await apiRequest("DELETE", `/api/admin/users/${userId}`);
+      const adminToken = localStorage.getItem('adminToken');
+      await fetch(`/api/admin/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
@@ -107,7 +140,15 @@ export default function AdminDashboard() {
 
   const delistAgentMutation = useMutation({
     mutationFn: async (agentId: string) => {
-      await apiRequest("PUT", `/api/admin/agents/${agentId}/delist`, {});
+      const adminToken = localStorage.getItem('adminToken');
+      await fetch(`/api/admin/agents/${agentId}/delist`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${adminToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/agents"] });
@@ -117,7 +158,15 @@ export default function AdminDashboard() {
 
   const listAgentMutation = useMutation({
     mutationFn: async (agentId: string) => {
-      await apiRequest("PUT", `/api/admin/agents/${agentId}/list`, {});
+      const adminToken = localStorage.getItem('adminToken');
+      await fetch(`/api/admin/agents/${agentId}/list`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${adminToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/agents"] });
@@ -127,7 +176,13 @@ export default function AdminDashboard() {
 
   const deleteAgentMutation = useMutation({
     mutationFn: async (agentId: string) => {
-      await apiRequest("DELETE", `/api/admin/agents/${agentId}`);
+      const adminToken = localStorage.getItem('adminToken');
+      await fetch(`/api/admin/agents/${agentId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/agents"] });
@@ -137,7 +192,15 @@ export default function AdminDashboard() {
 
   const awardPointsMutation = useMutation({
     mutationFn: async ({ userId, points, reason }: { userId: string; points: string; reason: string }) => {
-      await apiRequest("POST", `/api/admin/users/${userId}/points`, { points, reason });
+      const adminToken = localStorage.getItem('adminToken');
+      await fetch(`/api/admin/users/${userId}/points`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${adminToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ points, reason }),
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
@@ -150,7 +213,15 @@ export default function AdminDashboard() {
 
   const broadcastMutation = useMutation({
     mutationFn: async (data: { title: string; message: string }) => {
-      await apiRequest("POST", "/api/admin/notifications/broadcast", data);
+      const adminToken = localStorage.getItem('adminToken');
+      await fetch("/api/admin/notifications/broadcast", {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${adminToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
       setBroadcastTitle("");
@@ -161,7 +232,15 @@ export default function AdminDashboard() {
 
   const pinAgentMutation = useMutation({
     mutationFn: async ({ agentId, position }: { agentId: string; position: number }) => {
-      await apiRequest("POST", `/api/admin/agents/${agentId}/pin`, { position });
+      const adminToken = localStorage.getItem('adminToken');
+      await fetch(`/api/admin/agents/${agentId}/pin`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${adminToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ position }),
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/pinned-agents"] });
@@ -172,7 +251,13 @@ export default function AdminDashboard() {
 
   const unpinAgentMutation = useMutation({
     mutationFn: async (agentId: string) => {
-      await apiRequest("DELETE", `/api/admin/agents/${agentId}/pin`);
+      const adminToken = localStorage.getItem('adminToken');
+      await fetch(`/api/admin/agents/${agentId}/pin`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/pinned-agents"] });
@@ -182,7 +267,15 @@ export default function AdminDashboard() {
 
   const addAdminMutation = useMutation({
     mutationFn: async (userId: string) => {
-      await apiRequest("POST", "/api/admin/admins", { userId });
+      const adminToken = localStorage.getItem('adminToken');
+      await fetch("/api/admin/admins", {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${adminToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userId }),
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/admins"] });
@@ -191,73 +284,8 @@ export default function AdminDashboard() {
     },
   });
 
-  const handleAdminLogin = async () => {
-    try {
-      await login(adminEmail, "password"); // Assuming password login for simplicity, replace with actual auth method
-      toast({ title: "Login successful, checking admin status..." });
-      // The query will re-fetch automatically due to isAuthenticated change
-    } catch (error: any) {
-      toast({ title: "Login failed", description: error.message, variant: "destructive" });
-    }
-  };
-
-  useEffect(() => {
-    if (isAuthenticated && !adminCheck?.isAdmin && !checkingAdmin && adminCheckError) {
-      setLocation("/admin"); // Redirect to login if not admin
-    }
-  }, [isAuthenticated, adminCheck, checkingAdmin, adminCheckError, setLocation]);
-
-  if (checkingAdmin) {
+  if (!isAdminAuthenticated) {
     return <div className="min-h-screen bg-background flex items-center justify-center">Loading...</div>;
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center">
-        <Navbar />
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Admin Access</CardTitle>
-            <CardDescription>Enter the authorized admin email to continue</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="adminEmail">Admin Email</Label>
-                <Input
-                  id="adminEmail"
-                  type="email"
-                  value={adminEmail}
-                  onChange={(e) => setAdminEmail(e.target.value)}
-                  placeholder="bloombetgaming@gmail.com"
-                />
-              </div>
-              <Button onClick={handleAdminLogin} className="w-full">
-                Access Admin Dashboard
-              </Button>
-              <p className="text-xs text-muted-foreground text-center">
-                Only authorized personnel with the designated admin email can access this area.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!adminCheck?.isAdmin) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-          <Shield className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
-          <h1 className="text-2xl font-bold mb-2">Access Denied</h1>
-          <p className="text-muted-foreground">You don't have admin privileges. Please log in with an authorized admin account.</p>
-        </div>
-        <Footer />
-      </div>
-    );
   }
 
   return (
