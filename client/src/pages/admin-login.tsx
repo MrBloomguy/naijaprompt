@@ -27,8 +27,9 @@ export default function AdminLogin() {
     const checkSetup = async () => {
       setCheckingSetup(true);
       try {
-        const response = await apiRequest("/api/admin/setup-needed");
-        setSetupNeeded(response.setupNeeded);
+        const response = await apiRequest("GET", "/api/admin/setup-needed");
+        const data = await response.json();
+        setSetupNeeded(data.setupNeeded);
       } catch (error) {
         console.error("Failed to check setup status:", error);
         // Default to login form if check fails
@@ -90,10 +91,7 @@ export default function AdminLogin() {
 
     setIsLoading(true);
     try {
-      await apiRequest("/api/admin/signup", {
-        method: "POST",
-        body: JSON.stringify({ email, password, role: "super_admin" }),
-      });
+      await apiRequest("POST", "/api/admin/signup", { email, password, role: "super_admin" });
 
       toast({
         title: "Success",
@@ -134,20 +132,18 @@ export default function AdminLogin() {
 
     setIsLoading(true);
     try {
-      const response = await apiRequest("/api/admin/signin", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      });
+      const response = await apiRequest("POST", "/api/admin/signin", { email, password });
+      const data = await response.json();
 
-      if (response.message === 'Admin login successful') {
+      if (data.message === 'Admin login successful') {
         toast({
           title: "Success",
           description: "Welcome back, Admin!",
         });
         
         // Store admin session
-        localStorage.setItem('adminToken', response.token);
-        localStorage.setItem('adminData', JSON.stringify(response.admin));
+        localStorage.setItem('adminToken', data.token);
+        localStorage.setItem('adminData', JSON.stringify(data.admin));
         
         navigate("/admin-dashboard");
       }
