@@ -14,7 +14,6 @@ import {
   Check, 
   Gift, 
   CreditCard, 
-  Settings, 
   MessageSquare 
 } from "lucide-react";
 
@@ -95,55 +94,6 @@ export default function NotificationsPage() {
             Stay updated with your latest activities
           </p>
         </div>
-
-        {/* Notification Preferences */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Settings className="h-5 w-5" />
-              Notification Preferences
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                <h4 className="font-medium">Email Notifications</h4>
-                <div className="space-y-3">
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" defaultChecked className="rounded" />
-                    <span className="text-sm">New agent requests</span>
-                  </label>
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" defaultChecked className="rounded" />
-                    <span className="text-sm">Payment confirmations</span>
-                  </label>
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" className="rounded" />
-                    <span className="text-sm">Marketing updates</span>
-                  </label>
-                </div>
-              </div>
-              <div className="space-y-4">
-                <h4 className="font-medium">Push Notifications</h4>
-                <div className="space-y-3">
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" defaultChecked className="rounded" />
-                    <span className="text-sm">Instant messages</span>
-                  </label>
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" defaultChecked className="rounded" />
-                    <span className="text-sm">New reviews</span>
-                  </label>
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" className="rounded" />
-                    <span className="text-sm">Daily summaries</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-            <Button className="mt-4">Save Preferences</Button>
-          </CardContent>
-        </Card>
 
         {/* Notifications */}
         <Card>
