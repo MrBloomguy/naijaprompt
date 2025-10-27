@@ -182,7 +182,7 @@ export default function AgentCard({ agent, showInteractions = true }: AgentCardP
           <div className="w-full h-32 bg-gradient-to-br from-primary/10 to-accent/10 rounded-lg mb-3 overflow-hidden relative">
             {agent.imageUrl ? (
               <img 
-                src={agent.imageUrl} 
+                src={agent.imageUrl.startsWith('/') ? agent.imageUrl : `/uploads/${agent.imageUrl}`} 
                 alt={`${agent.title} cover`}
                 className="w-full h-full object-cover"
                 onError={(e) => {

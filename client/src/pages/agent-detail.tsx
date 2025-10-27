@@ -448,7 +448,7 @@ export default function AgentDetail() {
                 <div className="w-full h-64 bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-lg overflow-hidden relative">
                   {agent.imageUrl ? (
                     <img
-                      src={agent.imageUrl}
+                      src={agent.imageUrl.startsWith('/') ? agent.imageUrl : `/uploads/${agent.imageUrl}`}
                       alt={`${agent.title} cover`}
                       className="w-full h-full object-cover"
                     />
