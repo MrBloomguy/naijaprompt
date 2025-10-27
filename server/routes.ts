@@ -20,14 +20,34 @@ const requireAdmin = async (req: any, res: any, next: any) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const admin = await db
+    // Check if user email is the admin email
+    const user = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, req.user.id))
+      .limit(1);
+
+    if (user.length === 0 || user[0].email !== 'bloombetgaming@gmail.com') {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    // Get or create admin record
+    let admin = await db
       .select()
       .from(admins)
       .where(eq(admins.userId, req.user.id))
       .limit(1);
 
     if (admin.length === 0) {
-      return res.status(403).json({ message: "Admin access required" });
+      // Auto-create admin record for the authorized email
+      const newAdmin = await db.insert(admins).values({
+        id: crypto.randomUUID(),
+        userId: req.user.id,
+        role: 'super_admin',
+        permissions: null,
+        createdBy: null,
+      }).returning();
+      admin = newAdmin;
     }
 
     req.admin = admin[0];
@@ -847,7 +867,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const stats = {
         activeSessions: 0,
-
+        totalSpent: '0.00',
+        agentsUsed: 0,
+        messagesSent: 0
+      };
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching user stats:", error);
+      res.status(500).json({ message: "Failed to fetch user stats" });
+    }
+  });
 
   // ============================================
   // ADMIN ROUTES
@@ -856,13 +885,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Check if user is admin
   app.get('/api/admin/check', requireAuth, async (req: any, res) => {
     try {
-      const admin = await db
+      const user = await db
         .select()
-        .from(admins)
-        .where(eq(admins.userId, req.user.id))
+        .from(users)
+        .where(eq(users.id, req.user.id))
         .limit(1);
 
-      res.json({ isAdmin: admin.length > 0, admin: admin[0] || null });
+      const isAdmin = user.length > 0 && user[0].email === 'bloombetgaming@gmail.com';
+
+      if (isAdmin) {
+        let admin = await db
+          .select()
+          .from(admins)
+          .where(eq(admins.userId, req.user.id))
+          .limit(1);
+
+        if (admin.length === 0) {
+          // Auto-create admin record
+          const newAdmin = await db.insert(admins).values({
+            id: crypto.randomUUID(),
+            userId: req.user.id,
+            role: 'super_admin',
+            permissions: null,
+            createdBy: null,
+          }).returning();
+          admin = newAdmin;
+        }
+
+        res.json({ isAdmin: true, admin: admin[0] });
+      } else {
+        res.json({ isAdmin: false, admin: null });
+      }
     } catch (error) {
       console.error("Error checking admin status:", error);
       res.status(500).json({ message: "Failed to check admin status" });
