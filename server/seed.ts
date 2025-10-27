@@ -5,6 +5,13 @@ import { nanoid } from "nanoid";
 async function seed() {
   console.log("Starting database seed...");
 
+  // Clean up existing data
+  console.log("Cleaning up existing data...");
+  await db.delete(agentReviews);
+  await db.delete(agents);
+  await db.delete(users);
+  console.log("✓ Cleaned up existing data");
+
   console.log("Creating creator users...");
   const creators: any = await db.insert(users).values([
     {
