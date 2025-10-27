@@ -878,6 +878,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put('/api/user/update', requireAuth, async (req: any, res) => {
+    try {
+      const { firstName, lastName } = req.body;
+
+      if (!firstName || !lastName) {
+        return res.status(400).json({ message: "First name and last name are required" });
+      }
+
+      await db
+        .update(users)
+        .set({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, req.user.id));
+
+      const updatedUser = await storage.getUser(req.user.id);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update user" });
+    }
+  });
+
+  app.get('/api/user/recent-activity', requireAuth, async (req: any, res) => {
+    try {
+      const activities = [];
+      res.json(activities);
+    } catch (error) {
+      console.error("Error fetching recent activity:", error);
+      res.status(500).json({ message: "Failed to fetch recent activity" });
+    }
+  });
+
   // ============================================
   // ADMIN ROUTES
   // ============================================
@@ -1400,53 +1435,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
 
-        totalSpent: '0.00',
-        agentsUsed: 0,
-        messagesSent: 0
-      };
-      res.json(stats);
-    } catch (error) {
-      console.error("Error fetching user stats:", error);
-      res.status(500).json({ message: "Failed to fetch user stats" });
-    }
-  });
-
-  app.put('/api/user/update', requireAuth, async (req: any, res) => {
-    try {
-      const { firstName, lastName } = req.body;
-
-      if (!firstName || !lastName) {
-        return res.status(400).json({ message: "First name and last name are required" });
-      }
-
-      await db
-        .update(users)
-        .set({
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-          updatedAt: new Date()
-        })
-        .where(eq(users.id, req.user.id));
-
-      const updatedUser = await storage.getUser(req.user.id);
-      res.json(updatedUser);
-    } catch (error) {
-      console.error("Error updating user:", error);
-      res.status(500).json({ message: "Failed to update user" });
-    }
-  });
-
-  app.get('/api/user/recent-activity', requireAuth, async (req: any, res) => {
-    try {
-      const activities = [];
-      res.json(activities);
-    } catch (error) {
-      console.error("Error fetching recent activity:", error);
-      res.status(500).json({ message: "Failed to fetch recent activity" });
-    }
-  });
-
-  // File upload endpoints
+        // File upload endpoints
   app.post('/api/upload/avatar', requireAuth, upload.single('avatar'), async (req: any, res) => {
     try {
       if (!req.file) {
