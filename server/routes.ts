@@ -13,8 +13,60 @@ import path from "path";
 import { z } from "zod";
 import crypto from "crypto";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
-// Admin middleware
+// JWT secret for admin tokens - generate random secret if not provided
+const JWT_SECRET = process.env.JWT_SECRET || (() => {
+  const crypto = require('crypto');
+  const secret = crypto.randomBytes(64).toString('hex');
+  console.warn('WARNING: JWT_SECRET not set in environment. Generated temporary secret. Set JWT_SECRET in production for persistent sessions.');
+  return secret;
+})();
+
+// Admin token middleware (for password-based admin auth)
+const requireAdminToken = async (req: any, res: any, next: any) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ message: 'Unauthorized - No admin token' });
+    }
+
+    const token = authHeader.substring(7);
+    
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET) as any;
+      
+      // Verify admin still exists in database
+      const [admin] = await db
+        .select()
+        .from(admins)
+        .where(eq(admins.id, decoded.adminId))
+        .limit(1);
+
+      if (!admin) {
+        return res.status(401).json({ message: 'Admin not found' });
+      }
+
+      // Get user data
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, admin.userId))
+        .limit(1);
+
+      req.admin = admin;
+      req.user = user;
+      next();
+    } catch (jwtError) {
+      return res.status(401).json({ message: 'Invalid or expired token' });
+    }
+  } catch (error) {
+    console.error('Admin token middleware error:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+// Original admin middleware (for Supabase-based auth)
 const requireAdmin = async (req: any, res: any, next: any) => {
   try {
     if (!req.user) {
@@ -44,6 +96,8 @@ const requireAdmin = async (req: any, res: any, next: any) => {
       const newAdmin = await db.insert(admins).values({
         id: crypto.randomUUID(),
         userId: req.user.id,
+        email: user[0].email || '',
+        password: '',
         role: 'super_admin',
         permissions: null,
         createdBy: null,
@@ -959,7 +1013,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get admin dashboard stats
-  app.get('/api/admin/stats', requireAuth, requireAdmin, async (req: any, res) => {
+  app.get('/api/admin/stats', requireAdminToken, async (req: any, res) => {
     try {
       const [totalUsers] = await db.select({ count: sql<number>`count(*)` }).from(users);
       const [totalAgents] = await db.select({ count: sql<number>`count(*)` }).from(agents);
@@ -979,7 +1033,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // List all users
-  app.get('/api/admin/users', requireAuth, requireAdmin, async (req: any, res) => {
+  app.get('/api/admin/users', requireAdminToken, async (req: any, res) => {
     try {
       const { limit, offset, search } = req.query;
       
@@ -1008,7 +1062,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete user
-  app.delete('/api/admin/users/:id', requireAuth, requireAdmin, async (req: any, res) => {
+  app.delete('/api/admin/users/:id', requireAdminToken, async (req: any, res) => {
     try {
       await db.delete(users).where(eq(users.id, req.params.id));
       
@@ -1030,7 +1084,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // List all agents with filters
-  app.get('/api/admin/agents', requireAuth, requireAdmin, async (req: any, res) => {
+  app.get('/api/admin/agents', requireAdminToken, async (req: any, res) => {
     try {
       const { limit, offset, status } = req.query;
       
@@ -1055,7 +1109,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delist agent (set inactive)
-  app.put('/api/admin/agents/:id/delist', requireAuth, requireAdmin, async (req: any, res) => {
+  app.put('/api/admin/agents/:id/delist', requireAdminToken, async (req: any, res) => {
     try {
       await db
         .update(agents)
@@ -1079,7 +1133,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // List agent (set active)
-  app.put('/api/admin/agents/:id/list', requireAuth, requireAdmin, async (req: any, res) => {
+  app.put('/api/admin/agents/:id/list', requireAdminToken, async (req: any, res) => {
     try {
       await db
         .update(agents)
@@ -1102,7 +1156,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete agent
-  app.delete('/api/admin/agents/:id', requireAuth, requireAdmin, async (req: any, res) => {
+  app.delete('/api/admin/agents/:id', requireAdminToken, async (req: any, res) => {
     try {
       await db.delete(agents).where(eq(agents.id, req.params.id));
       
@@ -1122,7 +1176,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get creator earnings
-  app.get('/api/admin/earnings', requireAuth, requireAdmin, async (req: any, res) => {
+  app.get('/api/admin/earnings', requireAdminToken, async (req: any, res) => {
     try {
       const earnings = await db
         .select({
@@ -1145,7 +1199,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get solved problems
-  app.get('/api/admin/problems', requireAuth, requireAdmin, async (req: any, res) => {
+  app.get('/api/admin/problems', requireAdminToken, async (req: any, res) => {
     try {
       const problems = await db
         .select({
@@ -1172,7 +1226,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Send points to user
-  app.post('/api/admin/users/:id/points', requireAuth, requireAdmin, async (req: any, res) => {
+  app.post('/api/admin/users/:id/points', requireAdminToken, async (req: any, res) => {
     try {
       const { points, reason } = req.body;
       
@@ -1209,7 +1263,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Send notification to all users
-  app.post('/api/admin/notifications/broadcast', requireAuth, requireAdmin, async (req: any, res) => {
+  app.post('/api/admin/notifications/broadcast', requireAdminToken, async (req: any, res) => {
     try {
       const { title, message, type } = req.body;
       
@@ -1242,7 +1296,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Pin agent to frontpage
-  app.post('/api/admin/agents/:id/pin', requireAuth, requireAdmin, async (req: any, res) => {
+  app.post('/api/admin/agents/:id/pin', requireAdminToken, async (req: any, res) => {
     try {
       const { position } = req.body;
       
@@ -1273,7 +1327,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Unpin agent
-  app.delete('/api/admin/agents/:id/pin', requireAuth, requireAdmin, async (req: any, res) => {
+  app.delete('/api/admin/agents/:id/pin', requireAdminToken, async (req: any, res) => {
     try {
       await db.delete(pinnedAgents).where(eq(pinnedAgents.agentId, req.params.id));
 
@@ -1293,7 +1347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get pinned agents
-  app.get('/api/admin/pinned-agents', requireAuth, requireAdmin, async (req: any, res) => {
+  app.get('/api/admin/pinned-agents', requireAdminToken, async (req: any, res) => {
     try {
       const pinned = await db
         .select({
@@ -1314,7 +1368,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Add new admin
-  app.post('/api/admin/admins', requireAuth, requireAdmin, async (req: any, res) => {
+  app.post('/api/admin/admins', requireAdminToken, async (req: any, res) => {
     try {
       const { userId, role, permissions } = req.body;
       
@@ -1355,7 +1409,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // List all admins
-  app.get('/api/admin/admins', requireAuth, requireAdmin, async (req: any, res) => {
+  app.get('/api/admin/admins', requireAdminToken, async (req: any, res) => {
     try {
       const allAdmins = await db
         .select({
@@ -1383,7 +1437,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Remove admin
-  app.delete('/api/admin/admins/:id', requireAuth, requireAdmin, async (req: any, res) => {
+  app.delete('/api/admin/admins/:id', requireAdminToken, async (req: any, res) => {
     try {
       await db.delete(admins).where(eq(admins.id, req.params.id));
 
@@ -1403,7 +1457,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get admin action logs
-  app.get('/api/admin/logs', requireAuth, requireAdmin, async (req: any, res) => {
+  app.get('/api/admin/logs', requireAdminToken, async (req: any, res) => {
     try {
       const logs = await db
         .select({
@@ -1881,8 +1935,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'User not found' });
       }
 
-      // Create a session token (simplified - in production use JWT or proper session management)
-      const sessionToken = crypto.randomBytes(32).toString('hex');
+      // Create JWT token for admin session
+      const token = jwt.sign(
+        {
+          adminId: admin.id,
+          userId: admin.userId,
+          email: admin.email,
+          role: admin.role,
+        },
+        JWT_SECRET,
+        { expiresIn: '7d' }
+      );
 
       res.json({
         message: 'Admin login successful',
@@ -1898,7 +1961,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           firstName: user.firstName,
           lastName: user.lastName,
         },
-        token: sessionToken,
+        token,
       });
     } catch (error) {
       console.error('Admin signin error:', error);

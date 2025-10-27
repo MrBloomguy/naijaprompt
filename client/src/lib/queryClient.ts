@@ -12,9 +12,24 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
+  const headers: Record<string, string> = {};
+
+  // Only include admin token for admin-specific routes
+  if (url.startsWith('/api/admin')) {
+    const adminToken = localStorage.getItem('adminToken');
+    if (adminToken) {
+      headers['Authorization'] = `Bearer ${adminToken}`;
+    }
+  }
+
+  // Set Content-Type if data is provided
+  if (data) {
+    headers['Content-Type'] = 'application/json';
+  }
+
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers,
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -60,7 +75,18 @@ export const queryClient = new QueryClient({
           }
         }
 
+        const headers: Record<string, string> = {};
+        
+        // Include admin token for admin routes
+        if (url.startsWith('/api/admin')) {
+          const adminToken = localStorage.getItem('adminToken');
+          if (adminToken) {
+            headers['Authorization'] = `Bearer ${adminToken}`;
+          }
+        }
+
         const res = await fetch(url, {
+          headers,
           credentials: "include",
         });
         
