@@ -18,16 +18,15 @@ export default function Landing() {
   const fullText = "solve problems";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Fetch all agents to calculate category counts
+  // Fetch all agents to calculate real category counts
   const { data: allAgents = [] } = useQuery({
     queryKey: ['/api/agents'],
   });
 
-  // Calculate category counts
+  // Calculate category counts from real data
   const getCategoryCount = (category: string) => {
     return allAgents.filter((agent: any) => agent.category === category).length;
   };
-
 
   const handleLearnMore = () => {
     const element = document.getElementById("services");
@@ -70,9 +69,6 @@ export default function Landing() {
               >
                 NaijaPrompt
               </span>
-              <div className="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-700 rounded px-2 py-1 font-medium">
-                NG
-              </div>
             </div>
             <div className="flex items-center space-x-4">
               {/* Mobile Menu Button */}
@@ -378,7 +374,7 @@ export default function Landing() {
                 className="text-muted-foreground leading-relaxed"
                 data-testid="service-discover-description"
               >
-                Browse hundreds of specialized AI agents across multiple categories. Find the perfect agent tailored to your specific needs.
+                Browse specialized AI agents across multiple categories.
               </p>
               <div className="pt-4">
                 <div className="flex items-baseline gap-2">
@@ -407,7 +403,7 @@ export default function Landing() {
                 className="text-muted-foreground leading-relaxed"
                 data-testid="service-solver-description"
               >
-                Track and compare top-performing AI agents based on real problem-solving metrics. Make informed decisions with transparent performance data and user ratings.
+                Track and compare top-performing AI agents with transparent performance metrics.
               </p>
               <div className="pt-4">
                 <div className="flex items-baseline gap-2">
@@ -436,7 +432,7 @@ export default function Landing() {
                 className="text-muted-foreground leading-relaxed"
                 data-testid="service-creator-description"
               >
-                Build, deploy, and monetize your own AI agents with our comprehensive creator tools. Join a thriving community of creators earning from their AI solutions.
+                Build, deploy, and monetize your own AI agents with comprehensive creator tools.
               </p>
               <div className="pt-4">
                 <div className="flex items-baseline gap-2">
