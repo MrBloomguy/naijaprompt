@@ -18,6 +18,21 @@ export default function AdminLogin() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [setupNeeded, setSetupNeeded] = useState<boolean | null>(null);
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Check if setup is needed
+  useEffect(() => {
+    const checkSetup = async () => {
+      try {
+        const response = await apiRequest("/api/admin/setup-needed");
+        setSetupNeeded(response.setupNeeded);
+      } catch (error) {
+        console.error("Failed to check setup status:", error);
+      }
+    };
+    checkSetup();
+  }, []);
 
   // If already authenticated, check if admin and redirect
   useEffect(() => {
@@ -33,6 +48,59 @@ export default function AdminLogin() {
       }
     }
   }, [isAuthenticated, user, navigate, toast]);
+
+  const handleAdminSignup = async () => {
+    if (email !== "bloombetgaming@gmail.com") {
+      toast({
+        title: "Access Denied",
+        description: "Only authorized admin email can access this area.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!password || password.length < 8) {
+      toast({
+        title: "Error",
+        description: "Password must be at least 8 characters long.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      toast({
+        title: "Error",
+        description: "Passwords do not match.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await apiRequest("/api/admin/signup", {
+        method: "POST",
+        body: JSON.stringify({ email, password, role: "super_admin" }),
+      });
+
+      toast({
+        title: "Success",
+        description: "Admin account created! Please sign in.",
+      });
+      
+      setSetupNeeded(false);
+      setConfirmPassword("");
+    } catch (error: any) {
+      toast({
+        title: "Signup Failed",
+        description: error.message || "Failed to create admin account.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleAdminLogin = async () => {
     if (email !== "bloombetgaming@gmail.com") {
@@ -96,55 +164,125 @@ export default function AdminLogin() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Admin Email</Label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="email"
-                type="email"
-                placeholder="bloombetgaming@gmail.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="pl-10"
-                data-testid="input-admin-email"
-              />
-            </div>
-          </div>
+          {setupNeeded === null ? (
+            <div className="text-center py-4">Loading...</div>
+          ) : setupNeeded ? (
+            <>
+              <p className="text-sm text-muted-foreground mb-4">
+                No admin account exists. Create one to get started.
+              </p>
+              <div className="space-y-2">
+                <Label htmlFor="email">Admin Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="bloombetgaming@gmail.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10"
+                    data-testid="input-admin-email"
+                  />
+                </div>
+              </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="pl-10 pr-10"
-                onKeyDown={(e) => e.key === "Enter" && handleAdminLogin()}
-                data-testid="input-admin-password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-                data-testid="button-toggle-password"
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Create a password (min 8 characters)"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 pr-10"
+                    data-testid="input-admin-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  placeholder="Confirm your password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleAdminSignup()}
+                />
+              </div>
+
+              <Button 
+                className="w-full" 
+                onClick={handleAdminSignup}
+                disabled={isLoading || !email || !password || !confirmPassword}
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
+                {isLoading ? "Creating Account..." : "Create Admin Account"}
+              </Button>
+            </>
+          ) : (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="email">Admin Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="bloombetgaming@gmail.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10"
+                    data-testid="input-admin-email"
+                  />
+                </div>
+              </div>
 
-          <Button 
-            className="w-full" 
-            onClick={handleAdminLogin}
-            disabled={isLoading || !email || !password}
-            data-testid="button-admin-login"
-          >
-            {isLoading ? "Signing in..." : "Sign In"}
-          </Button>
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 pr-10"
+                    onKeyDown={(e) => e.key === "Enter" && handleAdminLogin()}
+                    data-testid="input-admin-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                    data-testid="button-toggle-password"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <Button 
+                className="w-full" 
+                onClick={handleAdminLogin}
+                disabled={isLoading || !email || !password}
+                data-testid="button-admin-login"
+              >
+                {isLoading ? "Signing in..." : "Sign In"}
+              </Button>
+            </>
+          )}
 
           <p className="text-xs text-center text-muted-foreground">
             Only authorized personnel can access this area. No email confirmation required.

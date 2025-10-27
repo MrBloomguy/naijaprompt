@@ -1831,6 +1831,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check if admin setup is needed
+  app.get('/api/admin/setup-needed', async (req, res) => {
+    try {
+      const existingAdmin = await db
+        .select()
+        .from(admins)
+        .where(eq(admins.email, 'bloombetgaming@gmail.com'))
+        .limit(1);
+
+      res.json({ setupNeeded: existingAdmin.length === 0 });
+    } catch (error) {
+      console.error('Setup check error:', error);
+      res.status(500).json({ message: 'Failed to check setup status' });
+    }
+  });
+
   // Admin Authentication Routes (No Email Confirmation Required)
   app.post('/api/admin/signup', async (req, res) => {
     try {
