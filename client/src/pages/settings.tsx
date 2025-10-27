@@ -32,6 +32,16 @@ export default function Settings() {
   const [pushNotifications, setPushNotifications] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
   
+  // Email notification preferences
+  const [emailAgentRequests, setEmailAgentRequests] = useState(true);
+  const [emailPaymentConfirmations, setEmailPaymentConfirmations] = useState(true);
+  const [emailMarketingUpdates, setEmailMarketingUpdates] = useState(false);
+  
+  // Push notification preferences
+  const [pushInstantMessages, setPushInstantMessages] = useState(true);
+  const [pushNewReviews, setPushNewReviews] = useState(true);
+  const [pushDailySummaries, setPushDailySummaries] = useState(false);
+  
   // Account information state
   const [firstName, setFirstName] = useState(user?.firstName || "");
   const [lastName, setLastName] = useState(user?.lastName || "");
@@ -329,16 +339,31 @@ export default function Settings() {
               <div className="space-y-4">
                 <h4 className="font-medium">Email Notifications</h4>
                 <div className="space-y-3">
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" defaultChecked className="rounded" />
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={emailAgentRequests}
+                      onChange={(e) => setEmailAgentRequests(e.target.checked)}
+                      className="rounded" 
+                    />
                     <span className="text-sm">New agent requests</span>
                   </label>
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" defaultChecked className="rounded" />
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={emailPaymentConfirmations}
+                      onChange={(e) => setEmailPaymentConfirmations(e.target.checked)}
+                      className="rounded" 
+                    />
                     <span className="text-sm">Payment confirmations</span>
                   </label>
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" className="rounded" />
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={emailMarketingUpdates}
+                      onChange={(e) => setEmailMarketingUpdates(e.target.checked)}
+                      className="rounded" 
+                    />
                     <span className="text-sm">Marketing updates</span>
                   </label>
                 </div>
@@ -346,16 +371,31 @@ export default function Settings() {
               <div className="space-y-4">
                 <h4 className="font-medium">Push Notifications</h4>
                 <div className="space-y-3">
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" defaultChecked className="rounded" />
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={pushInstantMessages}
+                      onChange={(e) => setPushInstantMessages(e.target.checked)}
+                      className="rounded" 
+                    />
                     <span className="text-sm">Instant messages</span>
                   </label>
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" defaultChecked className="rounded" />
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={pushNewReviews}
+                      onChange={(e) => setPushNewReviews(e.target.checked)}
+                      className="rounded" 
+                    />
                     <span className="text-sm">New reviews</span>
                   </label>
-                  <label className="flex items-center space-x-2">
-                    <input type="checkbox" className="rounded" />
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={pushDailySummaries}
+                      onChange={(e) => setPushDailySummaries(e.target.checked)}
+                      className="rounded" 
+                    />
                     <span className="text-sm">Daily summaries</span>
                   </label>
                 </div>
