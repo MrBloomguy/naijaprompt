@@ -367,7 +367,7 @@ export default function Landing() {
                 className="text-muted-foreground leading-relaxed"
                 data-testid="service-discover-description"
               >
-                Browse through hundreds of specialized AI agents across multiple categories. From personal assistants to business solutions, find the perfect agent tailored to your specific needs.
+                Browse hundreds of specialized AI agents across multiple categories. Find the perfect agent tailored to your specific needs.
               </p>
               <div className="pt-4">
                 <div className="flex items-baseline gap-2">
@@ -889,9 +889,6 @@ export default function Landing() {
                 >
                   NaijaPrompt
                 </span>
-                <div className="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-700 rounded px-2 py-1 font-medium">
-                  NG
-                </div>
               </div>
               <p className="text-sm text-muted-foreground mb-4">
                 Nigeria's leading AI agent marketplace. Discover, hire, and monetize AI solutions built for African innovation.
