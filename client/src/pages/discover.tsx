@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import Navbar from "@/components/navbar";
@@ -57,6 +57,7 @@ const priceRanges = [
 export default function Discover() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("newest");
   const [showFilters, setShowFilters] = useState(false);
@@ -64,23 +65,44 @@ export default function Discover() {
   const [minRating, setMinRating] = useState<number>(0);
   const [isPremium, setIsPremium] = useState<boolean | null>(null);
   const [responseTime, setResponseTime] = useState<number>(0);
-  const [activeTab, setActiveTab] = useState('all'); // State for active tab
+  const [activeTab, setActiveTab] = useState('all');
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Get search params from URL
+  // Get search params from URL on mount only
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const search = params.get('search');
     const category = params.get('category');
     const sort = params.get('sort');
 
-    if (search) setSearchQuery(search);
+    if (search) {
+      setSearchQuery(search);
+      setDebouncedSearchQuery(search);
+    }
     if (category) setSelectedCategory(category);
     if (sort) setSortBy(sort);
   }, []);
 
-  const { data: agents, isLoading, refetch } = useQuery({
+  // Debounce search query
+  useEffect(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    debounceTimerRef.current = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 500);
+
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, [searchQuery]);
+
+  const { data: agents, isLoading } = useQuery({
     queryKey: ["/api/agents", { 
-      search: searchQuery || undefined,
+      search: debouncedSearchQuery || undefined,
       category: selectedCategory || undefined,
       sortBy,
       priceRange: priceRange || undefined,
@@ -112,29 +134,37 @@ export default function Discover() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    updateFilters();
+    // Search happens automatically via debounced query
   };
 
-  const updateFilters = () => {
+  const updateFilters = useCallback(() => {
     const params = new URLSearchParams();
-    if (searchQuery) params.set('search', searchQuery);
+    if (debouncedSearchQuery) params.set('search', debouncedSearchQuery);
     if (selectedCategory) params.set('category', selectedCategory);
     if (sortBy !== 'newest') params.set('sort', sortBy);
 
     const newUrl = `/discover${params.toString() ? '?' + params.toString() : ''}`;
-    setLocation(newUrl);
-    refetch();
-  };
+    window.history.replaceState({}, '', newUrl);
+  }, [debouncedSearchQuery, selectedCategory, sortBy]);
+
+  // Update URL when filters change without causing re-renders
+  useEffect(() => {
+    updateFilters();
+  }, [updateFilters]);
 
   const clearFilters = () => {
     setSearchQuery("");
+    setDebouncedSearchQuery("");
     setSelectedCategory("");
     setSortBy("newest");
-    setLocation('/discover');
-    refetch();
+    window.history.replaceState({}, '', '/discover');
   };
 
-  const hasActiveFilters = searchQuery || selectedCategory || sortBy !== 'newest';
+  const handleHashtagClick = (tag: string) => {
+    setSearchQuery(tag);
+  };
+
+  const hasActiveFilters = debouncedSearchQuery || selectedCategory || sortBy !== 'newest';
 
   if (isLoading) {
     return (
@@ -232,7 +262,7 @@ export default function Discover() {
                   key={tag}
                   variant="outline" 
                   className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
-                  onClick={() => setSearchQuery(tag)}
+                  onClick={() => handleHashtagClick(tag)}
                 >
                   {tag}
                 </Badge>
@@ -381,7 +411,7 @@ export default function Discover() {
               <div className="flex gap-3">
                 <Button 
                   type="button" 
-                  onClick={updateFilters}
+                  onClick={() => setShowFilters(false)}
                   className="flex-1"
                   data-testid="button-apply-filters"
                 >
@@ -404,10 +434,7 @@ export default function Discover() {
             <Button
               variant={selectedCategory === "" ? "default" : "outline"}
               size="sm"
-              onClick={() => {
-                setSelectedCategory("");
-                updateFilters();
-              }}
+              onClick={() => setSelectedCategory("")}
               data-testid="button-category-all"
             >
               All Agents
@@ -417,10 +444,7 @@ export default function Discover() {
                 key={category.value}
                 variant={selectedCategory === category.value ? "default" : "outline"}
                 size="sm"
-                onClick={() => {
-                  setSelectedCategory(category.value);
-                  updateFilters();
-                }}
+                onClick={() => setSelectedCategory(category.value)}
                 data-testid={`button-category-${category.value}`}
               >
                 {category.icon} {category.label}
@@ -467,7 +491,7 @@ export default function Discover() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-2">
               <h2 className="text-xl font-semibold text-foreground" data-testid="results-title">
-                {searchQuery ? `Search results for "${searchQuery}"` : 'All Agents'}
+                {debouncedSearchQuery ? `Search results for "${debouncedSearchQuery}"` : 'All Agents'}
               </h2>
               {agents && (
                 <Badge variant="outline" data-testid="results-count">
