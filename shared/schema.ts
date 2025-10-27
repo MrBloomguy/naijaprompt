@@ -22,6 +22,8 @@ import { z } from "zod";
 export const admins = pgTable("admins", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  email: varchar("email").unique().notNull(),
+  password: varchar("password").notNull(), // Hashed password for direct admin login
   role: varchar("role").default("admin"), // admin, super_admin
   permissions: jsonb("permissions"), // Array of permissions
   createdAt: timestamp("created_at").defaultNow(),
@@ -78,6 +80,11 @@ export const users: any = pgTable("users", {
   virtualAccountNumber: varchar("virtual_account_number"),
   virtualAccountName: varchar("virtual_account_name"),
   virtualBankName: varchar("virtual_bank_name"),
+  lastLoginAt: timestamp("last_login_at"),
+  loginStreak: integer("login_streak").default(0),
+  lastRewardDate: timestamp("last_reward_date"),
+  totalLogins: integer("total_logins").default(0),
+  emailConfirmed: boolean("email_confirmed").default(false),
 });
 
 // AI Agents table
