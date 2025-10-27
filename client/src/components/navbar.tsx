@@ -12,6 +12,7 @@ import {
   PlusCircle,
   Menu,
   X,
+  Shield,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -166,14 +167,15 @@ export default function Navbar() {
                       </DropdownMenuLabel>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>
-                        <Link href="/creator-dashboard">
-                          <div
-                            className="flex items-center cursor-pointer w-full"
-                            data-testid="menu-creator-dashboard"
-                          >
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            <span>Creator Dashboard</span>
-                          </div>
+                        <Link href="/creator-dashboard" className="flex items-center cursor-pointer">
+                          <Settings className="mr-2 h-4 w-4" />
+                          <span>Creator Dashboard</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin-dashboard" className="flex items-center cursor-pointer">
+                          <Shield className="mr-2 h-4 w-4" />
+                          <span>Admin Dashboard</span>
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
@@ -298,6 +300,17 @@ export default function Navbar() {
                       data-testid="mobile-nav-create"
                     >
                       Create
+                    </div>
+                  </Link>
+                )}
+                {isAuthenticated && (
+                  <Link href="/admin-dashboard">
+                    <div
+                      className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md cursor-pointer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      data-testid="mobile-nav-admin"
+                    >
+                      Admin Dashboard
                     </div>
                   </Link>
                 )}

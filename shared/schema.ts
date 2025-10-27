@@ -16,6 +16,39 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 // Session storage table for Replit Auth
+
+
+// Admins table
+export const admins = pgTable("admins", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  role: varchar("role").default("admin"), // admin, super_admin
+  permissions: jsonb("permissions"), // Array of permissions
+  createdAt: timestamp("created_at").defaultNow(),
+  createdBy: varchar("created_by").references((): any => admins.id),
+});
+
+// Admin actions log
+export const adminActions = pgTable("admin_actions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  adminId: varchar("admin_id").references(() => admins.id).notNull(),
+  action: varchar("action").notNull(), // delist_agent, ban_user, send_notification, etc.
+  targetType: varchar("target_type"), // user, agent, etc.
+  targetId: varchar("target_id"),
+  details: jsonb("details"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Pinned agents
+export const pinnedAgents = pgTable("pinned_agents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  agentId: varchar("agent_id").references(() => agents.id).notNull(),
+  position: integer("position").notNull(), // 1-5 for frontpage
+  pinnedBy: varchar("pinned_by").references(() => admins.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+
 export const sessions = pgTable(
   "sessions",
   {
@@ -172,6 +205,37 @@ export const agentComments: any = pgTable("agent_comments", {
 });
 
 // Relations
+export const adminsRelations = relations(admins, ({ one, many }) => ({
+  user: one(users, {
+    fields: [admins.userId],
+    references: [users.id],
+  }),
+  actions: many(adminActions),
+  pinnedAgents: many(pinnedAgents),
+  creator: one(admins, {
+    fields: [admins.createdBy],
+    references: [admins.id],
+  }),
+}));
+
+export const adminActionsRelations = relations(adminActions, ({ one }) => ({
+  admin: one(admins, {
+    fields: [adminActions.adminId],
+    references: [admins.id],
+  }),
+}));
+
+export const pinnedAgentsRelations = relations(pinnedAgents, ({ one }) => ({
+  agent: one(agents, {
+    fields: [pinnedAgents.agentId],
+    references: [agents.id],
+  }),
+  admin: one(admins, {
+    fields: [pinnedAgents.pinnedBy],
+    references: [admins.id],
+  }),
+}));
+
 export const usersRelations = relations(users, ({ many, one }) => ({
   createdAgents: many(agents),
   interactions: many(agentInteractions),
@@ -357,7 +421,28 @@ export const insertAgentCommentSchema = createInsertSchema(agentComments).omit({
   updatedAt: true,
 });
 
+export const insertAdminSchema = createInsertSchema(admins).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAdminActionSchema = createInsertSchema(adminActions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPinnedAgentSchema = createInsertSchema(pinnedAgents).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
+export type Admin = typeof admins.$inferSelect;
+export type InsertAdmin = z.infer<typeof insertAdminSchema>;
+export type AdminAction = typeof adminActions.$inferSelect;
+export type InsertAdminAction = z.infer<typeof insertAdminActionSchema>;
+export type PinnedAgent = typeof pinnedAgents.$inferSelect;
+export type InsertPinnedAgent = z.infer<typeof insertPinnedAgentSchema>;
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertAgent = z.infer<typeof insertAgentSchema>;

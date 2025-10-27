@@ -2,16 +2,41 @@ import express, { Request, Response, Express } from 'express';
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, requireAuth } from "./supabaseAuth";
-import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema, users, agents, agentInteractions, agentReviews, agentComments, agentUpvotes, agentRequests, notifications } from "@shared/schema";
+import { insertAgentSchema, insertAgentReviewSchema, insertAgentCommentSchema, users, agents, agentInteractions, agentReviews, agentComments, agentUpvotes, agentRequests, notifications, admins, adminActions, pinnedAgents } from "@shared/schema";
 import { upload, processImage, getFileUrl } from "./upload";
 import { sendNotificationToUser } from "./websocket";
 import { analyticsService } from "./analytics";
 import { flutterwaveService } from "./flutterwave";
 import { db } from "./db";
-import { eq, and, desc, or } from "drizzle-orm";
+import { eq, and, desc, or, sql } from "drizzle-orm";
 import path from "path";
 import { z } from "zod";
 import crypto from "crypto";
+
+// Admin middleware
+const requireAdmin = async (req: any, res: any, next: any) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const admin = await db
+      .select()
+      .from(admins)
+      .where(eq(admins.userId, req.user.id))
+      .limit(1);
+
+    if (admin.length === 0) {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+
+    req.admin = admin[0];
+    next();
+  } catch (error) {
+    console.error("Admin middleware error:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Serve static files from uploads directory
@@ -822,6 +847,506 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const stats = {
         activeSessions: 0,
+
+
+  // ============================================
+  // ADMIN ROUTES
+  // ============================================
+
+  // Check if user is admin
+  app.get('/api/admin/check', requireAuth, async (req: any, res) => {
+    try {
+      const admin = await db
+        .select()
+        .from(admins)
+        .where(eq(admins.userId, req.user.id))
+        .limit(1);
+
+      res.json({ isAdmin: admin.length > 0, admin: admin[0] || null });
+    } catch (error) {
+      console.error("Error checking admin status:", error);
+      res.status(500).json({ message: "Failed to check admin status" });
+    }
+  });
+
+  // Get admin dashboard stats
+  app.get('/api/admin/stats', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const [totalUsers] = await db.select({ count: sql<number>`count(*)` }).from(users);
+      const [totalAgents] = await db.select({ count: sql<number>`count(*)` }).from(agents);
+      const [totalRevenue] = await db.select({ total: sql<string>`sum(${agentSessions.cost})` }).from(agentSessions).where(eq(agentSessions.paymentStatus, 'paid'));
+      const [totalProblems] = await db.select({ count: sql<number>`sum(${agents.problemsSolved})` }).from(agents);
+
+      res.json({
+        totalUsers: totalUsers.count,
+        totalAgents: totalAgents.count,
+        totalRevenue: totalRevenue.total || '0.00',
+        totalProblemsSolved: totalProblems.count || 0,
+      });
+    } catch (error) {
+      console.error("Error fetching admin stats:", error);
+      res.status(500).json({ message: "Failed to fetch admin stats" });
+    }
+  });
+
+  // List all users
+  app.get('/api/admin/users', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const { limit, offset, search } = req.query;
+      
+      let query = db.select().from(users);
+      
+      if (search) {
+        query = query.where(
+          or(
+            sql`${users.firstName} ILIKE ${`%${search}%`}`,
+            sql`${users.lastName} ILIKE ${`%${search}%`}`,
+            sql`${users.email} ILIKE ${`%${search}%`}`
+          )
+        );
+      }
+      
+      const allUsers = await query
+        .orderBy(desc(users.createdAt))
+        .limit(limit ? parseInt(limit as string) : 50)
+        .offset(offset ? parseInt(offset as string) : 0);
+
+      res.json(allUsers);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  // Delete user
+  app.delete('/api/admin/users/:id', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      await db.delete(users).where(eq(users.id, req.params.id));
+      
+      // Log admin action
+      await db.insert(adminActions).values({
+        id: crypto.randomUUID(),
+        adminId: req.admin.id,
+        action: 'delete_user',
+        targetType: 'user',
+        targetId: req.params.id,
+        details: JSON.stringify({ deletedBy: req.user.id }),
+      });
+
+      res.json({ message: "User deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
+  // List all agents with filters
+  app.get('/api/admin/agents', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const { limit, offset, status } = req.query;
+      
+      let query = db.select().from(agents);
+      
+      if (status === 'active') {
+        query = query.where(eq(agents.isActive, true));
+      } else if (status === 'inactive') {
+        query = query.where(eq(agents.isActive, false));
+      }
+      
+      const allAgents = await query
+        .orderBy(desc(agents.createdAt))
+        .limit(limit ? parseInt(limit as string) : 50)
+        .offset(offset ? parseInt(offset as string) : 0);
+
+      res.json(allAgents);
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+      res.status(500).json({ message: "Failed to fetch agents" });
+    }
+  });
+
+  // Delist agent (set inactive)
+  app.put('/api/admin/agents/:id/delist', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      await db
+        .update(agents)
+        .set({ isActive: false })
+        .where(eq(agents.id, req.params.id));
+      
+      await db.insert(adminActions).values({
+        id: crypto.randomUUID(),
+        adminId: req.admin.id,
+        action: 'delist_agent',
+        targetType: 'agent',
+        targetId: req.params.id,
+        details: JSON.stringify({ reason: req.body.reason || 'Admin action' }),
+      });
+
+      res.json({ message: "Agent delisted successfully" });
+    } catch (error) {
+      console.error("Error delisting agent:", error);
+      res.status(500).json({ message: "Failed to delist agent" });
+    }
+  });
+
+  // List agent (set active)
+  app.put('/api/admin/agents/:id/list', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      await db
+        .update(agents)
+        .set({ isActive: true })
+        .where(eq(agents.id, req.params.id));
+      
+      await db.insert(adminActions).values({
+        id: crypto.randomUUID(),
+        adminId: req.admin.id,
+        action: 'list_agent',
+        targetType: 'agent',
+        targetId: req.params.id,
+      });
+
+      res.json({ message: "Agent listed successfully" });
+    } catch (error) {
+      console.error("Error listing agent:", error);
+      res.status(500).json({ message: "Failed to list agent" });
+    }
+  });
+
+  // Delete agent
+  app.delete('/api/admin/agents/:id', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      await db.delete(agents).where(eq(agents.id, req.params.id));
+      
+      await db.insert(adminActions).values({
+        id: crypto.randomUUID(),
+        adminId: req.admin.id,
+        action: 'delete_agent',
+        targetType: 'agent',
+        targetId: req.params.id,
+      });
+
+      res.json({ message: "Agent deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting agent:", error);
+      res.status(500).json({ message: "Failed to delete agent" });
+    }
+  });
+
+  // Get creator earnings
+  app.get('/api/admin/earnings', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const earnings = await db
+        .select({
+          userId: users.id,
+          name: sql<string>`${users.firstName} || ' ' || ${users.lastName}`,
+          email: users.email,
+          totalEarnings: sql<string>`COALESCE(SUM(${agents.totalEarnings}), '0.00')`,
+          totalAgents: sql<number>`COUNT(${agents.id})`,
+        })
+        .from(users)
+        .leftJoin(agents, eq(users.id, agents.creatorId))
+        .groupBy(users.id)
+        .orderBy(sql`SUM(${agents.totalEarnings}) DESC NULLS LAST`);
+
+      res.json(earnings);
+    } catch (error) {
+      console.error("Error fetching earnings:", error);
+      res.status(500).json({ message: "Failed to fetch earnings" });
+    }
+  });
+
+  // Get solved problems
+  app.get('/api/admin/problems', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const problems = await db
+        .select({
+          id: agentSessions.id,
+          agentId: agents.id,
+          agentTitle: agents.title,
+          userId: users.id,
+          userName: sql<string>`${users.firstName} || ' ' || ${users.lastName}`,
+          problemSolved: agentSessions.problemSolved,
+          cost: agentSessions.cost,
+          createdAt: agentSessions.createdAt,
+        })
+        .from(agentSessions)
+        .leftJoin(agents, eq(agentSessions.agentId, agents.id))
+        .leftJoin(users, eq(agentSessions.userId, users.id))
+        .orderBy(desc(agentSessions.createdAt))
+        .limit(100);
+
+      res.json(problems);
+    } catch (error) {
+      console.error("Error fetching problems:", error);
+      res.status(500).json({ message: "Failed to fetch problems" });
+    }
+  });
+
+  // Send points to user
+  app.post('/api/admin/users/:id/points', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const { points, reason } = req.body;
+      
+      await db
+        .update(users)
+        .set({
+          balance: sql`${users.balance} + ${points}`,
+        })
+        .where(eq(users.id, req.params.id));
+
+      await db.insert(walletTransactions).values({
+        id: crypto.randomUUID(),
+        userId: req.params.id,
+        type: 'bonus',
+        amount: points,
+        description: `Admin bonus: ${reason || 'Points awarded by admin'}`,
+        reference: `ADMIN_${Date.now()}`,
+      });
+
+      await db.insert(adminActions).values({
+        id: crypto.randomUUID(),
+        adminId: req.admin.id,
+        action: 'award_points',
+        targetType: 'user',
+        targetId: req.params.id,
+        details: JSON.stringify({ points, reason }),
+      });
+
+      res.json({ message: "Points awarded successfully" });
+    } catch (error) {
+      console.error("Error awarding points:", error);
+      res.status(500).json({ message: "Failed to award points" });
+    }
+  });
+
+  // Send notification to all users
+  app.post('/api/admin/notifications/broadcast', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const { title, message, type } = req.body;
+      
+      const allUsers = await db.select({ id: users.id }).from(users);
+      
+      const notificationRecords = allUsers.map(user => ({
+        id: crypto.randomUUID(),
+        userId: user.id,
+        type: type || 'system',
+        title,
+        message,
+        createdAt: new Date(),
+      }));
+
+      await db.insert(notifications).values(notificationRecords);
+
+      await db.insert(adminActions).values({
+        id: crypto.randomUUID(),
+        adminId: req.admin.id,
+        action: 'broadcast_notification',
+        targetType: 'all_users',
+        details: JSON.stringify({ title, message }),
+      });
+
+      res.json({ message: `Notification sent to ${allUsers.length} users` });
+    } catch (error) {
+      console.error("Error broadcasting notification:", error);
+      res.status(500).json({ message: "Failed to broadcast notification" });
+    }
+  });
+
+  // Pin agent to frontpage
+  app.post('/api/admin/agents/:id/pin', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const { position } = req.body;
+      
+      // Remove existing pin at this position
+      await db.delete(pinnedAgents).where(eq(pinnedAgents.position, position));
+      
+      await db.insert(pinnedAgents).values({
+        id: crypto.randomUUID(),
+        agentId: req.params.id,
+        position,
+        pinnedBy: req.admin.id,
+      });
+
+      await db.insert(adminActions).values({
+        id: crypto.randomUUID(),
+        adminId: req.admin.id,
+        action: 'pin_agent',
+        targetType: 'agent',
+        targetId: req.params.id,
+        details: JSON.stringify({ position }),
+      });
+
+      res.json({ message: "Agent pinned successfully" });
+    } catch (error) {
+      console.error("Error pinning agent:", error);
+      res.status(500).json({ message: "Failed to pin agent" });
+    }
+  });
+
+  // Unpin agent
+  app.delete('/api/admin/agents/:id/pin', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      await db.delete(pinnedAgents).where(eq(pinnedAgents.agentId, req.params.id));
+
+      await db.insert(adminActions).values({
+        id: crypto.randomUUID(),
+        adminId: req.admin.id,
+        action: 'unpin_agent',
+        targetType: 'agent',
+        targetId: req.params.id,
+      });
+
+      res.json({ message: "Agent unpinned successfully" });
+    } catch (error) {
+      console.error("Error unpinning agent:", error);
+      res.status(500).json({ message: "Failed to unpin agent" });
+    }
+  });
+
+  // Get pinned agents
+  app.get('/api/admin/pinned-agents', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const pinned = await db
+        .select({
+          id: pinnedAgents.id,
+          position: pinnedAgents.position,
+          agent: agents,
+          createdAt: pinnedAgents.createdAt,
+        })
+        .from(pinnedAgents)
+        .leftJoin(agents, eq(pinnedAgents.agentId, agents.id))
+        .orderBy(pinnedAgents.position);
+
+      res.json(pinned);
+    } catch (error) {
+      console.error("Error fetching pinned agents:", error);
+      res.status(500).json({ message: "Failed to fetch pinned agents" });
+    }
+  });
+
+  // Add new admin
+  app.post('/api/admin/admins', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const { userId, role, permissions } = req.body;
+      
+      // Check if user exists
+      const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      if (user.length === 0) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Check if already admin
+      const existing = await db.select().from(admins).where(eq(admins.userId, userId)).limit(1);
+      if (existing.length > 0) {
+        return res.status(400).json({ message: "User is already an admin" });
+      }
+
+      await db.insert(admins).values({
+        id: crypto.randomUUID(),
+        userId,
+        role: role || 'admin',
+        permissions: permissions ? JSON.stringify(permissions) : null,
+        createdBy: req.admin.id,
+      });
+
+      await db.insert(adminActions).values({
+        id: crypto.randomUUID(),
+        adminId: req.admin.id,
+        action: 'add_admin',
+        targetType: 'user',
+        targetId: userId,
+        details: JSON.stringify({ role }),
+      });
+
+      res.json({ message: "Admin added successfully" });
+    } catch (error) {
+      console.error("Error adding admin:", error);
+      res.status(500).json({ message: "Failed to add admin" });
+    }
+  });
+
+  // List all admins
+  app.get('/api/admin/admins', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const allAdmins = await db
+        .select({
+          id: admins.id,
+          userId: admins.userId,
+          role: admins.role,
+          permissions: admins.permissions,
+          createdAt: admins.createdAt,
+          user: {
+            id: users.id,
+            firstName: users.firstName,
+            lastName: users.lastName,
+            email: users.email,
+          },
+        })
+        .from(admins)
+        .leftJoin(users, eq(admins.userId, users.id))
+        .orderBy(desc(admins.createdAt));
+
+      res.json(allAdmins);
+    } catch (error) {
+      console.error("Error fetching admins:", error);
+      res.status(500).json({ message: "Failed to fetch admins" });
+    }
+  });
+
+  // Remove admin
+  app.delete('/api/admin/admins/:id', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      await db.delete(admins).where(eq(admins.id, req.params.id));
+
+      await db.insert(adminActions).values({
+        id: crypto.randomUUID(),
+        adminId: req.admin.id,
+        action: 'remove_admin',
+        targetType: 'admin',
+        targetId: req.params.id,
+      });
+
+      res.json({ message: "Admin removed successfully" });
+    } catch (error) {
+      console.error("Error removing admin:", error);
+      res.status(500).json({ message: "Failed to remove admin" });
+    }
+  });
+
+  // Get admin action logs
+  app.get('/api/admin/logs', requireAuth, requireAdmin, async (req: any, res) => {
+    try {
+      const logs = await db
+        .select({
+          id: adminActions.id,
+          action: adminActions.action,
+          targetType: adminActions.targetType,
+          targetId: adminActions.targetId,
+          details: adminActions.details,
+          createdAt: adminActions.createdAt,
+          admin: {
+            id: admins.id,
+            userId: admins.userId,
+            user: {
+              firstName: users.firstName,
+              lastName: users.lastName,
+            },
+          },
+        })
+        .from(adminActions)
+        .leftJoin(admins, eq(adminActions.adminId, admins.id))
+        .leftJoin(users, eq(admins.userId, users.id))
+        .orderBy(desc(adminActions.createdAt))
+        .limit(100);
+
+      res.json(logs);
+    } catch (error) {
+      console.error("Error fetching logs:", error);
+      res.status(500).json({ message: "Failed to fetch logs" });
+    }
+  });
+
+
         totalSpent: '0.00',
         agentsUsed: 0,
         messagesSent: 0

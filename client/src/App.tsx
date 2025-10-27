@@ -77,6 +77,8 @@ function Router() {
           <Route path="/analytics" component={lazy(() => import("@/pages/analytics"))} />
           <Route path="/leaderboard" component={lazy(() => import("@/pages/leaderboard"))} />
           <Route path="/payment/success" component={lazy(() => import("./pages/payment-success"))} />
+          <Route path="/admin" component={lazy(() => import("@/pages/admin-dashboard"))} />
+          <Route path="/admin-dashboard" component={lazy(() => import("@/pages/admin-dashboard"))} />
         </>
       )}
       <Route component={NotFound} />
