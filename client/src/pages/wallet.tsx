@@ -18,7 +18,7 @@ import {
   ArrowUpRight, 
   ArrowDownLeft,
   Clock,
-  Award as Badge
+  Award
 } from "lucide-react";
 
 export default function WalletPage() {
@@ -217,7 +217,7 @@ export default function WalletPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Badge className="h-5 w-5 bg-yellow-500" />
+                <Award className="h-5 w-5 text-yellow-500" />
                 Points Balance
               </CardTitle>
             </CardHeader>
