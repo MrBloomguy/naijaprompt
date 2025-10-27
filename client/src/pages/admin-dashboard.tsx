@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -438,28 +439,21 @@ export default function AdminDashboard() {
                 <div className="space-y-4">
                   {agents?.map((agent: any) => (
                     <div key={agent.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex-1">
+                      <div>
                         <p className="font-medium">{agent.title}</p>
                         <p className="text-sm text-muted-foreground">{agent.category}</p>
                         <Badge variant={agent.isActive ? "default" : "secondary"}>
-                          {agent.isActive ? "Active" : "Inactive"}
+                          {agent.isActive ? 'Active' : 'Inactive'}
                         </Badge>
                       </div>
                       <div className="flex gap-2">
                         {agent.isActive ? (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => delistAgentMutation.mutate(agent.id)}
-                          >
+                          <Button size="sm" variant="outline" onClick={() => delistAgentMutation.mutate(agent.id)}>
+                            <Ban className="h-4 w-4 mr-1" />
                             Delist
                           </Button>
                         ) : (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => listAgentMutation.mutate(agent.id)}
-                          >
+                          <Button size="sm" variant="outline" onClick={() => listAgentMutation.mutate(agent.id)}>
                             List
                           </Button>
                         )}
@@ -467,7 +461,7 @@ export default function AdminDashboard() {
                           size="sm"
                           variant="destructive"
                           onClick={() => {
-                            if (window.confirm(`Are you sure you want to permanently delete "${agent.title}"?`)) {
+                            if (confirm(`Delete agent ${agent.title}?`)) {
                               deleteAgentMutation.mutate(agent.id);
                             }
                           }}
