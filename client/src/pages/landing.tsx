@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import SignInModal from "@/components/sign-in-modal";
 import { Link } from "wouter";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Landing() {
   const [signInModalOpen, setSignInModalOpen] = useState(false);
@@ -16,6 +17,16 @@ export default function Landing() {
   const [showCursor, setShowCursor] = useState(true);
   const fullText = "solve problems";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Fetch all agents to calculate category counts
+  const { data: allAgents = [] } = useQuery({
+    queryKey: ['/api/agents'],
+  });
+
+  // Calculate category counts
+  const getCategoryCount = (category: string) => {
+    return allAgents.filter((agent: any) => agent.category === category).length;
+  };
 
 
   const handleLearnMore = () => {
@@ -486,51 +497,45 @@ export default function Landing() {
                 icon: "👤",
                 name: "Personal",
                 desc: "Life assistants and personal help",
-                count: "25+ agents",
               },
               {
                 icon: "💼",
                 name: "Work",
                 desc: "Productivity and workplace tools",
-                count: "40+ agents",
               },
               {
                 icon: "📈",
                 name: "Investment",
                 desc: "Financial advice and analysis",
-                count: "15+ agents",
               },
               {
                 icon: "🎮",
                 name: "Game",
                 desc: "Gaming assistants and guides",
-                count: "20+ agents",
               },
               {
                 icon: "✍️",
                 name: "Writing",
                 desc: "Content creation and editing",
-                count: "30+ agents",
               },
               {
                 icon: "📚",
                 name: "Education",
                 desc: "Learning and tutoring support",
-                count: "35+ agents",
               },
               {
                 icon: "🏥",
                 name: "Health",
                 desc: "Wellness and medical guidance",
-                count: "18+ agents",
               },
               {
                 icon: "🏢",
                 name: "Business",
                 desc: "Strategy and operations help",
-                count: "22+ agents",
               },
-            ].map((category, index) => (
+            ].map((category, index) => {
+              const count = getCategoryCount(category.name);
+              return (
               <Card
                 key={index}
                 className="group p-5 md:p-6 bg-background hover:bg-accent/5 border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-lg cursor-pointer"
@@ -554,12 +559,13 @@ export default function Landing() {
                       {category.desc}
                     </p>
                     <p className="text-xs font-medium text-primary">
-                      {category.count}
+                      {count === 0 ? 'No agents yet' : count === 1 ? '1 agent' : `${count} agents`}
                     </p>
                   </div>
                 </div>
               </Card>
-            ))}
+            );
+            })}
           </div>
 
           <div className="text-center mt-12">
