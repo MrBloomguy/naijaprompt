@@ -113,7 +113,7 @@ export default function PrivacyPolicy() {
             </Badge>
           </div>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            Your privacy is important to us. This Privacy Policy explains how AgentHub collects, 
+            Your privacy is important to us. This Privacy Policy explains how NaijaPrompt collects, 
             uses, and protects your personal information when you use our AI agent marketplace.
           </p>
         </div>

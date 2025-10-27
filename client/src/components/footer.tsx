@@ -22,7 +22,7 @@ export default function Footer() {
               data-testid="footer-description"
             >
               Nigeria's premier AI agent marketplace. Discover, hire, and
-              monetize AI solutions built for Africa.
+              monetize AI solutions built for the African AI workforce.
             </p>
 
             {/* Contact Info */}

@@ -57,7 +57,7 @@ You are responsible for safeguarding the password and for all activities under y
       id: "creator-obligations",
       title: "4. Creator Obligations and Rights",
       icon: <Shield className="h-5 w-5" />,
-      content: `As a creator on AgentHub, you agree to:
+      content: `As a creator on NaijaPromptntHub, you agree to:
 
 • Create original, high-quality AI agents that provide genuine value
 • Accurately describe your agent's capabilities and limitations
@@ -137,7 +137,7 @@ Users will be notified of significant changes through email or platform notifica
       icon: <Shield className="h-5 w-5" />,
       content: `Limitation of liability and disclaimers:
 
-• AgentHub provides the platform "as is" without warranties of any kind
+• NaijaPrompt provides the platform "as is" without warranties of any kind
 • We are not responsible for the quality, accuracy, or reliability of AI agents
 • Our liability is limited to the amount paid by users in the past 12 months
 • We are not liable for indirect, incidental, or consequential damages

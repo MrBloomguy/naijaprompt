@@ -70,7 +70,7 @@ export default function ApiDocs() {
   ];
 
   const codeExamples = {
-    javascript: `// Initialize AgentHub API client
+    javascript: `// Initialize NaijaPrompt API client
 const AgentHub = {
   baseURL: 'https://agenthub.ng/api',
   apiKey: 'your-api-key-here',

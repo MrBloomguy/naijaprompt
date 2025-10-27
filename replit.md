@@ -1,6 +1,6 @@
 # Overview
 
-AgentHub is a marketplace platform for AI agents built specifically for Nigeria. The application allows users to discover, hire, and interact with AI agents across various categories like Personal, Work, Investment, Gaming, Writing, and more. The platform features a creator economy where users can build and monetize their own AI agents, complete with payment processing, referral systems, and comprehensive user management.
+NaijaPrompt is a marketplace platform for AI agents built specifically for Nigeria and the African AI workforce. The application allows users to discover, hire, and interact with AI agents across various categories like Personal, Work, Investment, Gaming, Writing, and more. The platform features a creator economy where users can build and monetize their own AI agents, complete with payment processing, referral systems, and comprehensive user management.
 
 # User Preferences
 
