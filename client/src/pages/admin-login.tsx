@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Shield, Mail } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { supabase } from "@/lib/supabase";
 
 export default function AdminLogin() {
   const [, navigate] = useLocation();
@@ -16,6 +16,21 @@ export default function AdminLogin() {
   const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  // If already authenticated, check if admin and redirect
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      if (user.email === "bloombetgaming@gmail.com") {
+        navigate("/admin-dashboard");
+      } else {
+        toast({
+          title: "Access Denied",
+          description: "You don't have admin privileges.",
+          variant: "destructive",
+        });
+      }
+    }
+  }, [isAuthenticated, user, navigate, toast]);
 
   const handleAdminAccess = async () => {
     if (email !== "bloombetgaming@gmail.com") {
@@ -29,22 +44,26 @@ export default function AdminLogin() {
 
     setIsLoading(true);
     try {
-      // Check if user is admin
-      const adminCheck = await apiRequest("GET", "/api/admin/check");
-      
-      if (adminCheck.isAdmin) {
-        navigate("/admin-dashboard");
-      } else {
-        toast({
-          title: "Access Denied",
-          description: "You don't have admin privileges.",
-          variant: "destructive",
-        });
+      // Trigger Supabase magic link authentication
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/admin-dashboard`,
+        },
+      });
+
+      if (error) {
+        throw error;
       }
+
+      toast({
+        title: "Check Your Email",
+        description: "We've sent you a magic link to sign in. Please check your email.",
+      });
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to verify admin access.",
+        description: "Failed to send login email. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -86,7 +105,7 @@ export default function AdminLogin() {
             onClick={handleAdminAccess}
             disabled={isLoading || !email}
           >
-            {isLoading ? "Verifying..." : "Access Admin Dashboard"}
+            {isLoading ? "Sending..." : "Send Login Link"}
           </Button>
 
           <p className="text-xs text-center text-muted-foreground">

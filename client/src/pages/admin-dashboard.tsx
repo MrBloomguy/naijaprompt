@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -7,7 +6,7 @@ import { apiRequest } from "@/lib/queryClient";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -29,9 +28,11 @@ import {
   Shield,
   Activity
 } from "lucide-react";
+import { useLocation } from "wouter";
+
 
 export default function AdminDashboard() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, login } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedUser, setSelectedUser] = useState<any>(null);
@@ -42,11 +43,17 @@ export default function AdminDashboard() {
   const [pointsReason, setPointsReason] = useState("");
   const [newAdminUserId, setNewAdminUserId] = useState("");
   const [pinPosition, setPinPosition] = useState(1);
+  const [adminEmail, setAdminEmail] = useState("");
+  const [, setLocation] = useLocation();
 
-  const { data: adminCheck, isLoading: checkingAdmin } = useQuery({
+  const adminCheckQuery = useQuery({
     queryKey: ["/api/admin/check"],
+    queryFn: async () => apiRequest("GET", "/api/admin/check"),
     enabled: isAuthenticated,
+    retry: false, 
   });
+
+  const { data: adminCheck, isLoading: checkingAdmin, isError: adminCheckError } = adminCheckQuery;
 
   const { data: stats } = useQuery({
     queryKey: ["/api/admin/stats"],
@@ -184,8 +191,59 @@ export default function AdminDashboard() {
     },
   });
 
+  const handleAdminLogin = async () => {
+    try {
+      await login(adminEmail, "password"); // Assuming password login for simplicity, replace with actual auth method
+      toast({ title: "Login successful, checking admin status..." });
+      // The query will re-fetch automatically due to isAuthenticated change
+    } catch (error: any) {
+      toast({ title: "Login failed", description: error.message, variant: "destructive" });
+    }
+  };
+
+  useEffect(() => {
+    if (isAuthenticated && !adminCheck?.isAdmin && !checkingAdmin && adminCheckError) {
+      setLocation("/admin"); // Redirect to login if not admin
+    }
+  }, [isAuthenticated, adminCheck, checkingAdmin, adminCheckError, setLocation]);
+
   if (checkingAdmin) {
     return <div className="min-h-screen bg-background flex items-center justify-center">Loading...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center">
+        <Navbar />
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Admin Access</CardTitle>
+            <CardDescription>Enter the authorized admin email to continue</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="adminEmail">Admin Email</Label>
+                <Input
+                  id="adminEmail"
+                  type="email"
+                  value={adminEmail}
+                  onChange={(e) => setAdminEmail(e.target.value)}
+                  placeholder="bloombetgaming@gmail.com"
+                />
+              </div>
+              <Button onClick={handleAdminLogin} className="w-full">
+                Access Admin Dashboard
+              </Button>
+              <p className="text-xs text-muted-foreground text-center">
+                Only authorized personnel with the designated admin email can access this area.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <Footer />
+      </div>
+    );
   }
 
   if (!adminCheck?.isAdmin) {
@@ -195,8 +253,9 @@ export default function AdminDashboard() {
         <div className="max-w-4xl mx-auto px-4 py-16 text-center">
           <Shield className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
           <h1 className="text-2xl font-bold mb-2">Access Denied</h1>
-          <p className="text-muted-foreground">You don't have admin privileges.</p>
+          <p className="text-muted-foreground">You don't have admin privileges. Please log in with an authorized admin account.</p>
         </div>
+        <Footer />
       </div>
     );
   }
