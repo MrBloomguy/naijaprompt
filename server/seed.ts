@@ -5,13 +5,6 @@ import { nanoid } from "nanoid";
 async function seed() {
   console.log("Starting database seed...");
 
-  // Clean up existing data
-  console.log("Cleaning up existing data...");
-  await db.delete(agentReviews);
-  await db.delete(agents);
-  await db.delete(users);
-  console.log("✓ Cleaned up existing data");
-
   console.log("Creating creator users...");
   const creators: any = await db.insert(users).values([
     {
@@ -126,6 +119,87 @@ async function seed() {
       pricePerSession: "0.00",
       imageUrl: "/Group 31.png",
       agentUrl: "https://chat.heylua.ai/",
+      isPremium: false,
+      isActive: true,
+      isFeatured: false,
+      creatorId: creatorIds[0],
+      problemsSolved: 0,
+      weeklyProblemsSolved: 0,
+      responseTime: 1,
+    },
+    // International Agents - Using recognizable logos
+    {
+      id: nanoid(),
+      title: "ChatGPT",
+      description: "OpenAI's advanced conversational AI assistant",
+      category: "AI Assistant",
+      pricePerHour: "15000",
+      imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/ChatGPT_logo.svg/512px-ChatGPT_logo.svg.png",
+      agentUrl: "https://chat.openai.com/",
+      isPremium: false,
+      isActive: true,
+      isFeatured: true,
+      creatorId: creatorIds[0],
+      problemsSolved: 0,
+      weeklyProblemsSolved: 0,
+      responseTime: 1,
+    },
+    {
+      id: nanoid(),
+      title: "Claude",
+      description: "Anthropic's helpful, harmless, and honest AI assistant",
+      category: "AI Assistant",
+      pricePerHour: "12000",
+      imageUrl: "https://cdn.sanity.io/images/4zrzovbb/website/8b0d730e6a8565210254766eccd1f9b6e9f3f7b6-512x512.png",
+      agentUrl: "https://claude.ai/",
+      isPremium: false,
+      isActive: true,
+      isFeatured: true,
+      creatorId: creatorIds[0],
+      problemsSolved: 0,
+      weeklyProblemsSolved: 0,
+      responseTime: 1,
+    },
+    {
+      id: nanoid(),
+      title: "Google Gemini",
+      description: "Google's most capable AI model",
+      category: "AI Assistant",
+      pricePerHour: "10000",
+      imageUrl: "https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg",
+      agentUrl: "https://gemini.google.com/",
+      isPremium: false,
+      isActive: true,
+      isFeatured: true,
+      creatorId: creatorIds[0],
+      problemsSolved: 0,
+      weeklyProblemsSolved: 0,
+      responseTime: 1,
+    },
+    {
+      id: nanoid(),
+      title: "Microsoft Copilot",
+      description: "Your AI-powered productivity assistant",
+      category: "Productivity",
+      pricePerHour: "8000",
+      imageUrl: "https://cdn.worldvectorlogo.com/logos/microsoft-copilot.svg",
+      agentUrl: "https://copilot.microsoft.com/",
+      isPremium: false,
+      isActive: true,
+      isFeatured: false,
+      creatorId: creatorIds[0],
+      problemsSolved: 0,
+      weeklyProblemsSolved: 0,
+      responseTime: 1,
+    },
+    {
+      id: nanoid(),
+      title: "Grok",
+      description: "xAI's witty and rebellious AI assistant",
+      category: "AI Assistant",
+      pricePerHour: "14000",
+      imageUrl: "https://pbs.twimg.com/profile_images/1721496936763662336/YCV7tYYC_400x400.jpg",
+      agentUrl: "https://x.ai/",
       isPremium: false,
       isActive: true,
       isFeatured: false,
