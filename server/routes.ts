@@ -173,7 +173,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Create notification for successful agent creation (non-blocking)
       try {
-        const notification = await storage.addNotification({
+        await storage.addNotification({
           userId: req.user.id,
           title: "Agent Created Successfully!",
           message: `Your agent "${agent.title}" has been created and is now live in the marketplace.`,
@@ -181,9 +181,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           relatedId: agent.id,
           isRead: false,
         });
-
-        // Send real-time notification
-        sendNotificationToUser(req.user.id, notification);
       } catch (notificationError) {
         console.error("Error sending notification:", notificationError);
         // Continue with success response even if notification fails
@@ -208,7 +205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Create notification for successful agent update (non-blocking)
       try {
-        const notification = await storage.addNotification({
+        await storage.addNotification({
           userId: req.user.id,
           title: "Agent Updated Successfully!",
           message: `Your agent "${updatedAgent.title}" has been updated and changes are now live.`,
@@ -216,9 +213,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           relatedId: updatedAgent.id,
           isRead: false,
         });
-
-        // Send real-time notification
-        sendNotificationToUser(req.user.id, notification);
       } catch (notificationError) {
         console.error("Error sending notification:", notificationError);
         // Continue with success response even if notification fails
@@ -294,14 +288,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Send notification to agent creator
         const agent = await db.select().from(agents).where(eq(agents.id, id)).limit(1);
         if (agent[0] && agent[0].creatorId !== userId) {
-          await db.insert(notifications).values({
-            id: crypto.randomUUID(),
+          await storage.addNotification({
             userId: agent[0].creatorId,
             type: "agent_interaction",
             title: `Agent ${type}d`,
             message: `Someone ${type}d your agent "${agent[0].title}"`,
-            data: JSON.stringify({ agentId: id, interactionType: type }),
-            createdAt: new Date(),
+            relatedId: id,
+            isRead: false,
           });
         }
       }
@@ -400,14 +393,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send notification to agent creator
       const agent = await db.select().from(agents).where(eq(agents.id, id)).limit(1);
       if (agent[0] && agent[0].creatorId !== userId) {
-        await db.insert(notifications).values({
-          id: crypto.randomUUID(),
+        await storage.addNotification({
           userId: agent[0].creatorId,
           type: "agent_review",
           title: "New Review",
           message: `Someone reviewed your agent "${agent[0].title}" with ${rating} stars`,
-          data: JSON.stringify({ agentId: id, rating, reviewId }),
-          createdAt: new Date(),
+          relatedId: reviewId,
+          isRead: false,
         });
       }
 
@@ -639,14 +631,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send notification to agent creator
       const agent = await db.select().from(agents).where(eq(agents.id, id)).limit(1);
       if (agent[0]) {
-        await db.insert(notifications).values({
-          id: crypto.randomUUID(),
+        await storage.addNotification({
           userId: agent[0].creatorId,
           type: "agent_request",
           title: "New Agent Request",
           message: `Someone wants to work with your agent "${agent[0].title}"`,
-          data: JSON.stringify({ agentId: id, requestId }),
-          createdAt: new Date(),
+          relatedId: requestId,
+          isRead: false,
         });
       }
 
@@ -718,14 +709,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Send notification to agent creator
         const agent = await db.select().from(agents).where(eq(agents.id, id)).limit(1);
         if (agent[0] && agent[0].creatorId !== userId) {
-          await db.insert(notifications).values({
-            id: crypto.randomUUID(),
+          await storage.addNotification({
             userId: agent[0].creatorId,
             type: "agent_upvote",
             title: "Agent Upvoted",
             message: `Someone upvoted your agent "${agent[0].title}"`,
-            data: JSON.stringify({ agentId: id }),
-            createdAt: new Date(),
+            relatedId: id,
+            isRead: false,
           });
         }
       }
@@ -800,14 +790,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send notification to agent creator
       const agent = await db.select().from(agents).where(eq(agents.id, id)).limit(1);
       if (agent[0] && agent[0].creatorId !== userId) {
-        await db.insert(notifications).values({
-          id: crypto.randomUUID(),
+        await storage.addNotification({
           userId: agent[0].creatorId,
           type: "agent_comment",
           title: "New Comment",
           message: `Someone commented on your agent "${agent[0].title}"`,
-          data: JSON.stringify({ agentId: id, commentId }),
-          createdAt: new Date(),
+          relatedId: commentId,
+          isRead: false,
         });
       }
 
@@ -1238,14 +1227,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .where(eq(users.id, req.params.id));
 
       // Create notification for the user
-      await db.insert(notifications).values({
-        id: crypto.randomUUID(),
+      await storage.addNotification({
         userId: req.params.id,
         type: 'system',
         title: '🎁 Points Awarded!',
         message: `You received ${points} points from admin. ${reason ? `Reason: ${reason}` : ''}`,
         isRead: false,
-        createdAt: new Date(),
       });
 
       await db.insert(adminActions).values({
@@ -1271,16 +1258,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const allUsers = await db.select({ id: users.id }).from(users);
       
-      const notificationRecords = allUsers.map(user => ({
-        id: crypto.randomUUID(),
-        userId: user.id,
-        type: type || 'system',
-        title,
-        message,
-        createdAt: new Date(),
-      }));
-
-      await db.insert(notifications).values(notificationRecords);
+      // Send notification to all users using the storage method
+      for (const user of allUsers) {
+        await storage.addNotification({
+          userId: user.id,
+          type: type || 'system',
+          title,
+          message,
+          isRead: false,
+        });
+      }
 
       await db.insert(adminActions).values({
         id: crypto.randomUUID(),

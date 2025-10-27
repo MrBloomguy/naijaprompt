@@ -664,6 +664,10 @@ export class DatabaseStorage implements IStorage {
       .insert(notifications)
       .values(notification)
       .returning();
+    
+    // Automatically send real-time notification via WebSocket
+    this.sendNotificationToUser(notification.userId, newNotification);
+    
     return newNotification;
   }
 

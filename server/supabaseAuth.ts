@@ -82,7 +82,7 @@ export async function setupAuth(app: Express) {
         });
 
         // Send signup notification
-        const signupNotification = await storage.addNotification({
+        await storage.addNotification({
           userId: data.user.id,
           type: 'system',
           title: '🎉 Welcome to AgentHub!',
@@ -90,19 +90,15 @@ export async function setupAuth(app: Express) {
           isRead: false,
         });
 
-        // Send real-time notification
-        storage.sendNotificationToUser(data.user.id, signupNotification);
-
         // If email confirmation is required, send notification
         if (!data.session) {
-          const confirmEmailNotification = await storage.addNotification({
+          await storage.addNotification({
             userId: data.user.id,
             type: 'system',
             title: '📧 Confirm Your Email',
             message: 'Please check your email and click the confirmation link to activate your account.',
             isRead: false,
           });
-          storage.sendNotificationToUser(data.user.id, confirmEmailNotification);
         }
       }
 
@@ -133,15 +129,13 @@ export async function setupAuth(app: Express) {
           const loginResult = await storage.processLogin(data.user.id);
           
           // Send login notification
-          const loginNotification = await storage.addNotification({
+          await storage.addNotification({
             userId: data.user.id,
             type: 'system',
             title: '👋 Welcome Back!',
             message: `You've successfully logged in${loginResult.reward > 0 ? ` and earned ₦${loginResult.reward}!` : '.'}`,
             isRead: false,
           });
-          
-          storage.sendNotificationToUser(data.user.id, loginNotification);
         } catch (loginError) {
           console.error('Login processing error:', loginError);
           // Don't fail the login if reward processing fails
