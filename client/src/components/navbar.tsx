@@ -42,14 +42,17 @@ export default function Navbar() {
             <div className="flex items-center">
               <Link href="/">
                 <div className="flex items-center space-x-2 cursor-pointer">
-                  <img src="/Group 29.png" alt="NaijaPrompt" className="h-8 w-auto" />
+                  <img
+                    src="/Group 29.png"
+                    alt="NaijaPrompt"
+                    className="h-8 w-auto"
+                  />
                   <span
                     className="text-xl font-bold text-foreground"
                     data-testid="logo-text"
                   >
                     NaijaPrompt
                   </span>
-                  <Badge className="text-xs bg-green-100 text-green-800 border-green-200"></Badge>
                 </div>
               </Link>
             </div>
@@ -167,13 +170,19 @@ export default function Navbar() {
                       </DropdownMenuLabel>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>
-                        <Link href="/creator-dashboard" className="flex items-center cursor-pointer">
+                        <Link
+                          href="/creator-dashboard"
+                          className="flex items-center cursor-pointer"
+                        >
                           <Settings className="mr-2 h-4 w-4" />
                           <span>Creator Dashboard</span>
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
-                        <Link href="/admin-dashboard" className="flex items-center cursor-pointer">
+                        <Link
+                          href="/admin-dashboard"
+                          className="flex items-center cursor-pointer"
+                        >
                           <Shield className="mr-2 h-4 w-4" />
                           <span>Admin Dashboard</span>
                         </Link>
@@ -343,7 +352,9 @@ export default function Navbar() {
                 {/* Theme Toggle in Mobile Menu */}
                 <div className="px-3 py-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-base font-medium text-foreground">Theme</span>
+                    <span className="text-base font-medium text-foreground">
+                      Theme
+                    </span>
                     <ThemeToggle />
                   </div>
                 </div>

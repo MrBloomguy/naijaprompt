@@ -15,7 +15,6 @@ export default function Footer() {
               <span className="text-2xl font-bold text-foreground">
                 NaijaPrompt
               </span>
-              <Badge className="text-xs bg-green-100 text-green-800 border-green-200"></Badge>
             </div>
             <p
               className="text-muted-foreground text-lg mb-8 max-w-md"
@@ -287,14 +286,14 @@ export default function Footer() {
             className="text-sm text-muted-foreground mb-4 md:mb-0"
             data-testid="footer-copyright"
           >
-            © 2024 NaijaPrompt Nigeria. All rights reserved.
+            © 2025 NaijaPrompt Nigeria. All rights reserved.
           </p>
           <div className="flex items-center space-x-4">
             <span
               className="text-sm text-muted-foreground"
               data-testid="footer-powered-by"
             >
-              Powered by Nigerian innovation
+              Created by Oxplay Media LTD
             </span>
           </div>
         </div>
